@@ -139,8 +139,9 @@ class PoliteFetcher:
 
     # -- public -------------------------------------------------------------------------
 
-    def get(self, url: str) -> FetchResult:
-        cached = self.cached(url)
+    def get(self, url: str, *, use_cache: bool = True) -> FetchResult:
+        """Fetch ``url``. ``use_cache=False`` skips the cache read (the result is still cached)."""
+        cached = self.cached(url) if use_cache else None
         if cached is not None:
             return cached
         if url in self._not_free:
@@ -172,6 +173,11 @@ class PoliteFetcher:
         if result.outcome is FetchOutcome.OK:
             self._cache_write(url, response.body)
         return result
+
+    def robots_sitemaps(self, url: str) -> list[str]:
+        """The ``Sitemap:`` lines of the robots.txt of ``url``'s host (cached, polite)."""
+        rules = self._robots_for(_host(url))
+        return list(rules.sitemaps) if rules is not None else []
 
     def cached(self, url: str) -> FetchResult | None:
         """The cached page for ``url``, classified as ``get`` would, or None. Never a request."""

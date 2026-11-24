@@ -4,6 +4,7 @@ Redirects are not followed here, so the fetcher can check each redirect target a
 robots.txt and the per-host delay before requesting it.
 """
 
+import gzip
 import logging
 import urllib.error
 import urllib.request
@@ -14,6 +15,7 @@ from typing import Protocol
 log = logging.getLogger(__name__)
 
 TIMEOUT_S = 30.0
+GZIP_MAGIC = bytes([0x1F, 0x8B])
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 
 
@@ -43,7 +45,13 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 _OPENER = urllib.request.build_opener(_NoRedirect())
 
 
-def _decode(raw: bytes, charset: str | None) -> str:
+def decode_body(raw: bytes, charset: str | None) -> str:
+    """Decode a response body; a body that starts with the gzip magic bytes is gunzipped first."""
+    if raw[:2] == GZIP_MAGIC:
+        try:
+            raw = gzip.decompress(raw)
+        except (OSError, EOFError):
+            log.warning("body looks like gzip but did not decompress")
     try:
         return raw.decode(charset or "utf-8", errors="replace")
     except LookupError:  # unknown charset name in the header
@@ -59,9 +67,11 @@ def urllib_transport(url: str, headers: dict[str, str]) -> Response:
     request = urllib.request.Request(url, headers=headers)
     try:
         with _OPENER.open(request, timeout=TIMEOUT_S) as resp:
-            return Response(resp.status, _decode(resp.read(), resp.headers.get_content_charset()))
+            return Response(
+                resp.status, decode_body(resp.read(), resp.headers.get_content_charset())
+            )
     except urllib.error.HTTPError as err:
-        body = err.read().decode("utf-8", errors="replace") if err.fp else ""
+        body = decode_body(err.read(), None) if err.fp else ""
         return Response(err.code, body, _location(err.headers))
     except (urllib.error.URLError, TimeoutError, OSError) as err:
         log.warning("network error for %s: %s", url, err)
