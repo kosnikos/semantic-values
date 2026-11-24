@@ -1,6 +1,7 @@
 """The pool plan: per country-year targets, sources, months, pages and hours. Counts only,
 no fetches (see ``semval.sampling.pool`` for the rules)."""
 
+import hashlib
 import math
 from collections import Counter
 from collections.abc import Mapping, Sequence
@@ -17,7 +18,7 @@ from semval.sampling.depth import (
     THIN_THRESHOLD,
     Bucket,
     DepthReport,
-    _UrlRules,
+    UrlRules,
     host_groups,
 )
 from semval.sampling.fetch import MIN_DELAY_FLOOR_S
@@ -83,8 +84,15 @@ class CountryYearPlan(BaseModel):
     year: int
     expected: float
     target: int
+    uncapped: int  # what would be planned with no share cap (target <= uncapped)
+    cap_exempt: bool = False  # thin and --cap-exempt-thin: no share cap applied
     thin: bool
     sources: dict[str, SourceYearPlan]
+
+    @property
+    def forgone(self) -> int:
+        """Articles the share cap costs this country-year."""
+        return self.uncapped - self.target
 
 
 class GroupPlan(BaseModel):
@@ -108,6 +116,7 @@ class PoolPlan(BaseModel):
     per_year: int
     max_source_share: float
     include_partial_paywall: bool
+    cap_exempt_thin: bool = False  # thin country-years (expected < threshold) had no share cap
     thin_threshold: int = THIN_THRESHOLD
     delays: dict[str, float]  # per source: the effective per-host delay assumed
     years: list[CountryYearPlan]
@@ -141,7 +150,8 @@ def newest_depth(depth_dir: Path) -> Path:
 def _allocate(total: int, weights: Mapping[K, float], caps: Mapping[K, int]) -> dict[K, int]:
     """Split ``total`` in proportion to ``weights``, none above its cap: what a capped key
     cannot take goes to the others (an exact water-fill, then rounded by largest remainder,
-    ties in key order). The sum is below ``total`` only when every key is full."""
+    ties broken by a stable hash of the key, so no key, such as January, is always favoured).
+    The sum is below ``total`` only when every key is full."""
     keys = [k for k in weights if weights[k] > 0 and caps[k] > 0]
     fixed: dict[K, float] = {}
     share: dict[K, float] = {}
@@ -158,7 +168,7 @@ def _allocate(total: int, weights: Mapping[K, float], caps: Mapping[K, int]) -> 
     out = {k: 0 for k in weights}
     out.update({k: math.floor(v + 1e-9) for k, v in real.items()})
     left = min(total, sum(caps[k] for k in keys)) - sum(out.values())
-    by_remainder = sorted(keys, key=lambda k: -(real.get(k, 0.0) - out[k]))
+    by_remainder = sorted(keys, key=lambda k: (-round(real.get(k, 0.0) - out[k], 9), _tie(k)))
     for k in by_remainder:
         if left <= 0:
             break
@@ -166,6 +176,10 @@ def _allocate(total: int, weights: Mapping[K, float], caps: Mapping[K, int]) -> 
             out[k] += 1
             left -= 1
     return out
+
+
+def _tie(key: object) -> bytes:
+    return hashlib.blake2b(str(key).encode("utf-8"), digest_size=8).digest()
 
 
 # -- candidates (shared by plan and collection) -----------------------------------------------
@@ -198,7 +212,7 @@ def is_fetchable(row: UrlRecord) -> bool:
     return False
 
 
-def is_candidate(row: UrlRecord, rules: _UrlRules, opaque: bool) -> bool:
+def is_candidate(row: UrlRecord, rules: UrlRules, opaque: bool) -> bool:
     """An opinion URL by the URL rules (any article URL of an opaque source: its genre is
     judged after the fetch) that is held or may still be fetched."""
     candidate, opinion = rules.classify(row.url)
@@ -245,12 +259,15 @@ def plan_pool(
     per_year: int = 300,
     max_source_share: float = 0.4,
     include_partial_paywall: bool = False,
+    cap_exempt_thin: bool = False,
     delays: Mapping[str, float] | None = None,
     depth_path: str | None = None,
     generated: date | None = None,
 ) -> PoolPlan:
     """The pool plan (see the module docstring). ``delays``: known robots Crawl-delays per
-    source id; otherwise the source's ``min_delay_s`` or the 5 s floor. No request is made."""
+    source id; otherwise the source's ``min_delay_s`` or the 5 s floor. ``cap_exempt_thin``:
+    no share cap for a country-year whose expected count is under ``THIN_THRESHOLD``. No
+    request is made."""
     delays = delays or {}
     by_id = {s.id: s for s in registry}
     used: list[Source] = []
@@ -262,23 +279,23 @@ def plan_pool(
             used.append(src)
     depth = {s.id: s for s in report.sources}
     counts: dict[str, dict[int, Counter[int]]] = {}  # source -> year -> month -> candidates
-    held: dict[str, Counter[int]] = {}
+    held: dict[str, dict[int, Counter[int]]] = {}  # source -> year -> month -> held
     for src in used:
         assert src.crawl is not None
-        rules, opaque = _UrlRules(src.crawl), src.crawl.opaque_urls
-        counts[src.id], held[src.id] = {}, Counter()
+        rules, opaque = UrlRules(src.crawl), src.crawl.opaque_urls
+        counts[src.id], held[src.id] = {}, {}
         for row in index.dated_urls(src.id, date(since, 1, 1), date(until, 12, 31)):
             if is_candidate(row, rules, opaque):
                 day = pool_day(row)
                 counts[src.id].setdefault(day.year, Counter())[day.month] += 1
-                held[src.id][day.year] += is_held(row)
+                held[src.id].setdefault(day.year, Counter())[day.month] += is_held(row)
 
     years: list[CountryYearPlan] = []
     for country in countries:
         for year in range(since, until + 1):
             years.append(_plan_country_year(
                 country, year, [s for s in used if s.country == country], depth, counts, held,
-                per_year, max_source_share,
+                per_year, max_source_share, cap_exempt_thin,
             ))  # fmt: skip
     planned = [s for s in used if any(s.id in cy.sources for cy in years)]
     pages: Counter[str] = Counter()
@@ -300,10 +317,34 @@ def plan_pool(
     return PoolPlan(
         generated=generated or date.today(), depth=depth_path, countries=list(countries),
         since=since, until=until, per_year=per_year, max_source_share=max_source_share,
-        include_partial_paywall=include_partial_paywall, delays=source_delays, years=years,
+        include_partial_paywall=include_partial_paywall, cap_exempt_thin=cap_exempt_thin,
+        delays=source_delays, years=years,
         groups=groups, pages=total, archive_seconds=archive_s,
         hours=round((slowest + archive_s) / 3600, 2),
     )  # fmt: skip
+
+
+def _month_supply(per_month: Counter[int], held: Counter[int], y: float) -> dict[int, int]:
+    """Articles each month can give: held candidates at 1, fetchable ones at the yield."""
+    weights = {m: held[m] + (per_month[m] - held[m]) * y for m in MONTHS}
+    usable = math.floor(sum(weights.values()) + 1e-9)
+    return _allocate(usable, weights, dict.fromkeys(MONTHS, usable))
+
+
+def _capped(
+    target: int, expected: Mapping[str, float], base: Mapping[str, int], share: float
+) -> dict[str, int]:
+    """The allocation in which no source is above ``share`` of what is planned: re-allocate
+    with ``cap = floor(share x planned)`` until ``planned`` stops changing (it only falls, so
+    this ends; with fewer than ``1 / share`` sources it ends at 0)."""
+    planned = target
+    while True:
+        cap = math.floor(share * planned + 1e-9)
+        alloc = _allocate(target, expected, {k: min(v, cap) for k, v in base.items()})
+        new = sum(alloc.values())
+        if new >= planned:
+            return alloc
+        planned = new
 
 
 def _plan_country_year(
@@ -312,9 +353,10 @@ def _plan_country_year(
     sources: list[Source],
     depth: Mapping,
     counts: Mapping[str, Mapping[int, Counter[int]]],
-    held: Mapping[str, Counter[int]],
+    held: Mapping[str, Mapping[int, Counter[int]]],
     per_year: int,
     max_source_share: float,
+    cap_exempt_thin: bool,
 ) -> CountryYearPlan:
     expected: dict[str, float] = {}
     yields: dict[str, float] = {}
@@ -328,43 +370,46 @@ def _plan_country_year(
         loss = entry.loss.rate if entry.loss is not None else ASSUMED_LOSS
         losses[src.id], yields[src.id] = loss, _yield(src, bucket, loss)
         expected[src.id] = bucket.opinion * (1 - loss)
-        per_month = counts[src.id].get(year, Counter())
-        usable = math.floor(sum(per_month.values()) * yields[src.id] + 1e-9)
-        weights = {m: float(per_month[m]) for m in MONTHS}
-        month_caps[src.id] = _allocate(usable, weights, dict.fromkeys(MONTHS, usable))
-    target = min(per_year, math.floor(sum(expected.values()) + 1e-9))
-    share_cap = math.floor(max_source_share * target + 1e-9)
-    caps = {
-        sid: min(math.floor(e + 1e-9), sum(month_caps[sid].values()), share_cap)
-        for sid, e in expected.items()
+        month_caps[src.id] = _month_supply(
+            counts[src.id].get(year, Counter()), held[src.id].get(year, Counter()), yields[src.id]
+        )
+    total_expected = sum(expected.values())
+    target = min(per_year, math.floor(total_expected + 1e-9))
+    base = {
+        sid: min(math.floor(e + 1e-9), sum(month_caps[sid].values())) for sid, e in expected.items()
     }
-    alloc = _allocate(target, expected, caps)
+    free = _allocate(target, expected, base)
+    exempt = cap_exempt_thin and total_expected < THIN_THRESHOLD
+    alloc = free if exempt else _capped(target, expected, base, max_source_share)
     plans: dict[str, SourceYearPlan] = {}
     for sid, n in alloc.items():
         months = _allocate(n, dict.fromkeys(MONTHS, 1.0), month_caps[sid])
-        have = min(held[sid][year], n)
+        n_held = sum(held[sid].get(year, Counter()).values())
+        have = min(n_held, n)
         y = yields[sid]
         plans[sid] = SourceYearPlan(
             expected=round(expected[sid], 2), loss=losses[sid], yield_rate=round(y, 4),
-            candidates=sum(counts[sid].get(year, Counter()).values()), held=held[sid][year],
+            candidates=sum(counts[sid].get(year, Counter()).values()), held=n_held,
             target=n, months={m: k for m, k in months.items() if k},
             pages=math.ceil((n - have) / y - 1e-9) if n > have and y > 0 else 0,
         )  # fmt: skip
     planned = sum(alloc.values())
     return CountryYearPlan(
-        country=country, year=year, expected=round(sum(expected.values()), 2), target=planned,
-        thin=planned < THIN_THRESHOLD, sources=plans,
+        country=country, year=year, expected=round(total_expected, 2), target=planned,
+        uncapped=sum(free.values()), cap_exempt=exempt, thin=planned < THIN_THRESHOLD,
+        sources=plans,
     )  # fmt: skip
 
 
 def render_plan(plan: PoolPlan) -> str:
     """A compact text table: per country-year, then the totals."""
-    lines = [f"{'country-year':<14}{'target':>7}{'expected':>10}  thin  sources (target/pages)"]
+    lines = [(f"{'country-year':<14}{'target':>7}{'expected':>10}{'forgone':>9}  thin  "
+             "sources (target/pages)")]  # fmt: skip
     for cy in plan.years:
         srcs = ", ".join(f"{sid} {s.target}/{s.pages}" for sid, s in cy.sources.items() if s.target)
-        thin = "THIN" if cy.thin else ""
-        lines.append(f"{cy.country} {cy.year:<9}{cy.target:>7}{cy.expected:>10.0f}  {thin:<4}  "
-                     f"{srcs or '-'}")  # fmt: skip
+        thin = ("THIN" if cy.thin else "") + ("*" if cy.cap_exempt else "")
+        lines.append(f"{cy.country} {cy.year:<9}{cy.target:>7}{cy.expected:>10.0f}"
+                     f"{cy.forgone:>9}  {thin:<5} {srcs or '-'}")  # fmt: skip
     lines.append("")
     by_country: dict[str, Counter[str]] = {}
     pages: Counter[str] = Counter()
@@ -378,6 +423,11 @@ def render_plan(plan: PoolPlan) -> str:
             lines.append(f"{country} {sid}: target {n} ({n / total:.0%} of {country}), "
                          f"pages {pages[sid]}, delay {plan.delays.get(sid, 0):.0f} s")  # fmt: skip
     targets = sum(cy.target for cy in plan.years)
+    forgone = sum(cy.forgone for cy in plan.years)
+    exempt = "on (* = no cap)" if plan.cap_exempt_thin else "off"
+    lines.append(f"share cap {plan.max_source_share:.0%}: forgoes {forgone} articles in all "
+                 f"(planned {targets} vs {targets + forgone} uncapped); "
+                 f"thin-year exemption {exempt}")  # fmt: skip
     thin = sum(cy.thin for cy in plan.years)
     lines.append(f"total: target {targets}, pages {plan.pages}, thin country-years {thin}, "
                  f"workers {len(plan.groups)}, hours {plan.hours:.1f} "

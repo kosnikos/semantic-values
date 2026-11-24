@@ -75,9 +75,11 @@ __all__ = [
     "LossRate",
     "SourceDepth",
     "ThinYear",
+    "UrlRules",
     "depth_sources",
     "host_groups",
     "load_depth",
+    "rank_url",
     "render_depth_md",
     "run_depth",
     "thin_years",
@@ -251,7 +253,7 @@ def host_groups(sources: Sequence[Source]) -> list[list[Source]]:
 # -- counting ---------------------------------------------------------------------------------
 
 
-class _UrlRules:
+class UrlRules:
     """Is a URL an opinion-type URL, from its path alone? (include, then genre_rules)"""
 
     def __init__(self, config: CrawlConfig) -> None:
@@ -406,7 +408,7 @@ class _Move:
     basis: Basis = "page"
 
 
-def _rank(canonical: str) -> int:
+def rank_url(canonical: str) -> int:
     return int.from_bytes(hashlib.blake2b(canonical.encode("utf-8"), digest_size=8).digest())
 
 
@@ -496,7 +498,7 @@ class _SourceRun:
         self.indexed = indexed
         self.index: UrlIndex = indexed.index
         self.opts = opts
-        self.rules = _UrlRules(self.config)
+        self.rules = UrlRules(self.config)
         self.tallies: dict[int | None, _Tally] = {}
         self.moves: dict[str, _Move] = {}
         self.seen: set[int] = set()
@@ -588,7 +590,7 @@ class _SourceRun:
             if canonical not in best or _better_found(d, best[canonical]):
                 best[canonical] = d
         for canonical, d in sorted(best.items()):
-            rank = _rank(canonical)
+            rank = rank_url(canonical)
             basis: Basis = "own" if d.date_kind == "url_path" else "first_capture"
             if rank in self.seen:
                 undated = self.undated_items.pop(rank, None)
@@ -622,13 +624,13 @@ class _SourceRun:
         # a page dates the child it is counted in, on every run.
         undated: dict[int, DiscoveredUrl] = {}
         for d in items:
-            rank = _rank(canonical_url(d.url))
+            rank = rank_url(canonical_url(d.url))
             if _trusted_date(d) is None and rank not in self.seen:
                 undated.setdefault(rank, d)
         child_date = self.date_child(list(undated.values())) if undated else None
         for d in items:
             canonical = canonical_url(d.url)
-            rank = _rank(canonical)
+            rank = rank_url(canonical)
             if rank in self.seen:
                 continue  # listed twice (two sitemaps, or a URL variant)
             self.seen.add(rank)
@@ -974,7 +976,7 @@ def _own_loss(src: Source, index: UrlIndex) -> tuple[int, int]:
     if src.crawl is None:
         return 0, 0
     opaque = src.crawl.opaque_urls
-    rules = _UrlRules(src.crawl)
+    rules = UrlRules(src.crawl)
     fetched = ok = 0
     for url, status, genre in index.fetched_pages(src.id):
         if status is not FetchStatus.OK and status not in LOSS_STATUSES:

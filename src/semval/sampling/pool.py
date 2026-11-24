@@ -3,9 +3,12 @@
 **Plan.** Per country-year, the target is ``min(per_year, expected fetchable)``, where a
 source-year's expected fetchable count is its opinion URLs (from the depth JSON) less its
 expected losses. The target is shared among the sources in proportion to their expected counts;
-none may take more than ``max_source_share`` of it, and what a capped source cannot take goes
-to the others; if they cannot absorb it, the target shrinks. A country-year under
-``THIN_THRESHOLD`` is still planned, with what exists, and marked thin. Each source-year target
+none may take more than ``max_source_share`` of what is planned, and what a capped source
+cannot take goes to the others; if they cannot absorb it, the target shrinks, and the cap is
+re-applied to the shrunk total until it holds (fewer than ``1 / share`` sources plan nothing).
+With ``cap_exempt_thin``, a country-year expected under ``THIN_THRESHOLD`` has no cap. A
+country-year planned under ``THIN_THRESHOLD`` is still planned, with what exists, and marked
+thin; the plan records what the cap forgoes per country-year. Each source-year target
 is spread evenly over the 12 months by the candidate URLs the index dates in each month (page
 date, else discovery date; undated URLs are never candidates); a month with too few candidates
 passes its remainder to the months that have more. Partial-paywall sources join only when asked.

@@ -21,8 +21,10 @@ from semval.sampling.pool import (
     collect_pool,
     load_plan,
     plan_pool,
+    render_plan,
     write_plan,
 )
+from semval.sampling.pool_plan import _allocate
 from semval.sampling.urls import canonical_url
 from semval.sources import Source
 from test_url_index import ALLOW_ALL, NoClock
@@ -102,12 +104,54 @@ def test_plan_shrinks_when_others_cannot_absorb(tmp_path: Path) -> None:
                    depth_entry(c, {YEAR: 50}))  # fmt: skip
     p = plan(tmp_path, [a, b, c], depth, {s.id: all_months(100) for s in (a, b, c)})
     (cy,) = p.years
+    # 120/100/50 would give a 44% of 270: the cap is re-applied to what is planned
     assert {sid: s.target for sid, s in cy.sources.items()} == {
-        "gb-a": 120,
+        "gb-a": 100,
         "gb-b": 100,
         "gb-c": 50,
     }
-    assert cy.target == 270
+    assert cy.target == 250
+    assert cy.uncapped == 300 and cy.forgone == 50
+
+
+def test_plan_cap_reaches_a_fixed_point(tmp_path: Path) -> None:
+    big, *small = [source(f"gb-{x}", f"{x}.test") for x in "abcd"]
+    depth = report(depth_entry(big, {YEAR: 1000}), *(depth_entry(s, {YEAR: 10}) for s in small))
+    p = plan(tmp_path, [big, *small], depth, {s.id: all_months(100) for s in [big, *small]})
+    (cy,) = p.years
+    assert cy.target == 50
+    assert all(s.target <= 0.4 * cy.target for s in cy.sources.values())
+    assert cy.sources["gb-a"].target == 20 and cy.forgone == 250
+    text = render_plan(p)
+    assert "forgone" in text and "forgoes 250 articles" in text
+
+    a, b = big, small[0]
+    two = plan(tmp_path / "2", [a, b], report(depth_entry(a, {YEAR: 1000}),
+               depth_entry(b, {YEAR: 10})), {"gb-a": all_months(100), "gb-b": all_months(100)})  # fmt: skip
+    assert two.years[0].target == 0  # two sources can never both be at most 40%
+    assert two.years[0].uncapped == 300
+
+
+def test_held_candidates_count_whole_in_month_supply(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        urls = seed(index, a, {1: 24})
+        for i, url in enumerate(urls[:12]):
+            index.record(canonical_url(url), FetchStatus.OK, doc_id=f"gb-a:{i}",
+                         text_sha256=f"{i:064d}", page_date=date(YEAR, 1, 10), genre="opinion")  # fmt: skip
+        p = plan_pool(report(depth_entry(a, {YEAR: 100}, loss=0.5)), [a], index,
+                      countries=["GB"], since=YEAR, until=YEAR, max_source_share=1.0)  # fmt: skip
+    sy = p.years[0].sources["gb-a"]
+    assert sy.target == 18  # 12 held + 12 fetchable x 0.5, not 24 x 0.5
+    assert sy.held == 12 and sy.pages == 12  # (18 - 12) / 0.5
+
+
+def test_remainder_ties_do_not_favour_january() -> None:
+    months = dict.fromkeys(range(1, 13), 1.0)
+    got = _allocate(6, months, dict.fromkeys(range(1, 13), 5))
+    chosen = {m for m, n in got.items() if n}
+    assert len(chosen) == 6 and chosen != set(range(1, 7))
+    assert _allocate(6, months, dict.fromkeys(range(1, 13), 5)) == got  # deterministic
 
 
 def test_plan_spreads_months(tmp_path: Path) -> None:
@@ -135,17 +179,34 @@ def test_thin_year_planned_and_marked(tmp_path: Path) -> None:
     a = source("gb-a", "a.test", min_delay_s=10)
     b = source("gb-b", "b.test")
     depth = report(depth_entry(a, {YEAR: 20}, loss=0.5), depth_entry(b, {YEAR: 10}))
-    p = plan(tmp_path, [a, b], depth, {"gb-a": all_months(5), "gb-b": all_months(5)})
+    seeds = {"gb-a": all_months(5), "gb-b": all_months(5)}
+    strict = plan(tmp_path, [a, b], depth, seeds)
+    (cy,) = strict.years
+    assert cy.thin and cy.target == 0 and cy.uncapped == 20 and not cy.cap_exempt
+    assert not strict.cap_exempt_thin
+
+    p = plan(tmp_path / "2", [a, b], depth, seeds, cap_exempt_thin=True)
     (cy,) = p.years
+    assert p.cap_exempt_thin and cy.cap_exempt
     assert cy.thin and cy.expected == pytest.approx(20)
-    assert {sid: s.target for sid, s in cy.sources.items()} == {"gb-a": 8, "gb-b": 8}
-    assert cy.target == 16
-    assert cy.sources["gb-a"].pages == 16  # 8 / (1 - 0.5)
-    assert cy.sources["gb-b"].pages == 8
-    assert p.pages == 24
-    # hosts in parallel: the slowest group is a's 16 pages x 10 s
-    assert p.hours >= 160 / 3600
-    assert max(g.seconds for g in p.groups) == pytest.approx(160)
+    assert {sid: s.target for sid, s in cy.sources.items()} == {"gb-a": 10, "gb-b": 10}
+    assert cy.target == 20 and cy.forgone == 0
+    assert cy.sources["gb-a"].pages == 20  # 10 / (1 - 0.5)
+    assert cy.sources["gb-b"].pages == 10
+    assert p.pages == 30
+    # hosts in parallel: the slowest group is a's 20 pages x 10 s
+    assert p.hours >= 200 / 3600
+    assert max(g.seconds for g in p.groups) == pytest.approx(200)
+    assert load_plan(write_plan(p, tmp_path / "plan.json")).cap_exempt_thin
+
+
+def test_cap_exemption_only_for_thin_years(tmp_path: Path) -> None:
+    a, b = source("gb-a", "a.test"), source("gb-b", "b.test")
+    depth = report(depth_entry(a, {YEAR: 100}), depth_entry(b, {YEAR: 100}))
+    p = plan(tmp_path, [a, b], depth, {"gb-a": all_months(20), "gb-b": all_months(20)},
+             cap_exempt_thin=True)  # fmt: skip
+    (cy,) = p.years
+    assert not cy.cap_exempt and cy.target == 0  # expected 200: not thin, so capped
 
 
 def test_partial_paywall_excluded_by_default(tmp_path: Path) -> None:
@@ -321,8 +382,40 @@ def test_cli_pool_plan(tmp_path: Path, capsys) -> None:
     out = tmp_path / "pool" / "plan.json"
     code = main(["pool", "plan", "--countries", "GB", "--since", str(YEAR), "--until", str(YEAR),
                  "--depth", str(depth_path), "--sources", str(registry), "--index",
-                 str(index_path), "--out", str(out)])  # fmt: skip
+                 str(index_path), "--out", str(out), "--max-source-share", "0.5",
+                 "--cap-exempt-thin"])  # fmt: skip
     assert code == 0
     printed = capsys.readouterr().out
     assert "GB 2023" in printed and "hours" in printed
-    assert load_plan(out).years[0].target > 0
+    assert "forgoes 0 articles" in printed
+    saved = load_plan(out)
+    assert saved.years[0].target == 200 and saved.cap_exempt_thin
+
+
+def test_collect_halts_a_source_after_repeated_errors(tmp_path: Path, monkeypatch) -> None:
+    sources, p = two_hosts(tmp_path)
+    years = [p.years[0].model_copy(update={"year": y}) for y in range(2019, 2024)]
+    p = p.model_copy(update={"years": years})
+    calls: list[tuple[str, int]] = []
+
+    def broken(self, source_id: str, start: date, end: date):
+        calls.append((source_id, start.year))
+        raise RuntimeError("systematic")
+
+    monkeypatch.setattr(UrlIndex, "dated_urls", broken)
+    manifest = collect(tmp_path, p, sources, SiteTransport())
+    assert sorted(y for s, y in calls if s == "gb-a") == [2019, 2020, 2021]  # then halted
+    assert manifest.stats["gb-a:halted"] == {"error": 3}
+    assert manifest.stats["gb-a:2019"]["error"] == 1
+
+
+def test_collect_halts_the_run_on_a_write_error(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    blocked = tmp_path / "raw"
+    blocked.write_text("not a directory", encoding="utf-8")  # the raw text cannot be written
+    transport = SiteTransport()
+    manifest = collect(tmp_path, p, sources, transport)
+    assert manifest.stopped_early is not None and "Error" in manifest.stopped_early
+    assert not manifest.documents
+    assert sum(c.get("error", 0) for c in manifest.stats.values()) >= 1
+    assert len(transport.article_calls()) <= 2  # at most one page per worker, then stopped

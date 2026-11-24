@@ -273,6 +273,7 @@ def _pool_plan(args: argparse.Namespace) -> int:
             per_year=args.per_year,
             max_source_share=args.max_source_share,
             include_partial_paywall=args.include_partial_paywall,
+            cap_exempt_thin=args.cap_exempt_thin,
             depth_path=Path(depth_path).as_posix(),
         )
     print(render_plan(plan))
@@ -743,6 +744,11 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("--depth", type=Path, help="depth JSON (default: the newest in --depth-dir)")
     pp.add_argument("--depth-dir", type=Path, default=DEFAULT_DEPTH_DIR)
     pp.add_argument("--include-partial-paywall", action="store_true")
+    pp.add_argument(
+        "--cap-exempt-thin",
+        action="store_true",
+        help="no source-share cap for country-years expected under 50 (recorded in the plan)",
+    )
     pp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
     pp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
     pp.add_argument("--out", type=Path, default=DEFAULT_PLAN)

@@ -22,7 +22,13 @@ from semval.sampling.discovery import DiscoveredUrl
 from semval.sampling.discovery.commoncrawl import CommonCrawlDiscovery
 from semval.sampling.discovery.sitemaps import _path_date
 from semval.sampling.discovery.wayback import WaybackDiscovery
-from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher, Response
+from semval.sampling.fetch import (
+    FetchOutcome,
+    HostGate,
+    PoliteFetcher,
+    RequestBudgetExceeded,
+    Response,
+)
 from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
 from semval.sampling.urls import canonical_url
 from semval.sources import Source
@@ -703,3 +709,25 @@ def test_cli_methods_accept_spaces_and_commas() -> None:
     assert args.cc_crawls_per_year == 2
     with pytest.raises(SystemExit):
         build_parser().parse_args(["depth", "--methods", "sitemap,forum"])
+
+
+def test_budget_stop_before_the_archive_keeps_the_attempt_due(tmp_path: Path) -> None:
+    gone = "https://a.test/opinion/gone"
+    transport = Router(archive_site({}, {gone: Response(200, FREE)}))
+    open_src = source(crawl={"archive_prefixes": ["/opinion/"]})
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        index.add(gone, "gb-a", DiscoveryMethod.LISTING)
+        budgeted = fetcher(tmp_path, transport)
+        budgeted.max_requests = 2  # live robots.txt and the page (404); the archive is over
+        indexed = IndexedFetcher(budgeted, index, archive_sources=[open_src])
+        with pytest.raises(RequestBudgetExceeded):
+            indexed.get_or_archived(gone)
+        row = index.row(canonical_url(gone))
+        assert (row.status, row.archived, row.archive_tries) == (FetchStatus.GONE, False, 0)
+
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:  # a later run
+        indexed = IndexedFetcher(fetcher(tmp_path, transport), index, archive_sources=[open_src])
+        assert indexed.get_or_archived(gone).html == FREE
+        row = index.row(canonical_url(gone))
+        assert (row.status, row.archived) == (FetchStatus.OK, True)
+    assert transport.pages().count(gone) == 1  # the live site was asked once

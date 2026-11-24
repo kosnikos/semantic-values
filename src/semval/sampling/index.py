@@ -52,6 +52,7 @@ from semval.sampling.fetch import (
     FetchOutcome,
     FetchResult,
     PoliteFetcher,
+    RequestBudgetExceeded,
 )
 from semval.sampling.urls import canonical_url, declared_canonical
 from semval.sources import Source, is_open
@@ -644,6 +645,9 @@ class IndexedFetcher:
             log.info("archive for %s: %s; attempt counted", url, err.status)
             self.index.note_archive_try(row.canonical, tried=True)
             return live
+        except RequestBudgetExceeded:  # stopped before an answer: the attempt stays due
+            self.index.note_archive_try(row.canonical, tried=False)
+            raise
         status = status_for(snap)
         if status is None or status is FetchStatus.TRANSIENT:  # no definite answer
             self.index.note_archive_try(row.canonical, tried=True)

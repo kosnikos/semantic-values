@@ -15,7 +15,7 @@ from urllib.parse import urlsplit
 
 from semval.sampling.adapters import apply_politeness
 from semval.sampling.adapters.base import SourceAdapter
-from semval.sampling.depth import _rank, _UrlRules, host_groups
+from semval.sampling.depth import UrlRules, host_groups, rank_url
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher, RequestBudgetExceeded
 from semval.sampling.index import IndexedFetcher, UrlIndex, UrlRecord
 from semval.sampling.pool_plan import (
@@ -46,6 +46,7 @@ __all__ = ["collect_pool"]
 log = logging.getLogger(__name__)
 
 TRIES_FACTOR = 2  # pages tried per source-year: at most this times the planned pages
+MAX_SOURCE_ERRORS = 3  # consecutive failed source-years that halt a source
 
 
 class _Budget:
@@ -122,10 +123,10 @@ class _YearRun:
         self.stats = run.stats.setdefault(f"{src.id}:{year}", Counter())
         self.max_tries = math.ceil(TRIES_FACTOR * plan.pages)
         self.tries = 0
-        rules, opaque = _UrlRules(src.crawl), src.crawl.opaque_urls
+        rules, opaque = UrlRules(src.crawl), src.crawl.opaque_urls
         rows = indexed.index.dated_urls(src.id, date(year, 1, 1), date(year, 12, 31))
         rows = sorted((r for r in rows if is_candidate(r, rules, opaque)),
-                      key=lambda r: (not is_held(r), _rank(r.canonical)))  # fmt: skip
+                      key=lambda r: (not is_held(r), rank_url(r.canonical)))  # fmt: skip
         self.queues: dict[int, deque[UrlRecord]] = {m: deque() for m in MONTHS}
         for row in rows:
             self.queues[pool_day(row).month].append(row)
@@ -229,23 +230,37 @@ def collect_pool(
         apply_politeness(fetcher, group)
         indexed = IndexedFetcher(fetcher, index, archive_sources=group)
         for src in group:
+            errors = 0  # consecutive source-year failures of this source
             for year, sy in sorted(work[src.id], key=lambda w: w[0]):
                 if run.stop.is_set():
                     return
                 year_run: _YearRun | None = None
+                key = f"{src.id}:{year}"
                 try:
                     year_run = _YearRun(run, src, adapters[src.id], indexed, year, sy)
                     year_run.collect()
+                    errors = 0
                 except RequestBudgetExceeded as err:
                     log.warning("stopped: %s", err)
                     run.halt(str(err))
                     return
+                except OSError as err:  # writing the raw text or the cache: stop everything
+                    log.exception("%s %d: run halted", src.id, year)
+                    run.stats.setdefault(key, Counter())["error"] += 1
+                    run.halt(f"{type(err).__name__} at {key}: {err}")
+                    return
                 except Exception:  # one source-year's failure must not stop the others
                     log.exception("%s %d: collection failed", src.id, year)
-                    run.stats.setdefault(f"{src.id}:{year}", Counter())["error"] += 1
+                    run.stats.setdefault(key, Counter())["error"] += 1
+                    errors += 1
                 finally:
                     if year_run is not None:
                         year_run.finish()
+                if errors >= MAX_SOURCE_ERRORS:
+                    log.error("%s: %d source-years failed in a row; source halted", src.id,
+                              errors)  # fmt: skip
+                    run.stats.setdefault(f"{src.id}:halted", Counter())["error"] = errors
+                    break
 
     groups = host_groups(sources)
     with ThreadPoolExecutor(max_workers=max(1, len(groups)), thread_name_prefix="pool") as pool:
