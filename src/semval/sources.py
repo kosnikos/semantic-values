@@ -169,6 +169,7 @@ def load_sources(path: Path) -> list[Source]:
 def _check_regexes(source_id: str, crawl: CrawlConfig) -> None:
     """ValueError naming the source if any crawl regex does not compile."""
     patterns = [("include", p) for p in crawl.include] + [("exclude", p) for p in crawl.exclude]
+    patterns += [("sitemap_exclude", p) for p in crawl.sitemap_exclude]
     if crawl.url_date_regex is not None:
         patterns.append(("url_date_regex", crawl.url_date_regex))
     patterns += [("genre_rules", rule.pattern) for rule in crawl.genre_rules]

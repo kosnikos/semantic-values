@@ -20,6 +20,8 @@ class CrawlConfig(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     sitemaps: list[HttpUrl] = []
+    # regexes, re.search on child sitemap URLs: matching sitemaps (tags, authors) are not fetched
+    sitemap_exclude: list[str] = []
     include: list[str] = []  # regexes, re.search on the URL path
     exclude: list[str] = []  # regexes, re.search on the URL path
     url_date_regex: str | None = None

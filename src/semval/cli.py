@@ -191,6 +191,43 @@ def _index_backfill(args: argparse.Namespace) -> int:
     return 0
 
 
+def _depth(args: argparse.Namespace) -> int:
+    from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
+
+    if args.report_only is not None:
+        report = load_depth(args.report_only)
+    else:
+        from semval.sampling.adapters import adapters_for
+        from semval.sampling.depth import depth_sources
+        from semval.sampling.fetch import PoliteFetcher
+        from semval.sampling.index import DiscoveryMethod, UrlIndex
+
+        logging.basicConfig(
+            level=logging.INFO, format="%(asctime)s %(threadName)s %(levelname)s %(message)s"
+        )
+        registry = load_sources(args.sources)
+        sources = depth_sources(registry, args.countries)
+        with UrlIndex(args.index) as index:
+            report = run_depth(
+                sources,
+                adapters_for(registry),
+                args.since,
+                args.until,
+                index=index,
+                fetcher_factory=lambda: PoliteFetcher(cache_dir=args.cache_dir),
+                methods=[DiscoveryMethod(m) for m in args.methods],
+                sample_per_year=args.sample_per_year,
+                max_sitemaps_per_year=args.max_sitemaps_per_year,
+                refresh_sitemaps=args.refresh_sitemaps,
+                countries=args.countries,
+            )
+        print(f"counts: {write_depth(report, args.out_dir)}")
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(render_depth_md(report), encoding="utf-8")
+    print(f"report: {args.report}")
+    return 0
+
+
 def _resolve_setup(args: argparse.Namespace) -> tuple[Any, Any, list[Any]]:
     """The saved setup with the command-line overrides applied, its spec, and the local
     few-shot files skipped because they are missing."""
@@ -532,6 +569,42 @@ def build_parser() -> argparse.ArgumentParser:
     bf.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     bf.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
     bf.set_defaults(func=_index_backfill)
+
+    from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_REPORT
+
+    dp = sub.add_parser(
+        "depth",
+        help="archive depth: opinion-type URLs per source and year (counts only)",
+        description="Discovers article URLs (sitemaps), adds them to the URL index and counts "
+        "them per source and year; opaque sources get a small fetched sample per year. Writes "
+        "data/depth/<date>-<methods>.json and the Markdown report. Resumable: a rerun reuses "
+        "the HTTP cache and the URL index.",
+    )
+    dp.add_argument("--countries", nargs="+", default=["GR", "GB"], help="ISO codes")
+    dp.add_argument("--since", type=date.fromisoformat, default=date(2005, 1, 1))
+    dp.add_argument("--until", type=date.fromisoformat, default=date.today())
+    dp.add_argument("--methods", nargs="+", choices=["sitemap"], default=["sitemap"])
+    dp.add_argument(
+        "--sample-per-year", type=int, default=5, help="pages judged per source-year if needed"
+    )
+    dp.add_argument(
+        "--max-sitemaps-per-year",
+        type=int,
+        default=24,
+        help="dated sitemaps read per series and year; more are sampled and counts scaled (~)",
+    )
+    dp.add_argument(
+        "--refresh-sitemaps", action="store_true", help="re-fetch sitemaps (never articles)"
+    )
+    dp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    dp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    dp.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    dp.add_argument("--out-dir", type=Path, default=DEFAULT_DEPTH_DIR)
+    dp.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    dp.add_argument(
+        "--report-only", type=Path, metavar="JSON", help="only regenerate the report from JSON"
+    )
+    dp.set_defaults(func=_depth)
 
     from semval.config import Effort
     from semval.models import registry

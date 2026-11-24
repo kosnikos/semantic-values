@@ -333,3 +333,49 @@ def test_root_or_off_host_canonical_ignored(tmp_path: Path) -> None:
         assert (row.status, row.alias_of) == (FetchStatus.OK, None)
     assert index.row("https://a.test/") is None
     assert index.row("https://other.test/2025/two") is None
+
+
+def test_index_is_thread_safe_and_uses_wal(tmp_path: Path) -> None:
+    import threading
+
+    index = UrlIndex(tmp_path / "index" / "urls.sqlite")
+    other = UrlIndex(tmp_path / "index" / "urls.sqlite")  # a second connection, same file
+    errors: list[BaseException] = []
+
+    def work(n: int, idx: UrlIndex) -> None:
+        try:
+            for i in range(100):
+                canonical = idx.add(f"https://t.test/{n}/{i}", "s", DiscoveryMethod.SITEMAP)
+                idx.record(canonical, FetchStatus.OK)
+                assert idx.row(canonical) is not None
+        except BaseException as err:  # noqa: BLE001 - surfaced by the assertion below
+            errors.append(err)
+
+    threads = [threading.Thread(target=work, args=(n, index if n % 2 else other)) for n in range(8)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert errors == []
+    assert index._db.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+    assert index._db.execute("SELECT COUNT(*) FROM urls WHERE status = 'ok'").fetchone()[0] == 800
+    index.close()
+    other.close()
+
+
+def test_add_many_returns_known_page_dates(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        c = index.add("https://t.test/a", "s", DiscoveryMethod.LISTING)
+        index.record(c, FetchStatus.OK, page_date=date(2020, 2, 2), genre="opinion")
+        known = index.add_many(
+            [
+                ("https://www.t.test/a/", "s", DiscoveryMethod.SITEMAP, None),
+                ("https://t.test/b", "s", DiscoveryMethod.SITEMAP, date(2021, 1, 1)),
+            ]
+        )
+        assert known == {"https://t.test/a": date(2020, 2, 2), "https://t.test/b": None}
+        assert index.row("https://t.test/a").methods == {
+            DiscoveryMethod.LISTING,
+            DiscoveryMethod.SITEMAP,
+        }
+        assert index.row("https://t.test/b").date == date(2021, 1, 1)

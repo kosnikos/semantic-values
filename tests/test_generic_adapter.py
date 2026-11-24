@@ -139,6 +139,7 @@ def test_crawl_block_loads(tmp_path: Path) -> None:
         {"exclude": ["[bad"]},
         {"url_date_regex": "(?P<year"},
         {"genre_rules": [{"pattern": "*oops", "genre": "opinion"}]},
+        {"sitemap_exclude": ["(bad"]},
     ],
 )
 def test_bad_regex_rejected_at_load(tmp_path: Path, crawl: dict) -> None:

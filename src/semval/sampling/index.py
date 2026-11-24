@@ -5,20 +5,25 @@ across sources, discovery methods and runs. Only transient failures (5xx, timeou
 connection errors) are retried, on later runs, up to ``MAX_TRANSIENT_ATTEMPTS`` times.
 
 The index is a local SQLite file (git-ignored, like the HTTP cache); its committed form is the
-sample and pool references.
+sample and pool references. One ``UrlIndex`` may be shared by threads: its connection is guarded
+by a lock. The file is in WAL mode with a busy timeout, so other connections (processes) can
+read while one writes.
 """
 
+import functools
 import hashlib
 import json
 import logging
 import sqlite3
+import threading
 from collections import Counter, defaultdict
+from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
 from pathlib import Path
 from types import TracebackType
-from typing import Self
+from typing import Concatenate, ParamSpec, Self, TypeVar
 from urllib.parse import urlsplit
 
 import yaml
@@ -47,6 +52,7 @@ __all__ = [
 log = logging.getLogger(__name__)
 
 DEFAULT_INDEX_PATH = Path("data/index/urls.sqlite")
+BUSY_TIMEOUT_MS = 30_000
 MAX_TRANSIENT_ATTEMPTS = 3
 UNKNOWN_SOURCE = "unknown"  # backfilled cache URLs on a host no known document is on
 
@@ -135,13 +141,37 @@ def _date(s: str | None) -> date | None:
     return date.fromisoformat(s) if s else None
 
 
+_P = ParamSpec("_P")
+_R = TypeVar("_R")
+
+
+def _locked(
+    method: Callable[Concatenate["UrlIndex", _P], _R],
+) -> Callable[Concatenate["UrlIndex", _P], _R]:
+    """Run ``method`` holding the index's lock (one statement sequence at a time)."""
+
+    @functools.wraps(method)
+    def wrapper(self: "UrlIndex", *args: _P.args, **kwargs: _P.kwargs) -> _R:
+        with self._lock:
+            return method(self, *args, **kwargs)
+
+    return wrapper
+
+
 class UrlIndex:
     def __init__(self, path: Path = DEFAULT_INDEX_PATH) -> None:
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._db = sqlite3.connect(self.path)
+        self._lock = threading.RLock()
+        self._db = sqlite3.connect(
+            self.path, timeout=BUSY_TIMEOUT_MS / 1000, check_same_thread=False
+        )
+        self._db.execute(f"PRAGMA busy_timeout = {BUSY_TIMEOUT_MS}")
+        self._db.execute("PRAGMA journal_mode = WAL")
+        self._db.execute("PRAGMA synchronous = NORMAL")
         self._db.executescript(_SCHEMA)
 
+    @_locked
     def close(self) -> None:
         self._db.close()
 
@@ -158,6 +188,7 @@ class UrlIndex:
 
     # -- writes -------------------------------------------------------------------------
 
+    @_locked
     def add(
         self, url: str, source_id: str, method: DiscoveryMethod, date: date | None = None
     ) -> str:
@@ -185,6 +216,40 @@ class UrlIndex:
             )
         return canonical
 
+    @_locked
+    def add_many(
+        self, items: Iterable[tuple[str, str, DiscoveryMethod, date | None]]
+    ) -> dict[str, date | None]:
+        """``add`` each ``(url, source_id, method, date)`` in one transaction.
+
+        Returns each canonical URL with the page date already recorded for it (None if none).
+        """
+        now = _now()
+        out: dict[str, date | None] = {}
+        with self._db:
+            for url, source_id, method, day in items:
+                canonical = canonical_url(url)
+                self._db.execute(
+                    "INSERT OR IGNORE INTO urls (canonical, url, source_id, status, date,"
+                    " first_seen, updated) VALUES (?, ?, ?, ?, ?, ?, ?)",
+                    (canonical, url, source_id, FetchStatus.PENDING, _iso(day), now, now),
+                )
+                if day is not None:
+                    self._db.execute(
+                        "UPDATE urls SET date = ? WHERE canonical = ? AND date IS NULL",
+                        (_iso(day), canonical),
+                    )
+                self._db.execute(
+                    "INSERT OR IGNORE INTO methods (canonical, method) VALUES (?, ?)",
+                    (canonical, str(method)),
+                )
+                found = self._db.execute(
+                    "SELECT page_date FROM urls WHERE canonical = ?", (canonical,)
+                ).fetchone()
+                out[canonical] = _date(found[0])
+        return out
+
+    @_locked
     def record(
         self,
         canonical: str,
@@ -225,6 +290,7 @@ class UrlIndex:
 
     # -- reads --------------------------------------------------------------------------
 
+    @_locked
     def row(self, canonical: str) -> UrlRecord | None:
         found = self._db.execute(
             f"SELECT {_COLUMNS} FROM urls WHERE canonical = ?", (canonical,)
@@ -242,6 +308,7 @@ class UrlIndex:
             methods=frozenset(DiscoveryMethod(m) for (m,) in methods),
         )  # fmt: skip
 
+    @_locked
     def should_fetch(self, canonical: str) -> bool:
         """True for a URL not yet fetched, or one that failed transiently under 3 times."""
         found = self._db.execute(
@@ -254,6 +321,7 @@ class UrlIndex:
             return attempts < MAX_TRANSIENT_ATTEMPTS
         return status is FetchStatus.PENDING
 
+    @_locked
     def resolve(self, canonical: str) -> str:
         """The canonical URL that ``canonical`` is an alias of, or itself."""
         seen = {canonical}
@@ -264,6 +332,7 @@ class UrlIndex:
             seen.add(canonical)
         return canonical
 
+    @_locked
     def text_seen(self, sha: str) -> str | None:
         """The canonical URL that holds this text: an OK, non-alias one if there is one."""
         found = self._db.execute(
@@ -273,6 +342,7 @@ class UrlIndex:
         ).fetchone()
         return found[0] if found else None
 
+    @_locked
     def methods_by_source_year(
         self, source_id: str
     ) -> dict[int, Counter[frozenset[DiscoveryMethod]]]:

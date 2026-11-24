@@ -269,3 +269,161 @@ def test_large_sitemap_is_streamed(tmp_path: Path) -> None:
     )
     assert next(it).url == "https://a.test/p/0"  # a generator, not a built list
     assert sum(1 for _ in it) == 49_999
+
+
+def sitemapindex(*locs: str) -> str:
+    return (
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<sitemap><loc>{loc}</loc></sitemap>" for loc in locs)
+        + "</sitemapindex>"
+    )
+
+
+def test_child_query_string_dates_filter_window(tmp_path: Path) -> None:
+    index = sitemapindex(
+        "https://a.test/s.xml?yyyy=2009&amp;mm=03",
+        "https://a.test/s.xml?year=2009",
+        "https://a.test/s.xml?date=2009-03-01",
+        "https://a.test/s.xml?yyyy=2024&amp;mm=05&amp;dd=02",
+        "https://a.test/s.xml?date=2024-06-01",
+    )
+    pages = {
+        "https://a.test/index.xml": Response(200, index),
+        "https://a.test/s.xml?yyyy=2024&mm=05&dd=02": Response(
+            200, urlset("<loc>https://a.test/may</loc>")
+        ),
+        "https://a.test/s.xml?date=2024-06-01": Response(
+            200, urlset("<loc>https://a.test/june</loc>")
+        ),
+    }
+    found, transport, _ = run(pages, tmp_path, CrawlConfig(sitemaps=["https://a.test/index.xml"]))
+    assert sorted(d.url for d in found) == ["https://a.test/june", "https://a.test/may"]
+    assert not [c for c in transport.calls if "2009" in c]
+
+
+def test_listed_start_sitemaps_window_filtered_by_name(tmp_path: Path) -> None:
+    pages = {
+        "https://a.test/sitemap/2024/5/": Response(200, urlset("<loc>https://a.test/new</loc>")),
+        "https://a.test/sitemap/2009/3/": Response(200, urlset("<loc>https://a.test/old</loc>")),
+    }
+    cfg = CrawlConfig(sitemaps=["https://a.test/sitemap/2009/3/", "https://a.test/sitemap/2024/5/"])
+    found, transport, _ = run(pages, tmp_path, cfg)
+    assert [d.url for d in found] == ["https://a.test/new"]
+    assert "https://a.test/sitemap/2009/3/" not in transport.calls
+
+
+def test_sitemap_exclude_children_never_fetched(tmp_path: Path) -> None:
+    index = sitemapindex(
+        "https://a.test/post-sitemap.xml",
+        "https://a.test/post_tag-sitemap.xml",
+        "https://a.test/author-sitemap.xml",
+    )
+    pages = {
+        "https://a.test/index.xml": Response(200, index),
+        "https://a.test/post-sitemap.xml": Response(200, urlset("<loc>https://a.test/p</loc>")),
+        "https://a.test/post_tag-sitemap.xml": Response(200, urlset("<loc>https://a.test/t</loc>")),
+        "https://a.test/author-sitemap.xml": Response(200, urlset("<loc>https://a.test/u</loc>")),
+    }
+    cfg = CrawlConfig(
+        sitemaps=["https://a.test/index.xml"], sitemap_exclude=[r"post_tag-", r"/author-"]
+    )
+    found, transport, _ = run(pages, tmp_path, cfg)
+    assert [d.url for d in found] == ["https://a.test/p"]
+    assert "https://a.test/post_tag-sitemap.xml" not in transport.calls
+    assert "https://a.test/author-sitemap.xml" not in transport.calls
+
+
+def test_max_per_year_caps_dated_children_and_weights_urls(tmp_path: Path) -> None:
+    days = [f"https://a.test/sitemap-articles-2024-03-{d:02d}.xml" for d in range(1, 11)]
+    index = sitemapindex(
+        *days, "https://a.test/sitemap-sections.xml", "https://a.test/sitemap-2024.xml"
+    )
+    pages = {"https://a.test/index.xml": Response(200, index)}
+    for i, loc in enumerate(days):
+        pages[loc] = Response(200, urlset(f"<loc>https://a.test/day/{i}</loc>"))
+    pages["https://a.test/sitemap-sections.xml"] = Response(
+        200, urlset("<loc>https://a.test/sec</loc>")
+    )
+    pages["https://a.test/sitemap-2024.xml"] = Response(
+        200, urlset("<loc>https://a.test/year</loc>")
+    )
+    clock = FakeClock()
+    transport = FakeTransport({"https://a.test/robots.txt": OPEN_ROBOTS, **pages}, clock)
+    fetcher = PoliteFetcher(UA, cache_dir=tmp_path / "http", transport=transport, clock=clock)
+    discovery = SitemapDiscovery(max_per_year=2)
+    cfg = CrawlConfig(sitemaps=["https://a.test/index.xml"])
+    found = list(discovery.discover(SOURCE, cfg, fetcher, SINCE, UNTIL))
+    fetched_days = [c for c in transport.calls if "sitemap-articles" in c]
+    assert len(fetched_days) == 2  # evenly spread over the ten, not the first two
+    assert fetched_days != days[:2]
+    weights = {d.url: d.weight for d in found}
+    assert sorted(w for u, w in weights.items() if "/day/" in u) == [5.0, 5.0]
+    assert weights["https://a.test/sec"] == 1.0  # undated child: walked in full
+    assert weights["https://a.test/year"] == 1.0  # dated by year only: not capped
+    assert discovery.sitemaps_read == 5
+
+
+def test_max_per_year_groups_by_sitemap_series(tmp_path: Path) -> None:
+    months = [f"{m:02d}" for m in range(1, 13)]
+    news = [f"https://a.test/news/2024{m}.xml" for m in months]
+    comment = [f"https://a.test/comment/2024{m}.xml" for m in months]
+    pages = {"https://a.test/index.xml": Response(200, sitemapindex(*news, *comment))}
+    for loc in news + comment:
+        pages[loc] = Response(200, urlset(f"<loc>{loc.replace('.xml', '/x')}</loc>"))
+    clock = FakeClock()
+    transport = FakeTransport({"https://a.test/robots.txt": OPEN_ROBOTS, **pages}, clock)
+    fetcher = PoliteFetcher(UA, cache_dir=tmp_path / "http", transport=transport, clock=clock)
+    cfg = CrawlConfig(sitemaps=["https://a.test/index.xml"])
+    found = list(SitemapDiscovery(max_per_year=3).discover(SOURCE, cfg, fetcher, SINCE, UNTIL))
+    assert sum("/comment/" in c for c in transport.calls) == 3  # 3 of each series, not 3 in all
+    assert sum("/news/" in c for c in transport.calls) == 3
+    assert {d.weight for d in found} == {4.0}
+
+
+def test_lastmod_only_children_walked_in_full(tmp_path: Path) -> None:
+    kids = [f"https://a.test/post-sitemap{i}.xml" for i in range(1, 6)]
+    index = (
+        '<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
+        + "".join(f"<sitemap><loc>{k}</loc><lastmod>2024-11-20</lastmod></sitemap>" for k in kids)
+        + "</sitemapindex>"
+    )
+    pages = {"https://a.test/index.xml": Response(200, index)}
+    for i, k in enumerate(kids):
+        pages[k] = Response(200, urlset(f"<loc>https://a.test/p{i}</loc>"))
+    clock = FakeClock()
+    transport = FakeTransport({"https://a.test/robots.txt": OPEN_ROBOTS, **pages}, clock)
+    fetcher = PoliteFetcher(UA, cache_dir=tmp_path / "http", transport=transport, clock=clock)
+    cfg = CrawlConfig(sitemaps=["https://a.test/index.xml"])
+    found = list(SitemapDiscovery(max_per_year=2).discover(SOURCE, cfg, fetcher, SINCE, UNTIL))
+    assert len(found) == 5
+    assert {d.weight for d in found} == {1.0}
+
+
+def test_sitemap_named_period_dates_its_urls(tmp_path: Path) -> None:
+    index = sitemapindex(
+        "https://a.test/sitemap-articles-2024-03-05.xml",
+        "https://a.test/s.xml?yyyy=2024&amp;mm=06",
+        "https://a.test/archive-2024.xml",
+    )
+    pages = {
+        "https://a.test/index.xml": Response(200, index),
+        "https://a.test/sitemap-articles-2024-03-05.xml": Response(
+            200,
+            urlset(
+                "<loc>https://a.test/p/1</loc><lastmod>2026-11-01</lastmod>",
+                "<loc>https://a.test/p/2024/03/04/x</loc>",
+            ),
+        ),
+        "https://a.test/s.xml?yyyy=2024&mm=06": Response(
+            200, urlset("<loc>https://a.test/p/2</loc>")
+        ),
+        "https://a.test/archive-2024.xml": Response(200, sitemapindex("https://a.test/part-a.xml")),
+        "https://a.test/part-a.xml": Response(200, urlset("<loc>https://a.test/p/3</loc>")),
+    }
+    found, _, _ = run(pages, tmp_path, CrawlConfig(sitemaps=["https://a.test/index.xml"]))
+    assert {d.url: (d.date, d.date_kind) for d in found} == {
+        "https://a.test/p/1": (date(2024, 3, 5), "sitemap"),  # beats lastmod
+        "https://a.test/p/2024/03/04/x": (date(2024, 3, 4), "url_path"),  # the URL's own wins
+        "https://a.test/p/2": (date(2024, 6, 1), "sitemap"),
+        "https://a.test/p/3": (date(2024, 1, 1), "sitemap"),  # inherited from the parent index
+    }
