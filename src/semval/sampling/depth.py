@@ -134,6 +134,7 @@ class Bucket(BaseModel):
     # Opinion URLs by the methods that found them (sums to ``opinion``): "sitemap" only,
     # "archive" only (wayback and/or commoncrawl), "both". None: a run before this was kept.
     by_methods: dict[str, int] | None = None
+    by_methods_estimate: bool = False  # the split is scaled from a sample of the URLs
 
 
 class LossRate(BaseModel):
@@ -297,6 +298,7 @@ class _Members:
     def __init__(self, cap: int) -> None:
         self.cap = cap
         self.weights: dict[str, float] = {}
+        self.overflowed = False  # a URL was left out: the sample is not the whole
         self._heap: list[tuple[int, str]] = []  # (-rank, canonical) of the kept URLs
 
     def add(self, item: "_Seen", w: float) -> None:
@@ -304,6 +306,7 @@ class _Members:
             self.weights[item.canonical] += w
         elif w > 0 and self.cap > 0:
             if len(self._heap) >= self.cap:
+                self.overflowed = True
                 if item.rank >= -self._heap[0][0]:
                     return
                 _, gone = heapq.heapreplace(self._heap, (-item.rank, item.canonical))
@@ -731,18 +734,20 @@ class _SourceRun:
 
     # -- the result
 
-    def split_methods(self, tally: _Tally, which: int, total: int | None) -> dict[str, int] | None:
+    def split_methods(
+        self, tally: _Tally, which: int, total: int | None
+    ) -> tuple[dict[str, int] | None, bool]:
         """``total`` opinion URLs split by the methods that found them (the index knows every
         method of a URL), scaled like the bucket: ``which`` picks the weights counted."""
         if total is None:
-            return None
+            return None, False
         kept = (tally.members_all, tally.members_candidate, tally.members_opinion)[which]
         live = {c: w for c, w in kept.weights.items() if w > 1e-9}
         found = self.index.methods_of(list(live))
         weights = dict.fromkeys(METHOD_KEYS, 0.0)
         for canonical, weight in live.items():
             weights[_method_class(found.get(canonical, frozenset()))] += weight
-        return _scale_counts(weights, total)
+        return _scale_counts(weights, total), kept.overflowed
 
     def run(self) -> SourceDepth:
         self.discover()
@@ -785,7 +790,7 @@ class _SourceRun:
                 bucket.opinion_estimate = True
                 bucket.sampled, bucket.sampled_opinion = judged, opinion
             # the opinion count is over the sample's base (candidates, or all URLs) if sampled
-            bucket.by_methods = self.split_methods(
+            bucket.by_methods, bucket.by_methods_estimate = self.split_methods(
                 tally, (1 if self.config.opaque_urls else 0) if judged >= 0 else 2, bucket.opinion
             )
             if bucket.urls or bucket.sampled:
@@ -1077,7 +1082,7 @@ def _method_counts(buckets: list[Bucket]) -> tuple[dict[str, int], bool] | None:
     for b in buckets:
         for key in METHOD_KEYS:
             total[key] += (b.by_methods or {}).get(key, 0)
-    return total, any(b.opinion_estimate for b in buckets)
+    return total, any(b.opinion_estimate or b.by_methods_estimate for b in buckets)
 
 
 def _gain(archive: int, found_by_sitemap: int, estimate: bool) -> str:
@@ -1326,7 +1331,7 @@ How to read the numbers:
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
-- **Method comparison**: opinion URLs found by the sitemaps only (*sitemap only*), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the sitemaps found (sitemap only + both); `n/a` when the sitemaps found none. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. The methods of a URL are all those the URL index has recorded, including earlier runs.
+- **Method comparison**: opinion URLs found by the sitemaps only (*sitemap only*), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the sitemaps found (sitemap only + both); `n/a` when the sitemaps found none. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. A split scaled from a sample of more than a few thousand URLs is marked `~` too, even where the count itself is exact. The methods of a URL are all those the URL index has recorded, including earlier runs.
 - **Expected loss**: the share of a source's fetched opinion-URL pages that never reach the pool (not free, gone, challenge, robots, parse error, too short, wrong genre, duplicate text; transient failures are not counted). It comes from the pages already fetched (parse checks, samples, child dating). With fewer than {min_pages} such pages the country's median is used (*country median*); with no data at all, {assumed:.0%} (*assumed*).
 - **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under {threshold} is thin. A country-year at the edge of a partial window, or in a country with no measured source, can look thin for that reason alone. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
 """

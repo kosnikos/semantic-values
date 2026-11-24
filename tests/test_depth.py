@@ -611,6 +611,13 @@ def test_partial_paywall_excluded_from_main_thin_figure() -> None:
     assert "with partial-paywall" in md.lower()
 
 
+def depth_kwargs() -> dict:
+    return {
+        "generated": date(2026, 11, 24), "methods": ["sitemap"], "countries": ["GB"],
+        "since": SINCE, "until": UNTIL, "sample_per_year": 5, "max_sitemaps_per_year": 24,
+    }  # fmt: skip
+
+
 def seed_opaque(tmp_path: Path) -> None:
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         for i, status in enumerate(
@@ -656,4 +663,9 @@ def test_method_split_keeps_a_bounded_sample(tmp_path: Path, monkeypatch) -> Non
     crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
     (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
     assert src.years[2023].opinion == 12
-    assert src.years[2023].by_methods == {"sitemap": 12, "archive": 0, "both": 0}
+    bucket = src.years[2023]
+    assert bucket.by_methods == {"sitemap": 12, "archive": 0, "both": 0}
+    assert bucket.by_methods_estimate and not bucket.opinion_estimate  # only the split
+    md = render_depth_md(DepthReport(**{**depth_kwargs(), "sources": [src]}))
+    assert "| 2023 | ~12 | ~0 | ~0 | ~12 | +~0 (~0%) |" in md
+    assert "| 2023 | 32 | 12 |" in md or "| 2023 | 12 |" in md  # the opinion total has no ~
