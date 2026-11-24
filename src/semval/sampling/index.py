@@ -24,7 +24,13 @@ from urllib.parse import urlsplit
 import yaml
 
 from semval.sampling.article import Genre
-from semval.sampling.fetch import DEFAULT_CACHE_DIR, FetchOutcome, FetchResult, PoliteFetcher
+from semval.sampling.fetch import (
+    DEFAULT_CACHE_DIR,
+    BlockReason,
+    FetchOutcome,
+    FetchResult,
+    PoliteFetcher,
+)
 from semval.sampling.urls import canonical_url, declared_canonical
 
 __all__ = [
@@ -292,8 +298,16 @@ class UrlIndex:
         return dict(out)
 
 
-def status_for(result: FetchResult) -> FetchStatus:
-    """The index status of a fetch outcome."""
+def status_for(result: FetchResult) -> FetchStatus | None:
+    """The index status of a fetch outcome; None if nothing is to be recorded.
+
+    A URL not requested because its host challenged us earlier stays as it is (PENDING);
+    robots.txt that could not be read (5xx, no response) makes the URL TRANSIENT.
+    """
+    if result.reason is BlockReason.HOST_CHALLENGED:
+        return None
+    if result.reason is BlockReason.ROBOTS_UNREACHABLE:
+        return FetchStatus.TRANSIENT
     match result.outcome:
         case FetchOutcome.OK:
             return FetchStatus.OK
@@ -343,7 +357,8 @@ class IndexedFetcher:
         self._tried.add(canonical)
         status = status_for(result)
         if status is not FetchStatus.OK or result.html is None:
-            self.index.record(canonical, status)
+            if status is not None:
+                self.index.record(canonical, status)
             return result
         return self._merge_declared(row, url, result)
 
@@ -354,7 +369,7 @@ class IndexedFetcher:
         outcome and so never fetched. If the declared URL was already fetched, the alias takes
         its outcome and None is returned: no second copy of its content.
         """
-        declared = declared_canonical(result.html or "", url)
+        declared = _usable_canonical(declared_canonical(result.html or "", url), row.canonical)
         target = self.index.resolve(canonical_url(declared)) if declared else row.canonical
         if target == row.canonical:
             self.index.record(row.canonical, FetchStatus.OK)
@@ -372,6 +387,21 @@ class IndexedFetcher:
             self.index.add(target_url, row.source_id, method, row.date)
         self.index.record(row.canonical, FetchStatus.OK, alias_of=target)
         return result
+
+
+def _usable_canonical(declared: str | None, canonical: str) -> str | None:
+    """``declared`` unless it is a site root or on another host: such a declaration is a
+    site's mistake, and honouring it would make many articles aliases of one page."""
+    if declared is None:
+        return None
+    target = urlsplit(canonical_url(declared))
+    if target.path == "/":
+        log.warning("ignoring rel=canonical %s (a site root) on %s", declared, canonical)
+        return None
+    if target.netloc != urlsplit(canonical).netloc:
+        log.warning("ignoring rel=canonical %s (another host) on %s", declared, canonical)
+        return None
+    return declared
 
 
 def backfill(

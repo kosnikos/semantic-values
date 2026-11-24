@@ -23,6 +23,7 @@ from semval.sampling.robots import RobotsRules, parse_robots
 from semval.sampling.transport import REDIRECT_STATUSES, Response, Transport, urllib_transport
 
 __all__ = [
+    "BlockReason",
     "FetchOutcome",
     "FetchResult",
     "PoliteFetcher",
@@ -58,11 +59,20 @@ class FetchOutcome(StrEnum):
     CHALLENGE = "challenge"
 
 
+class BlockReason(StrEnum):
+    """Why a URL was not requested although nothing is known against the URL itself."""
+
+    HOST_CHALLENGED = "host_challenged"  # the host (or its robots.txt) challenged us before
+    ROBOTS_UNREACHABLE = "robots_unreachable"  # robots.txt gave 5xx or no response
+
+
 @dataclass(frozen=True)
 class FetchResult:
     outcome: FetchOutcome
     status: int | None
     html: str | None
+    # Set when the outcome comes from the host, not from a response for this URL.
+    reason: BlockReason | None = None
 
 
 class Clock(Protocol):
@@ -125,6 +135,7 @@ class PoliteFetcher:
         self._next_ok: dict[str, float] = {}
         self._challenged: set[str] = set()
         self._not_free: set[str] = set()
+        self._robots_unreachable: set[str] = set()
 
     # -- public -------------------------------------------------------------------------
 
@@ -173,13 +184,14 @@ class PoliteFetcher:
         """A result if ``url`` must not be requested (challenged host or robots.txt)."""
         host = _host(url)
         if host in self._challenged:
-            return FetchResult(FetchOutcome.CHALLENGE, None, None)
+            return FetchResult(FetchOutcome.CHALLENGE, None, None, BlockReason.HOST_CHALLENGED)
         robots = self._robots_for(host)
         if robots is None:  # robots.txt itself was a challenge
-            return FetchResult(FetchOutcome.CHALLENGE, None, None)
+            return FetchResult(FetchOutcome.CHALLENGE, None, None, BlockReason.HOST_CHALLENGED)
         if not robots.can_fetch(url):
             log.info("robots.txt disallows %s", url)
-            return FetchResult(FetchOutcome.ROBOTS_DISALLOWED, None, None)
+            reason = BlockReason.ROBOTS_UNREACHABLE if host in self._robots_unreachable else None
+            return FetchResult(FetchOutcome.ROBOTS_DISALLOWED, None, None, reason)
         return None
 
     def _classify_ok(self, url: str, status: int, body: str) -> FetchResult:
@@ -227,6 +239,8 @@ class PoliteFetcher:
         elif status in _ROBOTS_DISALLOW_ALL or status >= 500 or status == 0:
             log.info("robots.txt for %s gave %s: assuming full disallow", host, status)
             rules = RobotsRules(disallow_all=True)
+            if status >= 500 or status == 0:
+                self._robots_unreachable.add(host)
         else:
             rules = RobotsRules()  # other 4xx, such as 404: no rules
         delay = max(self.min_delay_s, rules.crawl_delay or 0.0)

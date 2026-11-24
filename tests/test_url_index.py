@@ -268,3 +268,68 @@ def test_cli_index_backfill(tmp_path: Path, capsys) -> None:
     assert main(argv) == 0
     assert "cache: 0" in capsys.readouterr().out
     assert db.exists()
+
+
+def test_host_challenge_leaves_other_urls_pending(tmp_path: Path) -> None:
+    pages = {"https://c.test/a": Response(403, CHALLENGE), "https://c.test/b": Response(200, FREE)}
+    transport = CountingTransport(pages)
+    index, results = run(tmp_path, transport, ["https://c.test/a", "https://c.test/b"])
+    assert "https://c.test/b" not in transport.calls
+    assert index.row("https://c.test/a").status is FetchStatus.CHALLENGE  # a real challenge
+    assert index.row("https://c.test/b").status is FetchStatus.PENDING  # never requested
+    index.close()
+
+    index, results = run(tmp_path, transport, ["https://c.test/a", "https://c.test/b"])
+    assert results["https://c.test/b"].html == FREE
+    assert index.row("https://c.test/b").status is FetchStatus.OK
+    assert transport.article_calls() == Counter({"https://c.test/a": 1, "https://c.test/b": 1})
+
+
+def test_robots_unreachable_is_transient(tmp_path: Path) -> None:
+    transport = CountingTransport(
+        {
+            "https://r.test/robots.txt": Response(503, "busy"),
+            "https://r.test/x": Response(200, FREE),
+        }
+    )
+    index, _ = run(tmp_path, transport, ["https://r.test/x"])
+    row = index.row("https://r.test/x")
+    assert (row.status, row.attempts) == (FetchStatus.TRANSIENT, 1)
+    assert index.should_fetch(row.canonical)
+    index.close()
+
+    del transport.pages["https://r.test/robots.txt"]  # robots.txt is back
+    index, results = run(tmp_path, transport, ["https://r.test/x"])
+    assert results["https://r.test/x"].html == FREE
+    assert index.row("https://r.test/x").status is FetchStatus.OK
+    assert transport.article_calls() == Counter({"https://r.test/x": 1})
+
+
+def test_real_robots_disallow_stays_robots(tmp_path: Path) -> None:
+    transport = CountingTransport(
+        {"https://f.test/robots.txt": Response(403, ""), "https://f.test/x": Response(200, FREE)}
+    )
+    urls = ["https://a.test/private/x", "https://f.test/x"]
+    index, _ = run(tmp_path, transport, urls)
+    for url in urls:
+        row = index.row(url)
+        assert row.status is FetchStatus.ROBOTS
+        assert not index.should_fetch(row.canonical)
+    assert transport.article_calls() == Counter()
+
+
+def test_root_or_off_host_canonical_ignored(tmp_path: Path) -> None:
+    pages = {
+        "https://a.test/2025/one": Response(200, '<link rel="canonical" href="https://a.test/">'),
+        "https://a.test/2025/two": Response(
+            200, '<link rel="canonical" href="https://other.test/2025/two">'
+        ),
+    }
+    transport = CountingTransport(pages)
+    index, results = run(tmp_path, transport, list(pages))
+    for url in pages:
+        assert results[url] is not None
+        row = index.row(url)
+        assert (row.status, row.alias_of) == (FetchStatus.OK, None)
+    assert index.row("https://a.test/") is None
+    assert index.row("https://other.test/2025/two") is None
