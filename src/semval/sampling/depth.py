@@ -74,7 +74,7 @@ DEPTH_ACCESS: frozenset[AccessLevel] = USABLE_ACCESS | {PARTIAL_PAYWALL}
 SUPPORTED_METHODS = (DiscoveryMethod.SITEMAP,)
 ATTEMPTS_PER_PAGE = 3  # pages tried per page wanted in a year's sample
 BATCH = 1000  # discovered URLs added to the index per transaction
-DEFAULT_MAX_CHILD_DATES = 2000  # child sitemaps dated by one article, per source
+DEFAULT_MAX_CHILD_DATES = 2000  # child-dating tries (article lookups) per source
 _GENRES = frozenset(str(g) for g in Genre)
 
 Status = Literal["ok", "no sitemap", "error"]
@@ -361,6 +361,7 @@ class _SourceRun:
         self.seen: set[int] = set()
         self.sitemaps_read = 0
         self.child_dates = 0  # child sitemaps dated by one article
+        self.child_tries = 0  # dating tries, failed ones too (capped by max_child_dates)
         self.child_requests = 0  # requests that dating took
 
     def tally(self, year: int | None) -> _Tally:
@@ -425,8 +426,14 @@ class _SourceRun:
             known |= self.index.add_many(
                 (d.url, self.src.id, d.method, _trusted_date(d)) for d in items[i : i + BATCH]
             )
-        undated = [d for d in items if _trusted_date(d) is None]
-        child_date = self.date_child(undated) if undated else None
+        # Dating pages are taken only among URLs this child counts (not yet seen elsewhere), so
+        # a page dates the child it is counted in, on every run.
+        undated: dict[int, DiscoveredUrl] = {}
+        for d in items:
+            rank = _rank(canonical_url(d.url))
+            if _trusted_date(d) is None and rank not in self.seen:
+                undated.setdefault(rank, d)
+        child_date = self.date_child(list(undated.values())) if undated else None
         for d in items:
             canonical = canonical_url(d.url)
             rank = _rank(canonical)
@@ -449,12 +456,21 @@ class _SourceRun:
         log.info("%s: %d distinct URLs so far", self.src.id, len(self.seen))
 
     def date_child(self, undated: list[DiscoveredUrl]) -> date | None:
-        """The page date of the child's first undated URL (else its last), fetched once."""
-        if not self.opts.date_children or self.child_dates >= self.opts.max_child_dates:
+        """The page date of the child's first undated URL (else its last), fetched once.
+
+        Every try counts toward ``max_child_dates`` (failed ones too), so the cap bounds the
+        requests; tries are counted whether or not the page is already in the index, so the
+        same children are dated on every run.
+        """
+        if not self.opts.date_children:
             return None
         sitemap = undated[0].sitemap
         tries = [undated[0]] + ([undated[-1]] if len(undated) > 1 else [])
         for d in tries:
+            if self.child_tries >= self.opts.max_child_dates:
+                log.info("%s: child-dating cap reached at %s", self.src.id, sitemap)
+                return None
+            self.child_tries += 1
             before = self.indexed.fetcher.requests
             verdict = self.judge(canonical_url(d.url), d.url)
             self.child_requests += self.indexed.fetcher.requests - before

@@ -289,3 +289,12 @@ def test_apply_politeness_covers_sitemap_hosts() -> None:
     src = Source(**make_source(id="a-src", url="https://a.test/home", crawl=crawl))
     apply_politeness(Spy(), [src])  # type: ignore[arg-type]
     assert calls == [("https://a.test", 9), ("https://www.a.test", 9), ("https://cdn.a.test", 9)]
+
+
+def test_open_range_matching_its_exclude_rejected_at_load(tmp_path: Path) -> None:
+    crawl = {
+        "sitemap_ranges": [{"template": "https://example.org/tag-sitemap{n}.xml"}],
+        "sitemap_exclude": ["tag-sitemap"],
+    }
+    with pytest.raises(ValueError, match="endless-src"):
+        load_sources(write(tmp_path, [make_source(id="endless-src", crawl=crawl)]))

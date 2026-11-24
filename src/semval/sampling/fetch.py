@@ -95,17 +95,25 @@ class HostGate:
     """Per-host locks and next-request times shared by the PoliteFetchers of one run.
 
     Fetchers that share a gate never request one host at the same time, and each waits for
-    the delay after the others' last request to that host, not only after its own.
+    the delay after the others' last request to that host, not only after its own. The delay
+    is the largest any of them uses for the host (default, robots Crawl-delay or raised).
     """
 
     def __init__(self) -> None:
         self._guard = threading.Lock()
         self._locks: dict[str, threading.Lock] = {}
         self.next_ok: dict[str, float] = {}
+        self.delay: dict[str, float] = {}
 
     def lock(self, host: str) -> threading.Lock:
         with self._guard:
             return self._locks.setdefault(host, threading.Lock())
+
+    def raise_delay(self, host: str, seconds: float) -> float:
+        """Record ``seconds`` as a delay for ``host``; return the largest recorded."""
+        with self._guard:
+            self.delay[host] = max(self.delay.get(host, 0.0), seconds)
+            return self.delay[host]
 
 
 class RequestBudgetExceeded(RuntimeError):
@@ -205,6 +213,8 @@ class PoliteFetcher:
         """
         host = _host(host_url)
         self._raised[host] = max(self._raised.get(host, 0.0), seconds)
+        if self.host_gate is not None:
+            self.host_gate.raise_delay(host, seconds)
         if host in self._delay:
             old = self._delay[host]
             new = max(old, seconds)
@@ -259,10 +269,14 @@ class PoliteFetcher:
             self.requests += 1
             response = self.transport(url, {"User-Agent": self.user_agent})
             delay = self._delay.get(host, max(self.min_delay_s, self._raised.get(host, 0.0)))
-            self._set_next_ok(host, self.clock.now() + delay)
+            self._set_next_ok(host, delay)
         return response
 
-    def _set_next_ok(self, host: str, when: float) -> None:
+    def _set_next_ok(self, host: str, delay: float) -> None:
+        """The next request to ``host`` waits ``delay`` from now (the gate's largest, if any)."""
+        if self.host_gate is not None:
+            delay = self.host_gate.raise_delay(host, delay)
+        when = self.clock.now() + delay
         self._next_ok[host] = when
         if self.host_gate is not None:
             self.host_gate.next_ok[host] = max(self.host_gate.next_ok.get(host, 0.0), when)
@@ -299,7 +313,7 @@ class PoliteFetcher:
             rules = RobotsRules()  # other 4xx, such as 404: no rules
         delay = max(self.min_delay_s, rules.crawl_delay or 0.0, self._raised.get(host, 0.0))
         self._delay[host] = delay
-        self._set_next_ok(host, self.clock.now() + delay)
+        self._set_next_ok(host, delay)
         self._robots[host] = rules
         return rules
 

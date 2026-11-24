@@ -180,6 +180,14 @@ def _check_regexes(source_id: str, crawl: CrawlConfig) -> None:
             raise ValueError(
                 f"source {source_id}: bad regex in crawl.{field}: {pattern!r} ({err})"
             ) from err
+    excludes = [re.compile(p) for p in crawl.sitemap_exclude]
+    for spec in crawl.sitemap_ranges:
+        sample = spec.template.replace("{n}", str(spec.start))
+        if spec.end is None and spec.numbered and any(p.search(sample) for p in excludes):
+            raise ValueError(
+                f"source {source_id}: open sitemap range {spec.template!r} matches its own "
+                "crawl.sitemap_exclude, so it would never be read"
+            )
 
 
 def is_open(source: Source) -> bool:

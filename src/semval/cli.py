@@ -611,7 +611,7 @@ def build_parser() -> argparse.ArgumentParser:
         "--max-child-dates",
         type=int,
         default=DEFAULT_MAX_CHILD_DATES,
-        help="child sitemaps dated that way, per source",
+        help="child-dating tries (one article each, failed ones too) per source",
     )
     dp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
     dp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)

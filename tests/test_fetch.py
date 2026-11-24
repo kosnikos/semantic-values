@@ -396,3 +396,23 @@ def test_host_gate_shares_the_delay(tmp_path: Path) -> None:
     b.get("https://a.test/y")
     times = dict(zip(transport.calls, transport.request_times, strict=True))
     assert times["https://a.test/y"] - times["https://a.test/x"] >= 5.0
+
+
+def test_host_gate_shares_a_raised_delay(tmp_path: Path) -> None:
+    from semval.sampling.fetch import HostGate
+
+    clock = FakeClock()
+    transport = FakeTransport({"https://a.test/robots.txt": robots(OPEN_ROBOTS_TXT)}, clock)
+    gate = HostGate()
+    a = PoliteFetcher(
+        UA, cache_dir=tmp_path / "a", transport=transport, clock=clock, host_gate=gate
+    )
+    b = PoliteFetcher(
+        UA, cache_dir=tmp_path / "b", transport=transport, clock=clock, host_gate=gate
+    )
+    a.raise_host_delay("https://a.test/", 30.0)
+    b.get("https://a.test/x")
+    b.get("https://a.test/y")
+    times = dict(zip(transport.calls, transport.request_times, strict=True))
+    assert times["https://a.test/x"] - times["https://a.test/robots.txt"] >= 30.0
+    assert times["https://a.test/y"] - times["https://a.test/x"] >= 30.0

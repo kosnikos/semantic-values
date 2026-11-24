@@ -391,3 +391,39 @@ def test_report_names_date_basis() -> None:
     assert "date kind `sitemap`" in md and "`sampled_child`" in md
     assert "| 2023 | 10 | 4 |  | 7 sitemap |" in md
     assert "~30 child sample" in md
+
+
+def test_url_in_two_children_dates_stably(tmp_path: Path) -> None:
+    kids = ["https://a.test/post-sitemap1.xml", "https://a.test/post-sitemap2.xml"]
+    x = "https://a.test/opinion/x"
+    one = ["https://a.test/opinion/a0", x, "https://a.test/opinion/a2"]
+    two = [x, "https://a.test/opinion/b1"]
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex(*kids)),
+        kids[0]: Response(200, locs(*one)),
+        kids[1]: Response(200, locs(*two)),
+        one[0]: Response(200, article("OpinionNewsArticle", "2023-05-05")),
+        x: Response(200, article("OpinionNewsArticle", "2024-02-02")),
+        two[1]: Response(200, article("OpinionNewsArticle", "2024-06-06")),
+    }
+    crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
+    transport = CountingTransport(pages)
+    first = measure(tmp_path, transport, [source(crawl=crawl)])
+    second = measure(tmp_path, transport, [source(crawl=crawl)])
+    assert second.model_dump_json() == first.model_dump_json()
+    assert x not in pages_calls(transport)  # counted in the first child: not a dating page
+
+
+def test_failed_child_dating_counts_toward_the_cap(tmp_path: Path) -> None:
+    kids = ["https://a.test/post-sitemap1.xml", "https://a.test/post-sitemap2.xml"]
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex(*kids)),
+        kids[0]: Response(200, locs("https://a.test/opinion/a0", "https://a.test/opinion/a1")),
+        kids[1]: Response(200, locs("https://a.test/opinion/b0")),
+        "https://a.test/opinion/b0": Response(200, article("OpinionNewsArticle", "2024-01-01")),
+    }  # both of child 1's tries fail (404): the cap of 2 tries is spent
+    crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
+    transport = CountingTransport(pages)
+    (src,) = measure(tmp_path, transport, [source(crawl=crawl)], max_child_dates=2).sources
+    assert "https://a.test/opinion/b0" not in pages_calls(transport)
+    assert src.undated.urls == 3

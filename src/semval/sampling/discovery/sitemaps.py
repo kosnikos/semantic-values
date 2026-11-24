@@ -24,6 +24,7 @@ from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass
 from datetime import date
+from typing import Literal
 from urllib.parse import parse_qsl, urlsplit
 
 from semval.sampling.crawl_config import CrawlConfig, SitemapRange
@@ -37,6 +38,8 @@ __all__ = ["SitemapDiscovery"]
 log = logging.getLogger(__name__)
 
 MAX_DEPTH = 5  # sitemap index nesting; real sites use one or two levels
+MAX_OPEN_RANGE_MISSES = 3  # an open numbered range stops after this many misses in a row
+ReadOutcome = Literal["ok", "gone", "failed"]
 
 # /2024/03/05/, /2024-03-05, /20240305/ (month and day are 01-12 and 01-31).
 _PATH_DATE = re.compile(
@@ -221,7 +224,7 @@ class SitemapDiscovery:
             date_regex=re.compile(config.url_date_regex) if config.url_date_regex else None,
         )
         seen: set[str] = set()
-        self._read: dict[str, bool] = {}
+        self._read: dict[str, ReadOutcome] = {}
         for start, weight in self._select(walk, [(u, None) for u in starts]):
             yield from self._walk(walk, start, 0, weight, None, seen)
         for spec in config.sitemap_ranges:
@@ -235,18 +238,39 @@ class SitemapDiscovery:
     def _numbered(
         self, walk: "_Walk", spec: SitemapRange, seen: set[str]
     ) -> Iterator[DiscoveredUrl]:
-        """Walk ``spec``'s numbered sitemaps, lazily; without ``end``, up to the first unread."""
-        n = spec.start
+        """Walk ``spec``'s numbered sitemaps, lazily.
+
+        Without ``end``, the series ends at the first number that is gone (404/410), or after
+        ``MAX_OPEN_RANGE_MISSES`` numbers in a row that were filtered out or failed otherwise
+        (5xx, challenge, robots): those are skipped and logged, not taken as the end.
+        """
+        n, misses = spec.start, 0
         while spec.end is None or n <= spec.end:
             url = spec.template.replace("{n}", str(n))
             n += 1
             if url in seen:  # listed by the site's own index too: walked already
+                misses = 0
                 continue
-            if not self._select(walk, [(url, None)]):
-                continue  # excluded by sitemap_exclude or the window
-            yield from self._walk(walk, url, 0, 1.0, None, seen)
-            if spec.end is None and not self._read.get(url, False):
+            if self._select(walk, [(url, None)]):
+                yield from self._walk(walk, url, 0, 1.0, None, seen)
+                outcome = self._read.get(url, "failed")
+            else:
+                outcome = "filtered"  # by sitemap_exclude or the window
+            if outcome == "ok":
+                misses = 0
+                continue
+            if spec.end is not None:
+                continue
+            if outcome == "gone":
                 log.info("%s: numbered sitemaps end before %s", walk.source_id, url)
+                return
+            misses += 1
+            log.info("%s: numbered sitemap %s %s, skipped", walk.source_id, url, outcome)
+            if misses >= MAX_OPEN_RANGE_MISSES:
+                log.info(
+                    "%s: numbered sitemaps stop at %s: %d misses in a row",
+                    walk.source_id, url, misses,
+                )  # fmt: skip
                 return
 
     def _walk(
@@ -265,8 +289,13 @@ class SitemapDiscovery:
         named = _named_period(url)
         period = _period_start(named) if named is not None else period
         result = walk.fetcher.get(url, use_cache=not self.refresh)
-        self._read[url] = result.outcome is FetchOutcome.OK and result.html is not None
-        if not self._read[url]:
+        if result.outcome is FetchOutcome.OK and result.html is not None:
+            self._read[url] = "ok"
+        elif result.outcome is FetchOutcome.HTTP_ERROR and result.status in (404, 410):
+            self._read[url] = "gone"
+        else:
+            self._read[url] = "failed"
+        if self._read[url] != "ok":
             log.info("sitemap %s not read: %s", url, result.outcome)
             return
         self.sitemaps_read += 1

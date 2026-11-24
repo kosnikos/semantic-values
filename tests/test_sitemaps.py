@@ -502,3 +502,33 @@ def test_url_date_regex_with_year_and_month(tmp_path: Path) -> None:
     )
     found, _, _ = run({"https://a.test/s.xml": Response(200, body)}, tmp_path, cfg)
     assert [(d.date, d.date_kind) for d in found] == [(date(2024, 3, 1), "url_path")]
+
+
+def test_endless_excluded_range(tmp_path: Path) -> None:
+    cfg = CrawlConfig(
+        sitemap_ranges=[{"template": "https://a.test/tag-sitemap{n}.xml"}],
+        sitemap_exclude=[r"tag-sitemap"],
+    )
+    found, transport, _ = run({}, tmp_path, cfg)  # must terminate
+    assert found == [] and not [c for c in transport.calls if "tag-sitemap" in c]
+
+
+def test_open_range_skips_failures_and_stops_on_gone(tmp_path: Path) -> None:
+    ok = {n: Response(200, urlset(f"<loc>https://a.test/p{n}</loc>")) for n in (1, 3)}
+    pages = {f"https://a.test/s{n}.xml": r for n, r in ok.items()}
+    pages["https://a.test/s2.xml"] = Response(503, "busy")  # skipped, not the end
+    pages["https://a.test/s4.xml"] = Response(410, "")  # the end
+    cfg = CrawlConfig(sitemap_ranges=[{"template": "https://a.test/s{n}.xml"}])
+    found, transport, _ = run(pages, tmp_path, cfg)
+    assert sorted(d.url for d in found) == ["https://a.test/p1", "https://a.test/p3"]
+    assert "https://a.test/s5.xml" not in transport.calls
+
+
+def test_open_range_stops_after_three_failures(tmp_path: Path) -> None:
+    pages = {"https://a.test/s1.xml": Response(200, urlset("<loc>https://a.test/p1</loc>"))}
+    for n in (2, 3, 4, 5):
+        pages[f"https://a.test/s{n}.xml"] = Response(503, "busy")
+    cfg = CrawlConfig(sitemap_ranges=[{"template": "https://a.test/s{n}.xml"}])
+    _, transport, _ = run(pages, tmp_path, cfg)
+    assert "https://a.test/s4.xml" in transport.calls
+    assert "https://a.test/s5.xml" not in transport.calls
