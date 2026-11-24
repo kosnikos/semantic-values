@@ -337,3 +337,62 @@ def test_min_delay_floor_holds(tmp_path: Path) -> None:
 def test_json_ld_tolerates_raw_control_characters() -> None:
     assert "\t" in CONTROL_CHAR_PAGE  # a real tab character, not an escape
     assert json_ld_blocks(CONTROL_CHAR_PAGE) == [{"headline": "a\tb", "isAccessibleForFree": False}]
+
+
+OPEN_ROBOTS_TXT = "User-agent: *" + chr(10) + "Disallow:" + chr(10)
+
+
+def test_host_gate_serialises_fetchers_on_one_host(tmp_path: Path) -> None:
+    import threading
+    import time
+
+    from semval.sampling.fetch import HostGate
+
+    active = {"now": 0, "max": 0}
+    guard = threading.Lock()
+
+    def transport(url: str, headers: dict[str, str]) -> Response:
+        with guard:
+            active["now"] += 1
+            active["max"] = max(active["max"], active["now"])
+        time.sleep(0.005)
+        with guard:
+            active["now"] -= 1
+        return Response(200, OPEN_ROBOTS_TXT if url.endswith("robots.txt") else "ok")
+
+    gate = HostGate()
+    fetchers = [
+        PoliteFetcher(UA, cache_dir=tmp_path / f"h{i}", transport=transport, clock=FakeClock(),
+                      host_gate=gate, _allow_below_floor_for_tests=True, min_delay_s=0)
+        for i in range(2)
+    ]  # fmt: skip
+
+    def work(f: PoliteFetcher, k: int) -> None:
+        for i in range(10):
+            f.get(f"https://a.test/{k}/{i}")
+
+    threads = [threading.Thread(target=work, args=(f, k)) for k, f in enumerate(fetchers)]
+    for t in threads:
+        t.start()
+    for t in threads:
+        t.join()
+    assert active["max"] == 1
+
+
+def test_host_gate_shares_the_delay(tmp_path: Path) -> None:
+    from semval.sampling.fetch import HostGate
+
+    clock = FakeClock()
+    transport = FakeTransport({"https://a.test/robots.txt": robots(OPEN_ROBOTS_TXT)},
+                              clock)  # fmt: skip
+    gate = HostGate()
+    a = PoliteFetcher(
+        UA, cache_dir=tmp_path / "a", transport=transport, clock=clock, host_gate=gate
+    )
+    b = PoliteFetcher(
+        UA, cache_dir=tmp_path / "b", transport=transport, clock=clock, host_gate=gate
+    )
+    a.get("https://a.test/x")
+    b.get("https://a.test/y")
+    times = dict(zip(transport.calls, transport.request_times, strict=True))
+    assert times["https://a.test/y"] - times["https://a.test/x"] >= 5.0

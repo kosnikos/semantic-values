@@ -11,7 +11,9 @@ challenged host is not requested again. Redirects are followed by hand (at most
 import hashlib
 import json
 import logging
+import threading
 import time
+from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
 from pathlib import Path
@@ -26,6 +28,7 @@ __all__ = [
     "BlockReason",
     "FetchOutcome",
     "FetchResult",
+    "HostGate",
     "PoliteFetcher",
     "RequestBudgetExceeded",
     "Response",
@@ -88,6 +91,23 @@ class SystemClock:
         time.sleep(seconds)
 
 
+class HostGate:
+    """Per-host locks and next-request times shared by the PoliteFetchers of one run.
+
+    Fetchers that share a gate never request one host at the same time, and each waits for
+    the delay after the others' last request to that host, not only after its own.
+    """
+
+    def __init__(self) -> None:
+        self._guard = threading.Lock()
+        self._locks: dict[str, threading.Lock] = {}
+        self.next_ok: dict[str, float] = {}
+
+    def lock(self, host: str) -> threading.Lock:
+        with self._guard:
+            return self._locks.setdefault(host, threading.Lock())
+
+
 class RequestBudgetExceeded(RuntimeError):
     """The fetcher's ``max_requests`` is used up."""
 
@@ -120,6 +140,7 @@ class PoliteFetcher:
         transport: Transport = urllib_transport,
         clock: Clock | None = None,
         max_requests: int | None = None,
+        host_gate: HostGate | None = None,
         _allow_below_floor_for_tests: bool = False,
     ) -> None:
         self.user_agent = user_agent
@@ -129,6 +150,7 @@ class PoliteFetcher:
         self.transport = transport
         self.clock = clock or SystemClock()
         self.max_requests = max_requests
+        self.host_gate = host_gate
         self.requests = 0
         self._robots: dict[str, RobotsRules] = {}
         self._delay: dict[str, float] = {}
@@ -226,14 +248,24 @@ class PoliteFetcher:
     def _request(self, host: str, url: str) -> Response:
         if self.max_requests is not None and self.requests >= self.max_requests:
             raise RequestBudgetExceeded(f"request budget of {self.max_requests} used up")
-        wait = self._next_ok.get(host, 0.0) - self.clock.now()
-        if wait > 0:
-            self.clock.sleep(wait)
-        self.requests += 1
-        response = self.transport(url, {"User-Agent": self.user_agent})
-        delay = self._delay.get(host, max(self.min_delay_s, self._raised.get(host, 0.0)))
-        self._next_ok[host] = self.clock.now() + delay
+        gate = self.host_gate
+        with gate.lock(host) if gate is not None else nullcontext():  # held through the wait
+            next_ok = self._next_ok.get(host, 0.0)
+            if gate is not None:
+                next_ok = max(next_ok, gate.next_ok.get(host, 0.0))
+            wait = next_ok - self.clock.now()
+            if wait > 0:
+                self.clock.sleep(wait)
+            self.requests += 1
+            response = self.transport(url, {"User-Agent": self.user_agent})
+            delay = self._delay.get(host, max(self.min_delay_s, self._raised.get(host, 0.0)))
+            self._set_next_ok(host, self.clock.now() + delay)
         return response
+
+    def _set_next_ok(self, host: str, when: float) -> None:
+        self._next_ok[host] = when
+        if self.host_gate is not None:
+            self.host_gate.next_ok[host] = max(self.host_gate.next_ok.get(host, 0.0), when)
 
     def _fetch_robots(self, host: str) -> Response:
         """GET robots.txt, following at most MAX_REDIRECTS redirects (RFC 9309)."""
@@ -267,7 +299,7 @@ class PoliteFetcher:
             rules = RobotsRules()  # other 4xx, such as 404: no rules
         delay = max(self.min_delay_s, rules.crawl_delay or 0.0, self._raised.get(host, 0.0))
         self._delay[host] = delay
-        self._next_ok[host] = self.clock.now() + delay
+        self._set_next_ok(host, self.clock.now() + delay)
         self._robots[host] = rules
         return rules
 

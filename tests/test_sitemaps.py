@@ -427,3 +427,78 @@ def test_sitemap_named_period_dates_its_urls(tmp_path: Path) -> None:
         "https://a.test/p/2": (date(2024, 6, 1), "sitemap"),
         "https://a.test/p/3": (date(2024, 1, 1), "sitemap"),  # inherited from the parent index
     }
+
+
+def test_numbered_sitemaps_are_not_dated(tmp_path: Path) -> None:
+    index = sitemapindex(
+        "https://a.test/post-sitemap2010.xml",  # sitemap number 2010, not the year
+        "https://a.test/post-sitemap20151.xml",
+        "https://a.test/sitemap-2010-03.xml",  # a month before the window
+    )
+    pages = {"https://a.test/index.xml": Response(200, index)}
+    for loc in ("https://a.test/post-sitemap2010.xml", "https://a.test/post-sitemap20151.xml"):
+        pages[loc] = Response(200, urlset(f"<loc>{loc.replace('.xml', '/p')}</loc>"))
+    found, transport, _ = run(pages, tmp_path, CrawlConfig(sitemaps=["https://a.test/index.xml"]))
+    assert "https://a.test/sitemap-2010-03.xml" not in transport.calls
+    assert {(d.date, d.date_kind) for d in found} == {(None, "none")}
+    assert len(found) == 2
+
+
+def test_sitemap_ranges_stop_at_first_missing(tmp_path: Path) -> None:
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex("https://a.test/post-sitemap3.xml")),
+    }
+    for n in (1, 2, 3):
+        pages[f"https://a.test/post-sitemap{n}.xml"] = Response(
+            200, urlset(f"<loc>https://a.test/p{n}</loc>")
+        )
+    cfg = CrawlConfig(
+        sitemaps=["https://a.test/index.xml"],
+        sitemap_ranges=[{"template": "https://a.test/post-sitemap{n}.xml", "start": 1}],
+    )
+    found, transport, _ = run(pages, tmp_path, cfg)
+    assert sorted(d.url for d in found) == [
+        "https://a.test/p1",
+        "https://a.test/p2",
+        "https://a.test/p3",
+    ]
+    assert transport.calls.count("https://a.test/post-sitemap3.xml") == 1  # listed: not again
+    assert "https://a.test/post-sitemap4.xml" in transport.calls  # the 404 that ends the range
+    assert "https://a.test/post-sitemap5.xml" not in transport.calls
+    assert {d.sitemap for d in found} == {
+        "https://a.test/post-sitemap1.xml",
+        "https://a.test/post-sitemap2.xml",
+        "https://a.test/post-sitemap3.xml",
+    }
+
+
+def test_sitemap_ranges_bounded_and_monthly(tmp_path: Path) -> None:
+    cfg = CrawlConfig(
+        sitemap_ranges=[
+            {"template": "https://a.test/n{n}.xml", "start": 2, "end": 3},
+            {"template": "https://a.test/sitemap/{yyyy}/{m}/"},
+        ]
+    )
+    _, transport, _ = run({}, tmp_path, cfg, since=date(2024, 11, 15), until=date(2025, 1, 31))
+    assert [c for c in transport.calls if "robots" not in c] == [
+        "https://a.test/n2.xml",
+        "https://a.test/n3.xml",
+        "https://a.test/sitemap/2024/11/",
+        "https://a.test/sitemap/2024/12/",
+        "https://a.test/sitemap/2025/1/",
+    ]  # no robots.txt fallback when ranges are given
+
+
+def test_sitemap_range_needs_a_placeholder() -> None:
+    with pytest.raises(ValidationError):
+        CrawlConfig(sitemap_ranges=[{"template": "https://a.test/s.xml"}])
+
+
+def test_url_date_regex_with_year_and_month(tmp_path: Path) -> None:
+    body = urlset("<loc>https://a.test/2024/03/slug/</loc>")
+    cfg = CrawlConfig(
+        sitemaps=["https://a.test/s.xml"],
+        url_date_regex=r"^/(?P<year>20\d\d)/(?P<month>\d\d)/",
+    )
+    found, _, _ = run({"https://a.test/s.xml": Response(200, body)}, tmp_path, cfg)
+    assert [(d.date, d.date_kind) for d in found] == [(date(2024, 3, 1), "url_path")]

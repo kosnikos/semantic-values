@@ -26,7 +26,7 @@ from dataclasses import dataclass
 from datetime import date
 from urllib.parse import parse_qsl, urlsplit
 
-from semval.sampling.crawl_config import CrawlConfig
+from semval.sampling.crawl_config import CrawlConfig, SitemapRange
 from semval.sampling.discovery import DateKind, DiscoveredUrl
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher
 from semval.sampling.index import DiscoveryMethod
@@ -44,8 +44,10 @@ _PATH_DATE = re.compile(
 )
 # A year, optionally with a month and a day, in a sitemap's name: sitemap-2009-03.xml,
 # /2009/03/, /sitemap/2009/3/, /news/200903.xml, sitemap-articles-2009-03-05.xml.
+# The year must start the string or follow a separator, so the number of post-sitemap2010.xml
+# (the 2010th file of a numbered series) is not read as a year.
 _NAME_PERIOD = re.compile(
-    r"(?<!\d)(?P<year>(?:19|20)\d\d)"
+    r"(?<![^-_/.=])(?P<year>(?:19|20)\d\d)"
     r"(?:[-_/.]?(?P<month>1[0-2]|0?[1-9])(?:[-_/.]?(?P<day>[12]\d|3[01]|0?[1-9]))?)?(?!\d)"
 )
 # Query-string keys that date a sitemap: ?yyyy=2009&mm=03&dd=05, ?year=2009, ?date=2009-03-01.
@@ -64,6 +66,22 @@ class _Period:
     month: int | None
     day: int | None
     series: str  # the sitemap URL with its date taken out: siblings of one series share it
+
+
+def _dated_urls(spec: SitemapRange, since: date, until: date) -> list[str]:
+    """``spec``'s URLs for each month (or year) of the window."""
+    monthly = "{mm}" in spec.template or "{m}" in spec.template
+    out: list[str] = []
+    year, month = since.year, since.month if monthly else 1
+    while (year, month) <= (until.year, until.month if monthly else 1):
+        url = spec.template.replace("{yyyy}", f"{year:04d}")
+        url = url.replace("{mm}", f"{month:02d}").replace("{m}", str(month))
+        out.append(url)
+        if monthly and month < 12:
+            month += 1
+        else:
+            year, month = year + 1, 1
+    return out
 
 
 def _period_start(period: _Period) -> date:
@@ -187,8 +205,10 @@ class SitemapDiscovery:
         until: date,
     ) -> Iterator[DiscoveredUrl]:
         self.sitemaps_read = self.urls_found = 0
-        starts = [str(u) for u in config.sitemaps] or fetcher.robots_sitemaps(str(source.url))
-        if not starts:
+        starts = [str(u) for u in config.sitemaps]
+        if not starts and not config.sitemap_ranges:
+            starts = fetcher.robots_sitemaps(str(source.url))
+        if not starts and not config.sitemap_ranges:
             log.info("no sitemaps for %s", source.id)
         walk = _Walk(
             source_id=source.id,
@@ -201,8 +221,33 @@ class SitemapDiscovery:
             date_regex=re.compile(config.url_date_regex) if config.url_date_regex else None,
         )
         seen: set[str] = set()
+        self._read: dict[str, bool] = {}
         for start, weight in self._select(walk, [(u, None) for u in starts]):
             yield from self._walk(walk, start, 0, weight, None, seen)
+        for spec in config.sitemap_ranges:
+            if spec.numbered:
+                yield from self._numbered(walk, spec, seen)
+            else:
+                months = [(u, None) for u in _dated_urls(spec, since, until)]
+                for start, weight in self._select(walk, months):
+                    yield from self._walk(walk, start, 0, weight, None, seen)
+
+    def _numbered(
+        self, walk: "_Walk", spec: SitemapRange, seen: set[str]
+    ) -> Iterator[DiscoveredUrl]:
+        """Walk ``spec``'s numbered sitemaps, lazily; without ``end``, up to the first unread."""
+        n = spec.start
+        while spec.end is None or n <= spec.end:
+            url = spec.template.replace("{n}", str(n))
+            n += 1
+            if url in seen:  # listed by the site's own index too: walked already
+                continue
+            if not self._select(walk, [(url, None)]):
+                continue  # excluded by sitemap_exclude or the window
+            yield from self._walk(walk, url, 0, 1.0, None, seen)
+            if spec.end is None and not self._read.get(url, False):
+                log.info("%s: numbered sitemaps end before %s", walk.source_id, url)
+                return
 
     def _walk(
         self,
@@ -220,7 +265,8 @@ class SitemapDiscovery:
         named = _named_period(url)
         period = _period_start(named) if named is not None else period
         result = walk.fetcher.get(url, use_cache=not self.refresh)
-        if result.outcome is not FetchOutcome.OK or result.html is None:
+        self._read[url] = result.outcome is FetchOutcome.OK and result.html is not None
+        if not self._read[url]:
             log.info("sitemap %s not read: %s", url, result.outcome)
             return
         self.sitemaps_read += 1
@@ -235,7 +281,7 @@ class SitemapDiscovery:
                     continue
                 found = self._url_entry(
                     loc, fields, walk.since, walk.until, walk.include, walk.exclude,
-                    walk.date_regex, weight, period,
+                    walk.date_regex, weight, period, url,
                 )  # fmt: skip
                 if found is not None:
                     self.urls_found += 1
@@ -305,6 +351,7 @@ class SitemapDiscovery:
         date_regex: re.Pattern[str] | None,
         weight: float = 1.0,
         period: date | None = None,
+        sitemap: str | None = None,
     ) -> DiscoveredUrl | None:
         path = urlsplit(loc).path
         if include and not any(p.search(path) for p in include):
@@ -328,7 +375,7 @@ class SitemapDiscovery:
             and not _in_window(day, since, until)
         ):
             return None
-        return DiscoveredUrl(loc, day, kind, DiscoveryMethod.SITEMAP, weight)
+        return DiscoveredUrl(loc, day, kind, DiscoveryMethod.SITEMAP, weight, sitemap)
 
 
 def _path_date(path: str, custom: re.Pattern[str] | None) -> date | None:
@@ -341,8 +388,9 @@ def _path_date(path: str, custom: re.Pattern[str] | None) -> date | None:
             continue
         groups = match.groupdict()
         try:
-            if {"year", "month", "day"} <= groups.keys():
-                return date(int(groups["year"]), int(groups["month"]), int(groups["day"]))
+            if {"year", "month"} <= groups.keys():  # a regex without a day: the 1st
+                day = int(groups["day"]) if groups.get("day") else 1
+                return date(int(groups["year"]), int(groups["month"]), day)
             ymd = [int(g) for g in match.groups()]
             return date(*ymd) if len(ymd) == 3 else None
         except (ValueError, TypeError):

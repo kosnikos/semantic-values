@@ -373,7 +373,10 @@ def test_add_many_returns_known_page_dates(tmp_path: Path) -> None:
                 ("https://t.test/b", "s", DiscoveryMethod.SITEMAP, date(2021, 1, 1)),
             ]
         )
-        assert known == {"https://t.test/a": date(2020, 2, 2), "https://t.test/b": None}
+        assert known == {
+            "https://t.test/a": (date(2020, 2, 2), "opinion"),
+            "https://t.test/b": (None, None),
+        }
         assert index.row("https://t.test/a").methods == {
             DiscoveryMethod.LISTING,
             DiscoveryMethod.SITEMAP,

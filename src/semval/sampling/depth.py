@@ -29,7 +29,7 @@ import logging
 import re
 from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
 from typing import Literal
@@ -43,7 +43,7 @@ from semval.sampling.article import MIN_TEXT_CHARS, NOT_SAMPLED
 from semval.sampling.crawl_config import CrawlConfig
 from semval.sampling.discovery import DiscoveredUrl
 from semval.sampling.discovery.sitemaps import SitemapDiscovery
-from semval.sampling.fetch import FetchOutcome, PoliteFetcher
+from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher
 from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
 from semval.sampling.urls import canonical_url
 from semval.sources import EXCLUDED_SOURCE_TYPES, USABLE_ACCESS, AccessLevel, Source, is_open
@@ -74,6 +74,7 @@ DEPTH_ACCESS: frozenset[AccessLevel] = USABLE_ACCESS | {PARTIAL_PAYWALL}
 SUPPORTED_METHODS = (DiscoveryMethod.SITEMAP,)
 ATTEMPTS_PER_PAGE = 3  # pages tried per page wanted in a year's sample
 BATCH = 1000  # discovered URLs added to the index per transaction
+DEFAULT_MAX_CHILD_DATES = 2000  # child sitemaps dated by one article, per source
 _GENRES = frozenset(str(g) for g in Genre)
 
 Status = Literal["ok", "no sitemap", "error"]
@@ -93,6 +94,8 @@ class Bucket(BaseModel):
     opinion_estimate: bool = False
     sampled: int = 0  # pages judged for the opinion share
     sampled_opinion: int = 0  # of which opinion-type
+    sitemap_dated: int = 0  # URLs dated by the period their archive sitemap is named for
+    child_dated: int = 0  # URLs dated by one article of their child sitemap (an estimate)
 
 
 class SourceDepth(BaseModel):
@@ -161,7 +164,10 @@ def depth_sources(registry: Iterable[Source], countries: Iterable[str]) -> list[
 
 def _hosts(source: Source) -> set[str]:
     """The hosts a source's discovery requests: its home and sitemap hosts, ``www.`` folded."""
-    urls = [str(source.url)] + [str(u) for u in (source.crawl.sitemaps if source.crawl else [])]
+    urls = [str(source.url)]
+    if source.crawl is not None:
+        urls += [str(u) for u in source.crawl.sitemaps]
+        urls += [r.template for r in source.crawl.sitemap_ranges]
     return {urlsplit(canonical_url(u)).netloc for u in urls}
 
 
@@ -209,9 +215,15 @@ class _UrlRules:
         return True, True if self.include else None
 
 
+# How a counted URL got its year: its own date (sitemap publication date or URL path), the
+# period its archive sitemap is named for, the one article fetched from its child sitemap, or
+# its page's own date (a page fetched now or in an earlier run).
+Basis = Literal["own", "sitemap", "sampled_child", "page"]
+
+
 @dataclass(order=True)
 class _Seen:
-    """A URL kept as a possible sample page (ordered by its hash: a fixed, spread choice)."""
+    """A counted URL (ordered by its hash: a fixed, spread choice of sample pages)."""
 
     rank: int
     canonical: str = field(compare=False)
@@ -219,6 +231,7 @@ class _Seen:
     weight: float = field(compare=False)
     candidate: bool = field(compare=False)
     opinion: bool | None = field(compare=False)
+    basis: Basis = field(default="own", compare=False)
 
 
 class _Pool:
@@ -242,13 +255,18 @@ class _Pool:
 
 @dataclass
 class _Tally:
-    """Weighted counts of one bucket while discovery runs."""
+    """Weighted counts of one bucket. Its sample pools hold only URLs whose discovery date
+    falls in it, so the pages sampled do not depend on what earlier runs learnt."""
 
     pool_size: int
     urls: float = 0.0
     candidates: float = 0.0
     opinion: float = 0.0
+    sitemap_dated: float = 0.0
+    child_dated: float = 0.0
     weighted: bool = False
+    moved_judged: int = 0  # pages moved in by their own date, with a verdict
+    moved_opinion: int = 0
     pool_all: _Pool = field(init=False)
     pool_candidates: _Pool = field(init=False)
 
@@ -256,12 +274,17 @@ class _Tally:
         self.pool_all = _Pool(self.pool_size)
         self.pool_candidates = _Pool(self.pool_size)
 
-    def add(self, item: _Seen, sign: int = 1) -> None:
-        self.urls += sign * item.weight
-        self.candidates += sign * item.weight * item.candidate
-        self.opinion += sign * item.weight * bool(item.opinion)
+    def add(self, item: _Seen, sign: int = 1, *, pool: bool = True) -> None:
+        w = sign * item.weight
+        self.urls += w
+        self.candidates += w * item.candidate
+        self.opinion += w * bool(item.opinion)
+        if item.basis == "sitemap":
+            self.sitemap_dated += w
+        elif item.basis == "sampled_child":
+            self.child_dated += w
         self.weighted |= item.weight != 1.0
-        if sign > 0:
+        if sign > 0 and pool:
             self.pool_all.offer(item)
             if item.candidate:
                 self.pool_candidates.offer(item)
@@ -273,6 +296,16 @@ class _Judged:
     page_date: date | None
 
 
+@dataclass(frozen=True)
+class _Move:
+    """A URL whose page date puts it in another bucket than its discovery date."""
+
+    item: _Seen
+    old: int | None
+    new: int | None | Literal[False]  # False: the page date is outside the window
+    opinion: bool | None  # the page's verdict, if known
+
+
 def _rank(canonical: str) -> int:
     return int.from_bytes(hashlib.blake2b(canonical.encode("utf-8"), digest_size=8).digest())
 
@@ -280,6 +313,10 @@ def _rank(canonical: str) -> int:
 def _trusted_date(found: DiscoveredUrl) -> date | None:
     """The discovery date if it is a publication date (not a lastmod)."""
     return found.date if found.date_kind in ("published", "url_path", "sitemap") else None
+
+
+def _verdict(genre: str | None) -> bool | None:
+    return None if genre is None else genre in _GENRES
 
 
 @dataclass
@@ -290,10 +327,19 @@ class _Options:
     sample_per_year: int
     max_sitemaps_per_year: int
     refresh_sitemaps: bool
+    date_children: bool
+    max_child_dates: int
 
 
 class _SourceRun:
-    """Measures one source with one worker's fetcher."""
+    """Measures one source with one worker's fetcher.
+
+    Idempotent: a URL's discovery bucket comes from discovery alone (its own date, its
+    sitemap's period, or its child sitemap's dating article, whose verdict is in the index
+    after the first run), so the pools and pages sampled are the same on every run. Page dates,
+    from this run's sampling or any earlier fetch, then move URLs between buckets, the same
+    way on every run.
+    """
 
     def __init__(
         self,
@@ -311,8 +357,11 @@ class _SourceRun:
         self.opts = opts
         self.rules = _UrlRules(self.config)
         self.tallies: dict[int | None, _Tally] = {}
+        self.moves: dict[str, _Move] = {}
         self.seen: set[int] = set()
         self.sitemaps_read = 0
+        self.child_dates = 0  # child sitemaps dated by one article
+        self.child_requests = 0  # requests that dating took
 
     def tally(self, year: int | None) -> _Tally:
         if year not in self.tallies:
@@ -324,6 +373,13 @@ class _SourceRun:
         if day is None:
             return None
         return day.year if self.opts.since <= day <= self.opts.until else False
+
+    def note_move(
+        self, item: _Seen, old: int | None, page_date: date, opinion: bool | None
+    ) -> None:
+        new = self.bucket_of(page_date)
+        if new != old:
+            self.moves.setdefault(item.canonical, _Move(item, old, new, opinion))
 
     # -- discovery
 
@@ -344,59 +400,94 @@ class _SourceRun:
         # include narrows to opinion URLs; depth counts all URLs, so it applies include itself
         config = self.config.model_copy(update={"include": []})
         for _, discovery in self.discoveries():
-            batch: list[DiscoveredUrl] = []
+            child: list[DiscoveredUrl] = []
             found = discovery.discover(
                 self.src, config, self.indexed.fetcher, self.opts.since, self.opts.until
             )
-            for item in found:
-                batch.append(item)
-                if len(batch) >= BATCH:
-                    self.count(batch)
-                    batch = []
-            self.count(batch)
+            for item in found:  # one sitemap's URLs come together: counted per child sitemap
+                if child and item.sitemap != child[-1].sitemap:
+                    self.take_child(child)
+                    child = []
+                child.append(item)
+            self.take_child(child)
             self.sitemaps_read += discovery.sitemaps_read
             log.info(
                 "%s: discovery done: %d sitemaps read, %d URLs (%d distinct)",
                 self.src.id, discovery.sitemaps_read, discovery.urls_found, len(self.seen),
             )  # fmt: skip
 
-    def count(self, batch: list[DiscoveredUrl]) -> None:
-        if not batch:
+    def take_child(self, items: list[DiscoveredUrl]) -> None:
+        """Index and count the URLs one sitemap listed."""
+        if not items:
             return
-        known = self.index.add_many((d.url, self.src.id, d.method, _trusted_date(d)) for d in batch)
-        for d in batch:
+        known: dict[str, tuple[date | None, str | None]] = {}
+        for i in range(0, len(items), BATCH):
+            known |= self.index.add_many(
+                (d.url, self.src.id, d.method, _trusted_date(d)) for d in items[i : i + BATCH]
+            )
+        undated = [d for d in items if _trusted_date(d) is None]
+        child_date = self.date_child(undated) if undated else None
+        for d in items:
             canonical = canonical_url(d.url)
             rank = _rank(canonical)
             if rank in self.seen:
                 continue  # listed twice (two sitemaps, or a URL variant)
             self.seen.add(rank)
-            year = self.bucket_of(known.get(canonical) or _trusted_date(d))
+            day = _trusted_date(d)
+            basis: Basis = "sitemap" if d.date_kind == "sitemap" else "own"
+            if day is None and child_date is not None:
+                day, basis = child_date, "sampled_child"
+            year = self.bucket_of(day)
             if year is False:
                 continue
             candidate, opinion = self.rules.classify(d.url)
-            self.tally(year).add(_Seen(rank, canonical, d.url, d.weight, candidate, opinion))
+            item = _Seen(rank, canonical, d.url, d.weight, candidate, opinion, basis)
+            self.tally(year).add(item)
+            page_date, genre = known.get(canonical, (None, None))
+            if page_date is not None:
+                self.note_move(item, year, page_date, _verdict(genre))
         log.info("%s: %d distinct URLs so far", self.src.id, len(self.seen))
+
+    def date_child(self, undated: list[DiscoveredUrl]) -> date | None:
+        """The page date of the child's first undated URL (else its last), fetched once."""
+        if not self.opts.date_children or self.child_dates >= self.opts.max_child_dates:
+            return None
+        sitemap = undated[0].sitemap
+        tries = [undated[0]] + ([undated[-1]] if len(undated) > 1 else [])
+        for d in tries:
+            before = self.indexed.fetcher.requests
+            verdict = self.judge(canonical_url(d.url), d.url)
+            self.child_requests += self.indexed.fetcher.requests - before
+            if verdict is not None and verdict.page_date is not None:
+                self.child_dates += 1
+                log.info(
+                    "%s: child sitemap %s dated %s by one article (%d dating requests so far)",
+                    self.src.id, sitemap, verdict.page_date, self.child_requests,
+                )  # fmt: skip
+                return verdict.page_date
+        log.info("%s: child sitemap %s could not be dated", self.src.id, sitemap)
+        return None
 
     # -- sampling
 
-    def judge(self, item: _Seen) -> _Judged | None:
+    def judge(self, canonical: str, url: str) -> _Judged | None:
         """The opinion verdict and page date for one page, from the index or one fetch."""
-        row = self.index.row(item.canonical)
+        row = self.index.row(canonical)
         if row is not None and row.genre is not None:
             return _Judged(row.genre in _GENRES, row.page_date)
         if self.adapter is None:
             return None
-        result = self.indexed.get(item.url)
+        result = self.indexed.get(url)
         if result is None or result.outcome is not FetchOutcome.OK or result.html is None:
             return None
         try:
-            art = self.adapter.parse(item.url, result.html)
+            art = self.adapter.parse(url, result.html)
         except OutOfScope:
-            self.index.record(item.canonical, FetchStatus.OUT_OF_SCOPE, genre=NOT_SAMPLED)
+            self.index.record(canonical, FetchStatus.OUT_OF_SCOPE, genre=NOT_SAMPLED)
             return _Judged(False, None)
         except ParseError as err:
-            log.info("%s: parse error %s: %s", self.src.id, item.url, err)
-            self.index.record(item.canonical, FetchStatus.PARSE_ERROR)
+            log.info("%s: parse error %s: %s", self.src.id, url, err)
+            self.index.record(canonical, FetchStatus.PARSE_ERROR)
             return None
         is_opinion = art.genre in set(Genre)
         if not is_opinion:
@@ -405,62 +496,78 @@ class _SourceRun:
             status = FetchStatus.TOO_SHORT
         else:
             status = FetchStatus.OK  # the page stays in the HTTP cache for the pool to parse
-        self.index.record(item.canonical, status, page_date=art.date, genre=str(art.genre))
+        self.index.record(canonical, status, page_date=art.date, genre=str(art.genre))
         return _Judged(is_opinion, art.date)
 
-    def sample(self, year: int | None, tally: _Tally) -> tuple[int, int, list[tuple]]:
-        """Judge up to ``sample_per_year`` pages; return (judged, opinion, date moves)."""
+    def needs_sample(self, tally: _Tally) -> bool:
+        if round(tally.urls) <= 0:
+            return False
+        return self.config.opaque_urls or round(tally.opinion) == 0
+
+    def sample(self, year: int | None, tally: _Tally) -> tuple[int, int]:
+        """Judge up to ``sample_per_year`` pages of the bucket's pool: (judged, opinion)."""
         pool = tally.pool_candidates if self.config.opaque_urls else tally.pool_all
         judged = opinion = tries = 0
-        moves: list[tuple] = []
         for item in pool.ranked():
             if judged >= self.opts.sample_per_year or tries >= pool.size:
                 break
             tries += 1
-            verdict = self.judge(item)
+            verdict = self.judge(item.canonical, item.url)
             if verdict is None:
                 continue
             judged += 1
             opinion += verdict.opinion
             if verdict.page_date is not None:
-                target = self.bucket_of(verdict.page_date)
-                if target != year:
-                    moves.append((item, year, target))
+                self.note_move(item, year, verdict.page_date, verdict.opinion)
         log.info("%s: %s sampled: %d/%d opinion", self.src.id, year or "undated", opinion, judged)
-        return judged, opinion, moves
+        return judged, opinion
 
     # -- the result
 
     def run(self) -> SourceDepth:
         self.discover()
-        samples: dict[int | None, tuple[int, int]] = {}
-        moves: list[tuple] = []
-        for year, tally in list(self.tallies.items()):
-            needs = self.config.opaque_urls or (tally.opinion == 0 and tally.urls > 0)
-            if needs:
-                judged, opinion, moved = self.sample(year, tally)
-                samples[year] = (judged, opinion)
-                moves += moved
-        for item, old, new in moves:  # a sampled page's own date is better than the sitemap's
-            self.tallies[old].add(item, sign=-1)
-            if new is not False:
-                self.tally(new).add(item)
+        samples = {
+            year: self.sample(year, tally)
+            for year, tally in list(self.tallies.items())
+            if self.needs_sample(tally)
+        }
+        for move in self.moves.values():  # a page's own date is better than the sitemap's
+            self.tallies[move.old].add(move.item, sign=-1)
+            if move.new is not False:
+                target = self.tally(move.new)
+                target.add(replace(move.item, basis="page"), pool=False)
+                if move.opinion is not None:
+                    target.moved_judged += 1
+                    target.moved_opinion += move.opinion
         buckets: dict[int | None, Bucket] = {}
         for year, tally in self.tallies.items():
+            estimate = tally.weighted or round(tally.child_dated) > 0
             bucket = Bucket(
                 urls=round(tally.urls),
-                urls_estimate=tally.weighted,
+                urls_estimate=estimate,
                 opinion=round(tally.opinion),
-                opinion_estimate=tally.weighted,
+                opinion_estimate=estimate,
+                sitemap_dated=round(tally.sitemap_dated),
+                child_dated=round(tally.child_dated),
             )
             if year in samples:
                 judged, opinion = samples[year]
+            elif self.needs_sample(tally):  # made or changed by moved pages: their verdicts
+                judged, opinion = tally.moved_judged, tally.moved_opinion
+            else:
+                judged = -1
+            if judged >= 0:
                 base = tally.candidates if self.config.opaque_urls else tally.urls
                 bucket.opinion = round(base * opinion / judged) if judged else None
                 bucket.opinion_estimate = True
                 bucket.sampled, bucket.sampled_opinion = judged, opinion
             if bucket.urls or bucket.sampled:
                 buckets[year] = bucket
+        if self.child_dates:
+            log.info(
+                "%s: %d child sitemaps dated by one article each, %d extra requests",
+                self.src.id, self.child_dates, self.child_requests,
+            )  # fmt: skip
         undated = buckets.pop(None, Bucket())
         status: Status = "ok" if self.sitemaps_read else "no sitemap"
         return _source_depth(self.src, status, self.sitemaps_read, buckets, undated)
@@ -509,25 +616,33 @@ def run_depth(
     until: date,
     *,
     index: UrlIndex,
-    fetcher_factory: Callable[[], PoliteFetcher],
+    fetcher_factory: Callable[[HostGate], PoliteFetcher],
     methods: Sequence[DiscoveryMethod] = SUPPORTED_METHODS,
     sample_per_year: int = 5,
     max_sitemaps_per_year: int = 24,
     refresh_sitemaps: bool = False,
+    date_children: bool = True,
+    max_child_dates: int = DEFAULT_MAX_CHILD_DATES,
     countries: Sequence[str] | None = None,
     generated: date | None = None,
 ) -> DepthReport:
-    """Measure ``sources``: one worker thread per host group, each with its own fetcher."""
+    """Measure ``sources``: one worker thread per host group, each with its own fetcher.
+
+    ``fetcher_factory`` gets the run's ``HostGate``: fetchers made with it never request one
+    host at once, even a host no source names (a robots ``Sitemap:`` host, a CDN).
+    """
     unsupported = [m for m in methods if m not in SUPPORTED_METHODS]
     if unsupported:
         raise ValueError(f"depth does not support discovery methods {unsupported}")
     opts = _Options(
-        since, until, tuple(methods), sample_per_year, max_sitemaps_per_year, refresh_sitemaps
-    )
+        since, until, tuple(methods), sample_per_year, max_sitemaps_per_year, refresh_sitemaps,
+        date_children, max_child_dates,
+    )  # fmt: skip
+    gate = HostGate()
     results: dict[str, SourceDepth] = {}
 
     def work(group: list[Source]) -> None:
-        fetcher = fetcher_factory()
+        fetcher = fetcher_factory(gate)
         apply_politeness(fetcher, group)
         indexed = IndexedFetcher(fetcher, index)
         for src in group:
@@ -635,13 +750,21 @@ def _source_section(s: SourceDepth) -> list[str]:
     if s.status != "ok":
         lines += ["Not measured: " + s.status + ".", ""]
         return lines
-    lines += ["| Year | All URLs | Opinion URLs | Sampled (opinion/judged) |", "|---|---|---|---|"]
+    lines += [
+        "| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by |",
+        "|---|---|---|---|---|",
+    ]
     rows = [(str(y), b) for y, b in sorted(s.years.items())] + [("undated", s.undated)]
     for label, b in rows:
         sampled = f"{b.sampled_opinion}/{b.sampled}" if b.sampled or b.opinion is None else ""
+        basis = []
+        if b.sitemap_dated:
+            basis.append(f"{b.sitemap_dated:,} sitemap")
+        if b.child_dated:
+            basis.append(f"~{b.child_dated:,} child sample")
         lines.append(
             f"| {label} | {_cell(b.urls, b.urls_estimate)} "
-            f"| {_cell(b.opinion, b.opinion_estimate)} | {sampled} |"
+            f"| {_cell(b.opinion, b.opinion_estimate)} | {sampled} | {'; '.join(basis)} |"
         )
     lines.append("")
     return lines
@@ -657,21 +780,22 @@ How to read the numbers:
 - **Opinion URLs**: those whose URL path passes the source's `include` and `genre_rules`.
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
+- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
 """
 
 
-def render_depth_md(report: DepthReport) -> str:
-    """The archive-depth report, from the JSON counts alone."""
+def render_depth_md(report: DepthReport, json_path: Path | None = None) -> str:
+    """The archive-depth report, from the JSON counts alone (``json_path``: where they are)."""
     lines = [
         _INTRO.format(
             methods=", ".join(report.methods),
             since=report.since,
             until=report.until,
             generated=report.generated,
-            json_path=(DEFAULT_DEPTH_DIR / report.file_name).as_posix(),
+            json_path=Path(json_path or DEFAULT_DEPTH_DIR / report.file_name).as_posix(),
             max_sitemaps=report.max_sitemaps_per_year,
             sample=report.sample_per_year,
         ),

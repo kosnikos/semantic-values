@@ -1,7 +1,7 @@
 """URL discovery: how candidate article URLs are found for a source. Source-agnostic."""
 
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date
 from typing import Literal, Protocol
 
@@ -16,8 +16,10 @@ __all__ = ["DateKind", "DiscoveredUrl", "Discovery"]
 # sitemap = the period the listing sitemap is named for (sitemap-2009-03.xml, ?yyyy=2009):
 #   archive sitemaps are split by publication period, so this is a publication date to the
 #   precision the name gives (the first of the month or year when it names no day);
+# sampled_child = (depth only) the date of one article fetched from an otherwise undated child
+#   sitemap, given to all its undated URLs: an estimate;
 # modified = a last-modified date (not the article's year); none = no date known.
-DateKind = Literal["published", "url_path", "sitemap", "modified", "none"]
+DateKind = Literal["published", "url_path", "sitemap", "sampled_child", "modified", "none"]
 
 
 @dataclass(frozen=True)
@@ -29,6 +31,7 @@ class DiscoveredUrl:
     # How many URLs this one stands for: above 1 when its sitemap was one of a sample of
     # its siblings (``SitemapDiscovery(max_per_year=...)``), so counts can be scaled up.
     weight: float = 1.0
+    sitemap: str | None = field(default=None, compare=False)  # the sitemap that listed it
 
 
 class Discovery(Protocol):

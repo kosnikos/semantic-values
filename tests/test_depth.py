@@ -18,7 +18,7 @@ from semval.sampling.depth import (
     run_depth,
     write_depth,
 )
-from semval.sampling.fetch import PoliteFetcher, Response
+from semval.sampling.fetch import HostGate, PoliteFetcher, Response
 from semval.sampling.index import DiscoveryMethod, FetchStatus, UrlIndex
 from semval.sampling.urls import canonical_url
 from semval.sources import Source
@@ -62,10 +62,11 @@ def source(sid: str = "gb-test", host: str = "a.test", **overrides) -> Source:
 
 
 def measure(tmp_path: Path, transport, sources: list[Source], **kw) -> DepthReport:
-    def factory() -> PoliteFetcher:
+    def factory(gate: HostGate) -> PoliteFetcher:
         return PoliteFetcher(
-            "test-agent/0", cache_dir=tmp_path / "http", transport=transport, clock=NoClock()
-        )
+            "test-agent/0", cache_dir=tmp_path / "http", transport=transport, clock=NoClock(),
+            host_gate=gate,
+        )  # fmt: skip
 
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         return run_depth(
@@ -131,7 +132,7 @@ def test_undated_page_not_counted(tmp_path: Path) -> None:
         index.record(c, FetchStatus.OK, page_date=date(2023, 7, 1), genre="opinion")
     crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
     transport = CountingTransport({"https://a.test/s.xml": Response(200, body)})
-    (src,) = measure(tmp_path, transport, [source(crawl=crawl)]).sources
+    (src,) = measure(tmp_path, transport, [source(crawl=crawl)], date_children=False).sources
 
     assert src.years == {2023: Bucket(urls=1, opinion=1), 2024: Bucket(urls=1, opinion=1)}
     assert src.undated == Bucket(urls=2, opinion=2)
@@ -253,7 +254,7 @@ def test_host_groups_share_a_worker(tmp_path: Path) -> None:
 
     made: list[PoliteFetcher] = []
 
-    def factory() -> PoliteFetcher:
+    def factory(gate: HostGate) -> PoliteFetcher:
         f = PoliteFetcher("t/0", cache_dir=tmp_path / "http", transport=CountingTransport({}),
                           clock=NoClock())  # fmt: skip
         made.append(f)
@@ -305,7 +306,8 @@ def test_report_marks_estimates(tmp_path: Path) -> None:
     assert load_depth(path) == report
     out = tmp_path / "archive-depth.md"
     assert main(["depth", "--report-only", str(path), "--report", str(out)]) == 0
-    assert out.read_text(encoding="utf-8") == md
+    assert out.read_text(encoding="utf-8") == render_depth_md(report, path)
+    assert path.as_posix() in out.read_text(encoding="utf-8")  # the actual JSON, not a default
 
 
 def test_urls_dated_by_their_sitemap_counted_in_its_year(tmp_path: Path) -> None:
@@ -317,5 +319,75 @@ def test_urls_dated_by_their_sitemap_counted_in_its_year(tmp_path: Path) -> None
     }  # fmt: skip
     crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
     (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
-    assert src.years == {2023: Bucket(urls=1, opinion=1)}
+    assert src.years == {2023: Bucket(urls=1, opinion=1, sitemap_dated=1)}
     assert src.undated == Bucket()
+
+
+# -- fix round 1 ----------------------------------------------------------------------------
+
+
+def opaque_undated_site(n: int = 30) -> tuple[dict, dict]:
+    """Undated URLs (one sitemap) whose pages are dated 2024: sampling moves them."""
+    stories = [f"https://a.test/story-{i}" for i in range(1, n + 1)]
+    pages = {"https://a.test/s.xml": Response(200, locs(*stories))}
+    for i, url in enumerate(stories, start=1):
+        kind = "OpinionNewsArticle" if i % 2 else "NewsArticle"
+        pages[url] = Response(200, article(kind, f"2024-03-{(i % 28) + 1:02d}"))
+    crawl = {"sitemaps": ["https://a.test/s.xml"], "include": ["^/story-"], "opaque_urls": True}
+    return pages, crawl
+
+
+def test_rerun_with_moved_pages_is_idempotent(tmp_path: Path) -> None:
+    pages, crawl = opaque_undated_site()
+    transport = CountingTransport(pages)
+    kw = {"sample_per_year": 3, "date_children": False}
+    first = measure(tmp_path, transport, [source(crawl=crawl)], **kw)
+    calls = len(pages_calls(transport))
+    second = measure(tmp_path, transport, [source(crawl=crawl)], **kw)
+
+    assert len(pages_calls(transport)) == calls  # no new request
+    assert second.model_dump_json() == first.model_dump_json()
+    year = first.sources[0].years[2024]  # exists only through moved (sampled) pages
+    assert year.urls == 3 and year.opinion_estimate  # an opaque bucket is never exact
+
+
+def test_children_dated_by_one_article(tmp_path: Path) -> None:
+    kids = ["https://a.test/post-sitemap1.xml", "https://a.test/post-sitemap2.xml"]
+    one = [f"https://a.test/opinion/a{i}" for i in range(3)]
+    two = [f"https://a.test/opinion/b{i}" for i in range(3)]
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex(*kids)),
+        kids[0]: Response(200, locs(*one)),
+        kids[1]: Response(200, locs(*two)),
+        one[0]: Response(200, article("OpinionNewsArticle", "2023-05-05")),
+        two[0]: Response(404, ""),  # the first fails: the last one dates the child
+        two[2]: Response(200, article("OpinionNewsArticle", "2024-02-02")),
+    }
+    crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
+    transport = CountingTransport(pages)
+    first = measure(tmp_path, transport, [source(crawl=crawl)])
+    articles = [u for u in pages_calls(transport) if "/opinion/" in u]
+    second = measure(tmp_path, transport, [source(crawl=crawl)])
+
+    assert sorted(articles) == sorted([one[0], two[0], two[2]])
+    assert len([u for u in pages_calls(transport) if "/opinion/" in u]) == 3  # rerun: none
+    assert second.model_dump_json() == first.model_dump_json()
+    (src,) = first.sources
+    assert src.years == {
+        2023: Bucket(urls=3, urls_estimate=True, opinion=3, opinion_estimate=True, child_dated=3),
+        2024: Bucket(urls=3, urls_estimate=True, opinion=3, opinion_estimate=True, child_dated=3),
+    }
+    assert src.undated == Bucket()
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        assert index.row(canonical_url(one[0])).status is FetchStatus.OK
+        assert index.row(canonical_url(two[0])).status is FetchStatus.GONE
+
+
+def test_report_names_date_basis() -> None:
+    report = sample_report()
+    report.sources[0].years[2023].sitemap_dated = 7
+    report.sources[0].years[2024].child_dated = 30
+    md = render_depth_md(report)
+    assert "date kind `sitemap`" in md and "`sampled_child`" in md
+    assert "| 2023 | 10 | 4 |  | 7 sitemap |" in md
+    assert "~30 child sample" in md

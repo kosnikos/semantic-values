@@ -195,7 +195,7 @@ def _depth(args: argparse.Namespace) -> int:
     from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
 
     if args.report_only is not None:
-        report = load_depth(args.report_only)
+        report, json_path = load_depth(args.report_only), args.report_only
     else:
         from semval.sampling.adapters import adapters_for
         from semval.sampling.depth import depth_sources
@@ -214,16 +214,21 @@ def _depth(args: argparse.Namespace) -> int:
                 args.since,
                 args.until,
                 index=index,
-                fetcher_factory=lambda: PoliteFetcher(cache_dir=args.cache_dir),
+                fetcher_factory=lambda gate: PoliteFetcher(
+                    cache_dir=args.cache_dir, host_gate=gate
+                ),
                 methods=[DiscoveryMethod(m) for m in args.methods],
                 sample_per_year=args.sample_per_year,
                 max_sitemaps_per_year=args.max_sitemaps_per_year,
                 refresh_sitemaps=args.refresh_sitemaps,
+                date_children=args.date_children,
+                max_child_dates=args.max_child_dates,
                 countries=args.countries,
             )
-        print(f"counts: {write_depth(report, args.out_dir)}")
+        json_path = write_depth(report, args.out_dir)
+        print(f"counts: {json_path}")
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(render_depth_md(report), encoding="utf-8")
+    args.report.write_text(render_depth_md(report, json_path), encoding="utf-8")
     print(f"report: {args.report}")
     return 0
 
@@ -570,7 +575,7 @@ def build_parser() -> argparse.ArgumentParser:
     bf.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
     bf.set_defaults(func=_index_backfill)
 
-    from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_REPORT
+    from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_MAX_CHILD_DATES, DEFAULT_REPORT
 
     dp = sub.add_parser(
         "depth",
@@ -595,6 +600,18 @@ def build_parser() -> argparse.ArgumentParser:
     )
     dp.add_argument(
         "--refresh-sitemaps", action="store_true", help="re-fetch sitemaps (never articles)"
+    )
+    dp.add_argument(
+        "--date-children",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="date each undated child sitemap by fetching one of its articles (~)",
+    )
+    dp.add_argument(
+        "--max-child-dates",
+        type=int,
+        default=DEFAULT_MAX_CHILD_DATES,
+        help="child sitemaps dated that way, per source",
     )
     dp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
     dp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)

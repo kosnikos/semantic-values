@@ -133,7 +133,8 @@ class DelayRaiser(Protocol):
 def _hosts(source: Source, config: CrawlConfig) -> list[str]:
     """``scheme://host`` of the source's home URL and of each sitemap, deduplicated, in order."""
     out: list[str] = []
-    for url in [str(source.url), *(str(u) for u in config.sitemaps)]:
+    templates = [r.template for r in config.sitemap_ranges]
+    for url in [str(source.url), *(str(u) for u in config.sitemaps), *templates]:
         parts = urlsplit(url)
         host = f"{parts.scheme}://{parts.netloc}"
         if host not in out:

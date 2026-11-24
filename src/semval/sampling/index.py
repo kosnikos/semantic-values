@@ -219,13 +219,13 @@ class UrlIndex:
     @_locked
     def add_many(
         self, items: Iterable[tuple[str, str, DiscoveryMethod, date | None]]
-    ) -> dict[str, date | None]:
+    ) -> dict[str, tuple[date | None, str | None]]:
         """``add`` each ``(url, source_id, method, date)`` in one transaction.
 
-        Returns each canonical URL with the page date already recorded for it (None if none).
+        Returns each canonical URL with the page date and genre already recorded for it.
         """
         now = _now()
-        out: dict[str, date | None] = {}
+        out: dict[str, tuple[date | None, str | None]] = {}
         with self._db:
             for url, source_id, method, day in items:
                 canonical = canonical_url(url)
@@ -244,9 +244,9 @@ class UrlIndex:
                     (canonical, str(method)),
                 )
                 found = self._db.execute(
-                    "SELECT page_date FROM urls WHERE canonical = ?", (canonical,)
+                    "SELECT page_date, genre FROM urls WHERE canonical = ?", (canonical,)
                 ).fetchone()
-                out[canonical] = _date(found[0])
+                out[canonical] = (_date(found[0]), found[1])
         return out
 
     @_locked
