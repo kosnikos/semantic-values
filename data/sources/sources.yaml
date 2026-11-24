@@ -1977,16 +1977,17 @@
   languages: [el]
   genres: [opinion, letters, columns, news]
   access_method: scrape
-  licence: kathimerini.gr Terms of Use (all rights reserved; single personal copy allowed)
+  licence: kathimerini.gr Terms of Use and copyright policy (all rights reserved; express ban on data mining "using any technology" without written permission)
   tdm_opt_out: "yes"
-  restriction_scope: copyright_boilerplate
-  llm_api_allowed: "unknown"
-  per_text_publish_allowed: "unknown"
+  restriction_scope: tdm_all
+  llm_api_allowed: "no"
+  per_text_publish_allowed: "no"
   text_quality: born_digital
   volume_estimate: "~1,270 post sitemaps (sitemap.xml)"
-  verified_on: 2026-11-18
+  verified_on: 2026-11-24
   evidence_urls:
     - https://www.kathimerini.gr/termsofuse/
+    - https://www.kathimerini.gr/politiki-pneymatika-dikaiomata-kathimerinis/
     - https://www.kathimerini.gr/robots.txt
     - https://www.kathimerini.gr/syndromes/
     - https://www.kathimerini.gr/opinion/readers/
@@ -2000,7 +2001,15 @@
     on a personal computer for personal, non-public, non-commercial use. No explicit AI
     clause; robots.txt blocks AI crawlers (CCBot, GPTBot, ClaudeBot, Google-Extended...).
     year_start from the earliest sitemap lastmod seen (2001-06-01), not a verified
-    publication date.
+    publication date. Re-check 2026-11-24 (Task 4b): the Terms of Use point to the
+    copyright policy page, which says "Επίσης απαγορεύεται απολύτως η χωρίς έγγραφη άδεια,
+    εξόρυξη δεδομένων με τη χρήση οποιασδήποτε τεχνολογίας και η λήψη ή αποθήκευσή τους
+    για σκοπούς μηχανικής εκμάθησης τεχνητής νοημοσύνης" (data mining using any technology
+    is absolutely prohibited without written permission, as is downloading or storing for
+    machine-learning/AI purposes). That is an express reservation of all TDM (EU DSM Art.
+    4(3)), not an AI-training-only ban, so restriction_scope is now tdm_all: EXCLUDED in
+    GR. robots.txt still allows our UA (no Crawl-delay; AI bots blocked); no tdmrep.json
+    (404); no tdm meta tag on the home page. No crawl config.
 
 - id: gr-tovima-website
   name: To Vima website (tovima.gr)
@@ -2128,7 +2137,7 @@
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: unknown (daily issues, page-by-page)
-  verified_on: 2026-11-18
+  verified_on: 2026-11-24
   evidence_urls:
     - https://www.rizospastis.gr/
     - https://www.rizospastis.gr/robots.txt
@@ -2138,6 +2147,13 @@
     loads, 15 Jan 1996 does not. robots.txt disallows search.do, textOnly.do,
     storyPlain.do etc., but no AI-bot blocks. KKE (Communist Party) organ: it is a party
     voice, so use only as one clearly labelled strand. Pre-1983 run is in gr-nlg-efimeris.
+    Re-check 2026-11-24 (Task 4b): robots.txt for our UA still disallows only the
+    search/text-only/plain-story endpoints, no Crawl-delay, no Sitemap line; no tdmrep.json
+    (404); no tdm meta tag on the home page; still no terms page (restriction_scope stays
+    unknown, open until checked). Columns are linked as columnStory.do?publDate=D/M/YYYY&id=
+    ...&columnId=... (query-string URLs, no sitemap), so the generic sitemap adapter cannot
+    discover them: needs hand-written adapter (walk page.do / columnsNav.do by date). This
+    is the main GR route to 2005-2008 opinion text besides Ta Nea.
 
 - id: gr-insomnia-forum
   name: insomnia.gr forums
@@ -2304,6 +2320,1032 @@
     whether Greek is among them was not verified. Text behind URLs is under each
     publisher's terms.
     year_start 2015: see gb-gdelt-url-index (GKG 2.1 from February 2015).
+
+# GR source expansion (Task 4b, 2026-11-24). robots.txt, /.well-known/tdmrep.json, the home
+# page (tdm meta tag / headers) and sitemaps were read through PoliteFetcher (5 s floor, our
+# UA); terms pages through WebFetch or PoliteFetcher. EU rule: an express reservation of
+# all TDM (tdm_all) or of any reuse (all_reuse) excludes; AI-training-only bans and robots
+# AI-bot blocks do not.
+
+- id: gr-protagon
+  name: Protagon (protagon.gr)
+  country: GR
+  source_type: magazine
+  url: https://www.protagon.gr/apopseis
+  access: free
+  year_start: 2009
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, columns, news]
+  access_method: scrape
+  licence: protagon.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 257 post sitemaps (2009-2026), ~490 URLs each"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.protagon.gr/oroi-xrisis
+    - https://www.protagon.gr/robots.txt
+    - https://www.protagon.gr/sitemap.xml
+    - https://www.protagon.gr/post-sitemap.xml
+    - https://www.protagon.gr/post-sitemap258.xml
+  notes: >-
+    Opinion-led site (columnists and guest writers under /apopseis/, plus blogs, ideas and
+    editorial sub-sections). Terms: "Απαγορεύεται ρητά η οποιαδήποτε χρήση, αναπαραγωγή,
+    αναδημοσίευση, αντιγραφή, αποθήκευση ..." except a single personal copy "για αυστηρά
+    προσωπική χρήση"; no TDM, scraping or AI clause, so copyright_boilerplate. robots.txt
+    has no rules for our UA and "Crawl-delay: 3" (our 5 s floor is higher); no tdmrep.json
+    (404); no tdm meta tag. Earliest posts: post-sitemap.xml lists /apopseis/blogs/ URLs
+    with lastmod 2009-04-29 to 2010-01-22, so the archive reaches 2009 (not 2005-2008).
+    Parse check 2026-11-24: a draft config (post-sitemap257/258, include ^/apopseis/)
+    discovered 60 opinion URLs, but 5/5 fetched pages failed with "no publication date
+    found" (no JSON-LD datePublished, no article:published_time, no <time> in <article>), so
+    the crawl config was dropped: needs hand-written adapter (date from the page body or
+    the sitemap lastmod). Open, no crawl config. When written, exclude the daily cartoon
+    posts (/apopseis/DD-MM-YYYY-id).
+
+- id: gr-eleftherostypos
+  name: Eleftheros Typos (eleftherostypos.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.eleftherostypos.gr/apopseis
+  access: free
+  year_start: 2015
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: eleftherostypos.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 509 post sitemaps; news sitemap ~300 URLs / 2 days"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.eleftherostypos.gr/oroi-chrisis
+    - https://www.eleftherostypos.gr/robots.txt
+    - https://www.eleftherostypos.gr/sitemap_news.xml
+    - https://www.eleftherostypos.gr/sitemap.xml
+    - https://www.eleftherostypos.gr/post-sitemap1.xml
+  notes: >-
+    Centre-right daily. Terms: "Απαγορεύεται ρητά να αποτελέσουν όλα τα Έργα ... αντικείμενο
+    πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής, αναδημοσίευσης" except "της
+    μεμονωμένης αποθήκευσης ενός και μόνου αντιγράφου ... για προσωπική ... χρήση"; no TDM,
+    scraping or AI clause, so copyright_boilerplate. robots.txt (eleftherostypos.gr 301s to
+    www) has no AI blocks and no Crawl-delay; no tdmrep.json (404). Opinion under
+    /apopseis/slug, the paper's editorial under /h-thesi-mas/. year_start: post-sitemap1
+    lastmods start 2015-03-06 (oldest seen; the print paper is older). All 509 post
+    sitemaps carry today's lastmod, so the crawl config uses the news sitemap (recent days);
+    depth runs need another route. Parse check 2026-11-24: 3/3 /apopseis/ pages parsed
+    (opinion, 1,800-6,300 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.eleftherostypos.gr/sitemap_news.xml
+    include: ['^/apopseis/[^/]+$', '^/h-thesi-mas/[^/]+$']
+    genre_rules:
+      - {pattern: '^/h-thesi-mas/', genre: editorial}
+      - {pattern: '^/apopseis/', genre: opinion}
+    language: el
+
+- id: gr-capital
+  name: Capital.gr
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.capital.gr/arthra
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, columns, news]
+  access_method: scrape
+  licence: capital.gr Όροι Χρήσης (personal, non-commercial use; no copying or database building without permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Google News sitemap ~180 URLs / 2 days; 5 opinion/column URLs among them"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.capital.gr/about/terms2018
+    - https://www.capital.gr/robots.txt
+    - https://www.capital.gr/sitemap/googlenews
+  notes: >-
+    Business and politics site. Terms: "Η Υπηρεσία προσφέρεται για προσωπική – μη εμπορική
+    χρήση"; "δεν έχετε δικαίωμα αντιγραφής και ιδίως εκμετάλλευσης"; bans "η χρήση των
+    πληροφοριών ... για την κατασκευή βάσεων δεδομένων". No TDM, scraping or AI clause, so
+    copyright_boilerplate (same reading as the Newsquest "create a database" clause in GB).
+    robots.txt has no AI blocks and no Crawl-delay; no tdmrep.json (404). Opinion under
+    /arthra/ID/ and /me-apopsi/ID/, named columns under /<name>-grafei/ID/. year_start 2026
+    is the oldest page seen (no archive sitemap read; allnews sitemap not fetched). Parse
+    check 2026-11-24: 3/3 pages parsed (opinion, 8,200-17,300 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.capital.gr/sitemap/googlenews
+    include: ['^/(arthra|me-apopsi)/\d+/', '^/[a-z0-9-]+-grafei/\d+/']
+    genre_rules:
+      - {pattern: '^/[a-z0-9-]+-grafei/\d+/', genre: columns}
+      - {pattern: '^/(arthra|me-apopsi)/\d+/', genre: opinion}
+    language: el
+
+- id: gr-huffpost-gr
+  name: HuffPost Greece (huffingtonpost.gr)
+  country: GR
+  source_type: magazine
+  url: https://www.huffingtonpost.gr/category/blogs/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no copyright terms found (user agreement page has none; About page silent)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "latestsitemap 300 URLs / 3 days, 6 under /blogs/"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.huffingtonpost.gr/huffpost-gr-about-us/
+    - https://www.huffingtonpost.gr/huffpost-gr-faq/
+    - https://www.huffingtonpost.gr/robots.txt
+    - https://huffingtonpost.gr/news.xml
+    - https://huffingtonpost.gr/latestsitemap.xml
+  notes: >-
+    Published by FAROSNET (About page). Opinion pieces are the "Άποψη" blogs at
+    /blogs/slug/. No copyright/TDM wording on the About or user-agreement (FAQ) pages, so
+    restriction_scope unknown (open until checked). robots.txt allows our UA except /feed,
+    /author, query strings etc.; no AI blocks, no Crawl-delay. tdmrep.json redirects to the
+    home page (no reservation). Sitemaps sit on huffingtonpost.gr (no www) and list
+    www URLs. year_start 2026 is the oldest page seen. Parse check 2026-11-24: 3/3 /blogs/
+    pages parsed (opinion, 3,400-8,400 chars, free). The same URL appears in both sitemaps
+    (discovery yields it twice; the URL index deduplicates).
+  crawl:
+    sitemaps:
+      - https://huffingtonpost.gr/news.xml
+      - https://huffingtonpost.gr/latestsitemap.xml
+    include: ['^/blogs/[^/]+/?$']
+    genre_rules:
+      - {pattern: '^/blogs/', genre: opinion}
+    language: el
+
+- id: gr-dimokratia
+  name: Dimokratia (dimokratia.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.dimokratia.gr/apopseis/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: dimokratia.gr Όροι Χρήσης (all rights reserved; temporary copy for reading only)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 346 post sitemaps, newest first (~500 URLs each, ~28 opinion)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.dimokratia.gr/oroi-chrisis/
+    - https://www.dimokratia.gr/robots.txt
+    - https://www.dimokratia.gr/sitemap_index.xml
+    - https://www.dimokratia.gr/post-sitemap1.xml
+  notes: >-
+    Right-wing daily. Terms: content "δύναται να αντιγραφεί προσωρινά στη μνήμη κάποιου
+    προσωπικού υπολογιστή με σκοπό αποκλειστικά και μόνον την απλή ανάγνωση"; copying,
+    reproduction and download otherwise banned. No TDM, scraping or AI clause, so
+    copyright_boilerplate. robots.txt: no AI blocks; "Crawl-delay: 10" (min_delay_s 10). No
+    tdmrep.json (404). Opinion under /apopseis/ (incl. named columns /apopseis/o-korios/,
+    /apopseis/o-adekastos/), editorial under /i-thesi-mas/. Post sitemaps are newest first
+    (post-sitemap1 = today), so the config lists post-sitemap1-2; older years are in the
+    higher numbers (not read; year_start 2026 is the oldest page seen). Parse check
+    2026-11-24: 3/3 /apopseis/ pages parsed (opinion, 2,700-6,700 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.dimokratia.gr/post-sitemap1.xml
+      - https://www.dimokratia.gr/post-sitemap2.xml
+    include: ['^/apopseis/', '^/i-thesi-mas/']
+    genre_rules:
+      - {pattern: '^/i-thesi-mas/', genre: editorial}
+      - {pattern: '^/apopseis/', genre: opinion}
+    language: el
+    min_delay_s: 10
+
+- id: gr-estia
+  name: Estia (estianews.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.estianews.gr/apopseis/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: estianews.gr Όροι Χρήσης (all rights reserved; temporary copy for reading only)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 85 post sitemaps, newest first (~200 URLs each, ~33 opinion)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.estianews.gr/oroi-chrisis
+    - https://www.estianews.gr/robots.txt
+    - https://www.estianews.gr/sitemap_index.xml
+    - https://www.estianews.gr/post-sitemap1.xml
+  notes: >-
+    Conservative Athens daily (founded 1876). Terms: temporary copy "με σκοπό αποκλειστικά
+    και μόνον την απλή ανάγνωση"; copying, reproduction and download otherwise banned; no
+    TDM, scraping or AI clause, so copyright_boilerplate. robots.txt: no AI blocks, no
+    Crawl-delay; no tdmrep.json (404). Opinion under /apopseis/. That section also carries
+    daily reprints of the paper's 1966 front pages (slugs like
+    "pempti-24-noemvriou-1966"), which are excluded: their text is 60 years old but would
+    carry a 2026 date. Post sitemaps are newest first; all 85 have lastmods from Oct-Nov
+    2026, so the oldest year online is unknown (year_start 2026 = oldest page seen). Parse
+    check 2026-11-24: 3/3 /apopseis/ pages parsed (opinion, 3,000-3,400 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.estianews.gr/post-sitemap1.xml
+      - https://www.estianews.gr/post-sitemap2.xml
+    include: ['^/apopseis/']
+    exclude: ['-19\d\d(-\d+)?/?$']
+    genre_rules:
+      - {pattern: '^/apopseis/', genre: opinion}
+    language: el
+
+- id: gr-ot
+  name: OT.gr (Oikonomikos Taxydromos)
+  country: GR
+  source_type: magazine
+  url: https://www.ot.gr/category/apopseis/
+  access: free
+  year_start: 2021
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: ot.gr Όροι Χρήσης (personal, non-commercial use; no copying or database building without permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 230 post sitemaps (2021-2026)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.ot.gr/oroi-xrisis/
+    - https://www.ot.gr/robots.txt
+    - https://www.ot.gr/sitemap_index.xml
+    - https://www.ot.gr/post-sitemap231.xml
+  notes: >-
+    Business title of Alter Ego Media (same group as To Vima, Ta Nea, in.gr). Terms:
+    "Η Υπηρεσία προσφέρεται για προσωπική – μη εμπορική χρήση"; copying and "η χρήση των
+    πληροφοριών ... για την κατασκευή βάσεων δεδομένων" banned without permission; no TDM,
+    scraping or AI clause, so copyright_boilerplate. robots.txt: no AI blocks, no
+    Crawl-delay; no tdmrep.json (404). Posts are /YYYY/MM/DD/<section>/...; opinion is
+    /YYYY/MM/DD/apopseis/... The news sitemap lists URLs on the CMS host wp.mgmt.ot.gr, so
+    the config uses the www post sitemaps instead (230, 231 cover the current window; older
+    post-sitemapN must be added for depth). Oldest post sitemap lastmod 2021-04-23. Parse
+    check 2026-11-24: 3/3 pages parsed (opinion, 2,200-4,400 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.ot.gr/post-sitemap231.xml
+      - https://www.ot.gr/post-sitemap230.xml
+    include: ['^/20\d\d/\d\d/\d\d/apopseis/']
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/\d\d/apopseis/', genre: opinion}
+    language: el
+
+- id: gr-liberal
+  name: Liberal.gr
+  country: GR
+  source_type: magazine
+  url: https://www.liberal.gr/katigories/apopsi
+  access: free
+  year_start: 2015
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, columns, news]
+  access_method: scrape
+  licence: liberal.gr Όροι Χρήσης (all rights reserved; single personal copy allowed); robots.txt Content-Signal ai-train=no
+  tdm_opt_out: "unknown"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "monthly article sitemaps; Nov 2026 ~3,800 URLs, ~140 in columnist sections"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.liberal.gr/oroi-xrisis
+    - https://www.liberal.gr/robots.txt
+    - https://www.liberal.gr/sitemap_index.xml
+    - https://www.liberal.gr/sitemap_ar_1.xml
+    - https://www.liberal.gr/sitemap_ar_2026-11.xml
+  notes: >-
+    Liberal (centre-right) news and commentary site. Terms: Greek boilerplate (no copying
+    or reproduction except a single personal copy); no TDM or AI clause. robots.txt sets
+    "Content-Signal: search=yes,ai-train=no,use=reference" and blocks anthropic-ai,
+    cohere-ai etc.: an AI-training reservation only (ai-input not set), so
+    ai_training_only (open under the EU rule). No Crawl-delay; no tdmrep.json (404).
+    Opinion was /apopsi/ (sitemap_ar_1 from 2015-03-11); today each columnist has a
+    top-level section (/k-stoypas/, /th-mayridis/, /g-boylgarakis/, /s-moymtzis/,
+    /skoyras/, /o-analgitos/). The include list names those columnists, so new columnists
+    are missed until added. Monthly sitemap names (sitemap_ar_YYYY-MM) allow date windows.
+    Parse check 2026-11-24: 3/3 columnist pages parsed (columns, 2,400-6,700 chars, free).
+  crawl:
+    sitemaps:
+      - https://www.liberal.gr/sitemap_ar_2026-11.xml
+    include: ['^/(apopsi|k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/[^/]+$']
+    genre_rules:
+      - {pattern: '^/apopsi/', genre: opinion}
+      - {pattern: '^/(k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/', genre: columns}
+    language: el
+
+- id: gr-documento
+  name: Documento (documentonews.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.documentonews.gr/category/apopseis/
+  access: free
+  year_start: 2016
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: documentonews.gr Όροι Χρήσης (all rights reserved; personal storage of part allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "monthly post sitemaps 2016-12 to 2026-11 (~300 URLs/month in 2016)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.documentonews.gr/%cf%8c%cf%81%ce%bf%ce%b9-%cf%87%cf%81%ce%ae%cf%83%ce%b7%cf%82/
+    - https://www.documentonews.gr/robots.txt
+    - https://www.documentonews.gr/sitemap.xml
+    - https://www.documentonews.gr/news-sitemap.xml
+    - https://www.documentonews.gr/sitemap-pt-post-2016-12.xml
+  notes: >-
+    Left-leaning weekly (Sunday paper) and news site. Terms: "Απαγορεύεται η πώληση,
+    αντιγραφή, τροποποίηση, αναπαραγωγή, αναδημοσίευση ..." except storing part "αποκλειστικά
+    και μόνο για προσωπική χρήση"; no TDM, scraping or AI clause, so copyright_boilerplate.
+    robots.txt: our "*" group has no Crawl-delay (some named bots get 10-20 s); no AI
+    blocks; no tdmrep.json (404). Article URLs are opaque (/article/slug/); opinion is only
+    known from the /category/apopseis/ listing or page metadata. Earliest monthly post
+    sitemap is 2016-12 (entries dated 2016-12-13 onwards). Parse check 2026-11-24: a draft
+    config (news sitemap, /article/, genre from an "Απόψεις" section) took 4 /article/ links
+    from the /category/apopseis/ listing; all 4 parsed (1,500-7,700 chars) but carry no
+    opinion section in JSON-LD or meta tags, so all were wrong_genre (the listing also links
+    news in its sidebars). Crawl config dropped: needs hand-written adapter (genre only from
+    the listing).
+
+- id: gr-in-gr
+  name: in.gr
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.in.gr/apopsi/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: in.gr Όροι Χρήσης (Alter Ego Media; strictly personal use; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.in.gr/oroi-xrisis/
+    - https://www.in.gr/robots.txt
+    - https://www.in.gr/wp-content/uploads/json/sitemap-news.xml
+    - https://www.in.gr/sitemap_index.xml
+  notes: >-
+    Alter Ego Media portal (same group as To Vima / Ta Nea). Terms: "Το σύνολο του
+    περιεχομένου ... διατίθεται στους επισκέπτες αυστηρά για προσωπική χρήση"; no copying
+    except a single personal copy; no TDM, scraping or AI clause, so copyright_boilerplate.
+    robots.txt: no AI blocks, no Crawl-delay; no tdmrep.json (404). Opinion is linked as
+    /apopsi/ and /YYYY/MM/DD/editorial/slug/. Discovery is the problem: sitemap_index.xml
+    (named in robots.txt) is 404, and the news sitemap lists URLs on the CMS host
+    wp.mgmt.in.gr, none of them opinion (0/100). Open, no crawl config: needs hand-written
+    adapter (section listings, or reuse the To Vima adapter pattern). year_start 2026 =
+    oldest page seen.
+
+- id: gr-protothema
+  name: Proto Thema (protothema.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.protothema.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [news, opinion]
+  access_method: scrape
+  licence: protothema.gr Όροι Χρήσης (all rights reserved; no copying or reproduction)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "1,917 article sitemaps + 102 news-article sitemaps"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.protothema.gr/oroi-hrisis/
+    - https://www.protothema.gr/robots.txt
+    - https://www.protothema.gr/sitemap/NewsArticles/102.xml
+    - https://www.protothema.gr/sitemap/Bloggers/1.xml
+  notes: >-
+    Largest-circulation Sunday paper. Terms: "κανένα εξ αυτών δύναται να αποτελέσει εν όλω
+    ή εν μέρει αντικείμενο πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής"; no TDM,
+    scraping or AI clause, so copyright_boilerplate. robots.txt allows everything for our UA
+    (only an "Allow: /llms.txt" line); no tdmrep.json (404). Article URLs are
+    /<section>/article/ID/slug/ with news sections only (276 URLs in NewsArticles/102.xml:
+    greece, world, politics, ...; none opinion). Columnists appear only as 230 blogger hub
+    pages (/blogs/<name>/). Open, no crawl config: needs hand-written adapter (opinion
+    reachable only through blogger hubs).
+
+- id: gr-lifo
+  name: LiFO (lifo.gr)
+  country: GR
+  source_type: magazine
+  url: https://www.lifo.gr/apopseis
+  access: free
+  year_start: 2019
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, letters, news]
+  access_method: scrape
+  licence: lifo.gr Όροι Χρήσης (personal use only)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Drupal sitemap: 134 pages of up to 5,000 URLs (incl. tags)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.lifo.gr/infos/terms
+    - https://www.lifo.gr/robots.txt
+    - https://www.lifo.gr/sitemap.xml
+    - https://www.lifo.gr/sitemap.xml?page=1
+  notes: >-
+    Athens free weekly and culture/opinion site; has /apopseis/ with Ιδέες and a letters
+    section /apopseis/epistoles. Terms: "Επιτρέπεται μόνο η προσωπική χρήση και χωρίς
+    απαλοιφή της ένδειξης προέλευσης"; no TDM, scraping or AI clause, so
+    copyright_boilerplate. robots.txt: Drupal defaults, no AI blocks, no Crawl-delay;
+    tdmrep.json gave a plain 403 (no challenge marker; the home page then loaded). The
+    sitemap is 134 undated pages (?page=N, all lastmod today), so no date window, and page 1
+    held 1 /apopseis/ URL in 5,000. Open, no crawl config: needs hand-written adapter
+    (section listings). Oldest sitemap lastmod seen 2019-11-07.
+
+- id: gr-avgi
+  name: Avgi (avgi.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.avgi.gr/gnomes
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: avgi.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.avgi.gr/oroi-hrisis
+    - https://www.avgi.gr/robots.txt
+    - https://www.avgi.gr/sitemap.xml
+  notes: >-
+    Left daily historically linked to SYRIZA (party-adjacent voice; label as such). Terms:
+    "κανένα εξ αυτών δε δύναται να αποτελέσει ... αντικείμενο πώλησης, αντιγραφής" except
+    a single personal copy; no TDM, scraping or AI clause, so copyright_boilerplate.
+    robots.txt: Drupal defaults, no AI blocks; no tdmrep.json (404). Opinion under /gnomes
+    and /gnomes-0/ID_slug, editorial under /editorial/ID_slug. sitemap.xml lists only the
+    home page and robots.txt names no sitemap. Open, no crawl config: needs hand-written
+    adapter (no sitemap). year_start 2026 is a placeholder: no article page fetched (Avgi
+    has printed since 1952; online archive depth unknown).
+
+- id: gr-naftemporiki
+  name: Naftemporiki (naftemporiki.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.naftemporiki.gr/opinion/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no content terms found (/terms holds the privacy and cookie policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "sitemap index names 1,270 post sitemaps"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.naftemporiki.gr/terms/
+    - https://www.naftemporiki.gr/robots.txt
+    - https://www.naftemporiki.gr/sitemap_index.xml
+    - https://www.naftemporiki.gr/post-sitemap1.xml
+  notes: >-
+    Financial daily. The footer "terms" page holds only the privacy and cookie policy; no
+    copyright, TDM or AI wording found, so restriction_scope unknown (open until checked).
+    robots.txt: no AI blocks, no Crawl-delay; no tdmrep.json (404). Opinion section
+    /opinion/. The sitemap index names 1,270 post sitemaps, all with lastmod in the last
+    week, but post-sitemap1 holds one page (/newsroom/) and post-sitemap2 and
+    post-sitemap1270 return 404: the sitemap is broken. Open, no crawl config: needs
+    hand-written adapter (no usable sitemap). year_start 2026 is a placeholder (no article
+    page fetched).
+
+- id: gr-iefimerida
+  name: iefimerida.gr
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.iefimerida.gr/opinions
+  access: free
+  year_start: 2019
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: iefimerida.gr Όροι Χρήσης (personal use only; no use or redistribution without written permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Drupal sitemap: 70 pages of up to 10,000 URLs"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.iefimerida.gr/oroi-xrisis
+    - https://www.iefimerida.gr/robots.txt
+    - https://www.iefimerida.gr/sitemap.xml
+    - https://www.iefimerida.gr/sitemap.xml?page=70
+  notes: >-
+    Popular news site. Terms: content "διατίθεται στους επισκέπτες αποκλειστικά για
+    προσωπική χρήση"; "Απαγορεύεται ρητά η χρήση ή αναδιανομή του περιεχομένου ... χωρίς
+    γραπτή άδεια"; no TDM, scraping or AI clause, so copyright_boilerplate. robots.txt:
+    Drupal defaults, no AI blocks; no tdmrep.json (404). The sitemap pages (?page=N) are
+    undated and hold section paths only (ellada, politiki, kosmos, ...); none of 7,936 URLs
+    on page 70 is under an opinion path. Opinion is the /opinions listing only. Open, no
+    crawl config: needs hand-written adapter. Oldest sitemap lastmod seen 2019-04-06.
+
+- id: gr-news247
+  name: News247 (news247.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.news247.gr/gnomes/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, columns, news]
+  access_method: scrape
+  licence: news247.gr Όροι Χρήσης (no copying except a single personal copy)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.news247.gr/oroi-chrisis/
+    - https://www.news247.gr/robots.txt
+    - https://www.news247.gr/news-sitemap.xml
+  notes: >-
+    Excluded: bot challenge. The news sitemap returned HTTP 403 with a challenge page to
+    our UA on 2026-11-24, so probing stopped there (the home page and robots.txt had loaded
+    with 200). Access is set to restricted (not usable: our crawler may not work around a
+    challenge); the site is free to human readers. Terms: "κανένα εξ αυτών δε δύναται να
+    αποτελέσει ... αντικείμενο πώλησης, αντιγραφής" except storing a single copy "για
+    προσωπική και όχι δημόσια ή/και εμπορική χρήση"; no TDM or AI clause. robots.txt: no AI
+    blocks. Opinion under /gnomes/slug/, columns /sthles/. year_start 2026 is a placeholder.
+
+- id: gr-ekathimerini
+  name: eKathimerini (ekathimerini.com, Kathimerini English Edition)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.ekathimerini.com/opinion/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: ekathimerini.com Terms of Use (express ban on data mining "using any technology" without written permission)
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
+  llm_api_allowed: "no"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.ekathimerini.com/terms-of-use/
+    - https://www.ekathimerini.com/robots.txt
+  notes: >-
+    Excluded: TDM reservation. Terms: "It is also absolutely prohibited without written
+    permission, data mining using any technology and their downloading or storage for
+    machine learning artificial intelligence purposes" (same policy as kathimerini.gr), an
+    express reservation of all TDM (EU DSM Art. 4(3)), so tdm_all. robots.txt allows our UA
+    and blocks AI bots; no tdmrep.json (404). Opinion under /opinion/ID/slug/. English
+    edition of a Greek paper (place of publication Greece). year_start 2026 placeholder.
+
+- id: gr-athensvoice
+  name: Athens Voice (athensvoice.gr)
+  country: GR
+  source_type: magazine
+  url: https://www.athensvoice.gr/apopseis/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, columns, news]
+  access_method: scrape
+  licence: athensvoice.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "810 numbered article sitemaps; news sitemap ~390 URLs / 3 days"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.athensvoice.gr/oroi-hrisis/
+    - https://www.athensvoice.gr/robots.txt
+    - https://www.athensvoice.gr/sitemaps/NewsArticles.xml/
+    - https://www.athensvoice.gr/sitemaps/Articles/Index/
+  notes: >-
+    Athens free weekly (liberal) with columnists. Terms: "κανένα εξ αυτών δε δύναται να
+    αποτελέσει ... αντικείμενο πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής" except a
+    single personal copy; no TDM, scraping or AI clause, so copyright_boilerplate.
+    robots.txt: no AI blocks, no Crawl-delay; no tdmrep.json (404); 40 Sitemap lines
+    (restaurants, recipes, theatres, ...). The news sitemap has 0 opinion URLs in 387
+    (sections epikairotita, look, life, politismos); the 810 article sitemaps are numbered,
+    undated. Opinion only via the /apopseis/ listing. Open, no crawl config: needs
+    hand-written adapter.
+
+- id: gr-thepressproject
+  name: The Press Project (thepressproject.gr)
+  country: GR
+  source_type: magazine
+  url: https://thepressproject.gr/
+  access: free
+  year_start: 2010
+  year_start_basis: verified
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no terms text found (About page silent; privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 187 post sitemaps (2010-2026)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://thepressproject.gr/about/
+    - https://thepressproject.gr/robots.txt
+    - https://thepressproject.gr/sitemap_index.xml
+    - https://thepressproject.gr/post-sitemap.xml
+  notes: >-
+    Reader-funded left news and analysis site: About says it "ιδρύθηκε το 2010" and runs
+    "μια συνδρομητική πλατφόρμα υποστήριξης της δημοσιογραφίας" (supporter subscriptions,
+    not a paywall as far as seen). No terms text found, so restriction_scope unknown (open
+    until checked). robots.txt: WordPress defaults, no AI blocks; no tdmrep.json (404).
+    Post URLs are flat slugs (/slug/) with no section, and genre is a taxonomy
+    (article_type sitemap), not a path: open, no crawl config; needs hand-written adapter
+    (or a check of page metadata). Earliest post sitemap lastmods 2010.
+
+- id: gr-euro2day
+  name: Euro2day (euro2day.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.euro2day.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [news]
+  access_method: scrape
+  licence: euro2day.gr InfoLegal (strictly personal use; no republication without written permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.euro2day.gr/InfoLegal.aspx
+    - https://www.euro2day.gr/robots.txt
+  notes: >-
+    Financial news site. Terms: "Απαγορεύεται η χωρίς την προηγούμενη έγγραφη άδεια της
+    Εταιρείας αναδημοσίευση"; individual copying "για αυστηρά προσωπική χρήση" allowed; no
+    TDM or AI clause, so copyright_boilerplate. robots.txt allows our UA (only *.link
+    disallowed), no Sitemap line; /sitemap.xml is 404; no tdmrep.json (404). No opinion
+    section linked from the home page. Open, no crawl config (no opinion section found, no
+    sitemap). year_start 2026 placeholder.
+
+- id: gr-newsbomb
+  name: Newsbomb (newsbomb.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.newsbomb.gr/bomber/apopseis
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: newsbomb.gr Όροι Χρήσης (no reproduction or commercial exploitation)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.newsbomb.gr/oroi-xrisis
+    - https://www.newsbomb.gr/robots.txt
+  notes: >-
+    High-traffic news portal. Terms: "δεν του παρέχεται το δικαίωμα να αναπαράγει,
+    αντιγράφει, πωλεί, μεταπωλεί ή/και εκμεταλλεύεται εμπορικά"; no TDM, scraping or AI
+    clause, so copyright_boilerplate. robots.txt (Joomla defaults) allows our UA, no
+    Sitemap line, and /sitemap.xml is 404; tdmrep.json gave a plain 403 (no challenge
+    marker; the home page loaded). Opinion listing /bomber/apopseis. Open, no crawl config:
+    needs hand-written adapter (no sitemap). year_start 2026 placeholder.
+
+- id: gr-cnn-greece
+  name: CNN Greece (cnn.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.cnn.gr/focus/apopseis
+  access: free
+  year_start: 2015
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: cnn.gr Όροι Χρήσης (no reproduction or commercial exploitation)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "news sitemap ~350 URLs / 3 days; content sitemap index 135 children (2015-2026)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.cnn.gr/terms
+    - https://www.cnn.gr/robots.txt
+    - https://www.cnn.gr/sitemap-news
+    - https://www.cnn.gr/sitemap/content
+  notes: >-
+    Greek licensee of CNN (Antenna group). Terms: "δεν του παρέχεται το δικαίωμα να
+    αναπαράγει, αντιγράφει ..."; no TDM, scraping or AI clause, so copyright_boilerplate.
+    robots.txt (Joomla defaults) allows our UA; tdmrep.json gave a plain 403 (no challenge
+    marker). Article URLs are /<section>/story/ID/slug; opinion and editorial exist only as
+    the /focus/apopseis and /focus/editorial listings (0 of 352 news-sitemap URLs carry an
+    opinion marker). Open, no crawl config: needs hand-written adapter. Oldest content
+    sitemap lastmod 2015-09-30.
+
+- id: gr-ertnews
+  name: ERTNews (ertnews.gr, public broadcaster)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.ertnews.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [news]
+  access_method: scrape
+  licence: unknown (no terms page linked from the home page)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.ertnews.gr/
+    - https://www.ertnews.gr/robots.txt
+  notes: >-
+    News site of the public broadcaster ERT. robots.txt allows our UA (disallows /livetv/,
+    /ertflix/, /wp-json/ etc.), no Sitemap line; /.well-known/tdmrep.json answered with a
+    redirect loop (no reservation read). No opinion, column or letters section linked from
+    the home page, and no terms page found. Open, no crawl config: no opinion section (low
+    fit: public-broadcaster news). year_start 2026 placeholder.
+
+- id: gr-parapolitika
+  name: Parapolitika (parapolitika.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.parapolitika.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: parapolitika.gr Terms of Use (bans robots/scrapers, data extraction and any ML/AI use without written permission)
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
+  llm_api_allowed: "no"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.parapolitika.gr/terms-of-use/
+    - https://www.parapolitika.gr/robots.txt
+  notes: >-
+    Excluded: terms reserve all TDM. They prohibit "η πρόσβαση, η αντιγραφή, η
+    ευρετηρίαση, η επεξεργασία ή/και η αποθήκευση οποιουδήποτε Περιεχομένου" without
+    express authorisation, "εξαγωγή δεδομένων ή μεταδεδομένων από τις υπηρεσίες", the use
+    of "κανένα ρομπότ, αράχνη, ξύστρα ή άλλο αυτοματοποιημένο μέσο" without written
+    permission, and any use "για σκοπούς μηχανικής μάθησης ή τεχνητής νοημοσύνης (AI)".
+    That covers all automated analysis, so tdm_all. robots.txt allows our UA with
+    "Crawl-delay: 5"/10 for named bots; no tdmrep.json (404). year_start 2026 placeholder.
+
+- id: gr-makedonia
+  name: Makedonia (emakedonia.gr, Thessaloniki; formerly makthes.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.emakedonia.gr/apopseis
+  access: free
+  year_start: 2011
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: emakedonia.gr Όροι Χρήσης (personal use; any other use needs prior written permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "yearly gzip sitemaps 2011, 2013, 2018-2026; 3,642 URLs in 2026 part 2"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.emakedonia.gr/oroi-chrisis
+    - https://www.emakedonia.gr/robots.txt
+    - https://www.emakedonia.gr/sitemap.xml
+    - https://www.emakedonia.gr/sitemap_2011_1.xml.gz
+  notes: >-
+    Main Thessaloniki daily (historic run 1911-1981 is in gr-nlg-efimeris). makthes.gr 301s
+    to emakedonia.gr. Terms: content "διατίθεται στον επισκέπτη/χρήστη για προσωπική χρήση";
+    copying and reproduction otherwise banned without prior written permission; no TDM,
+    scraping or AI clause, so copyright_boilerplate. robots.txt: "Crawl-delay: 10", no AI
+    blocks; tdmrep.json on makthes.gr gave a plain 403 (no challenge marker). Article URLs
+    are flat slugs (/slug-ID) with no section; opinion only via the /apopseis and /gnomes
+    listings. Open, no crawl config: needs hand-written adapter. Oldest sitemap entry
+    lastmod 2011-12-14 (a single URL; 2013 has one file, then 2018 onwards).
+
+- id: gr-agelioforos
+  name: Aggelioforos (agelioforos.gr, Thessaloniki)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.agelioforos.gr/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [el]
+  genres: [news, opinion]
+  access_method: scrape
+  licence: n/a (domain now redirects to an unrelated marketplace)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: unknown
+  volume_estimate: none
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.agelioforos.gr/
+    - https://vendora.gr/robots.txt
+  notes: >-
+    Excluded: no newspaper site. www.agelioforos.gr/robots.txt, /.well-known/tdmrep.json and
+    the home page all 301-redirect to vendora.gr, a classifieds marketplace. Access is set
+    to restricted (not usable: there is no newspaper text to fetch). Older pages may exist
+    only in web archives (gr-greek-web-archive-portal); not checked.
+
+- id: gr-kreport
+  name: Kreport (kreport.gr)
+  country: GR
+  source_type: magazine
+  url: https://www.kreport.gr/arthrografia/
+  access: partial_paywall
+  year_start: 2021
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: kreport.gr Terms of Use (no reproduction without permission; copying subscription content banned)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 7 post sitemaps (2021-2026)"
+  verified_on: 2026-11-24
+  evidence_urls:
+    - https://www.kreport.gr/terms-of-use
+    - https://www.kreport.gr/robots.txt
+    - https://www.kreport.gr/sitemap_index.xml
+    - https://www.kreport.gr/post-sitemap.xml
+  notes: >-
+    Business and politics site with "Συνδρομητικές Υπηρεσίες" (terms §9.2: "απαγορεύεται
+    ρητά η κοινοποίηση ή/και η αντιγραφή του περιεχομένου των Συνδρομητικών Υπηρεσιών")
+    and a MemberPress product sitemap, so access partial_paywall. Terms otherwise ban
+    reproduction without permission and "κακόβουλου λογισμικού με σκοπό την εξαγωγή ή την
+    αντιγραφή"; no TDM or AI clause, so copyright_boilerplate. robots.txt has no rules for
+    our UA; no tdmrep.json (404). Posts are /YYYY/MM/DD/slug/ with Greek slugs and no
+    section; opinion only via the /arthrografia/ listing. Open, no crawl config: needs
+    hand-written adapter. Oldest post sitemap entries 2021.
 
 # ---------------------------------------------------------------- FR
 

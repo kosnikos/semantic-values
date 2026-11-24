@@ -16,7 +16,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 7 |
+| GR | 1 | 1 | 3 | 31 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
 | GB | 0 | 0 | 5 | 22 |
@@ -35,7 +35,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 7 |
+| GR | 1 | 1 | 3 | 29 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
 | GB | 0 | 0 | 4 | 21 |
@@ -85,7 +85,6 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-daily-star: per_text_publish_allowed
 - gr-nlg-efimeris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kathimerini-historical-archive: llm_api_allowed, per_text_publish_allowed, restriction_scope
-- gr-kathimerini-website: llm_api_allowed, per_text_publish_allowed
 - gr-tovima-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
 - gr-tanea-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
 - gr-efsyn-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
@@ -95,6 +94,31 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gr-greek-web-archive-portal: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-common-crawl-news: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-gdelt-url-index: llm_api_allowed, per_text_publish_allowed
+- gr-protagon: llm_api_allowed
+- gr-eleftherostypos: llm_api_allowed
+- gr-capital: llm_api_allowed
+- gr-huffpost-gr: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-dimokratia: llm_api_allowed
+- gr-estia: llm_api_allowed
+- gr-ot: llm_api_allowed
+- gr-liberal: llm_api_allowed, tdm_opt_out
+- gr-documento: llm_api_allowed
+- gr-in-gr: llm_api_allowed
+- gr-protothema: llm_api_allowed
+- gr-lifo: llm_api_allowed
+- gr-avgi: llm_api_allowed
+- gr-naftemporiki: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-iefimerida: llm_api_allowed
+- gr-news247: llm_api_allowed
+- gr-athensvoice: llm_api_allowed
+- gr-thepressproject: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-euro2day: llm_api_allowed
+- gr-newsbomb: llm_api_allowed
+- gr-cnn-greece: llm_api_allowed
+- gr-ertnews: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-makedonia: llm_api_allowed
+- gr-agelioforos: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-kreport: llm_api_allowed
 - fr-gallica-presse: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - fr-retronews: per_text_publish_allowed
 - fr-lemonde-website: llm_api_allowed, per_text_publish_allowed

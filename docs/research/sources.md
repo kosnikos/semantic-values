@@ -27,7 +27,8 @@ is `unknown`, not forbidden. These three, plus Rizospastis, are also editorially
 diverse: centre-left (Ta Nea / To Vima), left (EfSyn) and communist (Rizospastis).
 Kathimerini (centre-right) has a letters section (`/opinion/readers/`), but it is
 metered (`isAccessibleForFree: "false"` on the opinion and letters pages we checked),
-and robots.txt blocks AI crawlers. For forums, insomnia.gr's general-chat forum "Μπλα
+and robots.txt blocks AI crawlers. Its copyright policy also bans data mining "using any technology"
+without written permission, so Task 4b excluded it (`tdm_all`). For forums, insomnia.gr's general-chat forum "Μπλα
 Μπλα" (62k topics since 2000) is the main Greek-language forum found. Its robots.txt
 signals `ai-train=no` and blocks AI crawlers, but does not address inference use.
 r/greece is mixed Greek/English and depends on the Reddit API terms.
@@ -67,6 +68,10 @@ Before any tagging, email Alter Ego Media and EfSyn to ask whether sending excer
 commercial LLM API for research tagging is allowed. Until they answer, plan on
 aggregates-only publication for these sources.
 
+Task 4b (2026-11-24) added seven generically crawled opinion sources across the spectrum:
+`gr-eleftherostypos`, `gr-dimokratia`, `gr-estia`, `gr-liberal` (right and centre-right),
+`gr-capital`, `gr-ot` (business) and `gr-huffpost-gr`. See "Source expansion" below.
+
 ### Dead ends and leads (GR)
 
 - **efimeries.nlg.gr** (the name in the brief) does not resolve. The live host is
@@ -79,6 +84,100 @@ aggregates-only publication for these sources.
   posters, not newspaper text. It is out of scope (party voice).
 - **Separate Greek national web archive:** none apart from the NLG/Internet Archive
   portal (`gr-greek-web-archive-portal`), which covers .gr snapshots from 1996.
+- **Kathimerini, eKathimerini, Parapolitika** (Task 4b): terms reserve all text and data
+  mining, so they are excluded under the EU rule. **News247** served a bot challenge;
+  **agelioforos.gr** now redirects to a marketplace.
+
+### Source expansion (2026-11-24)
+
+Task 4b re-checked two existing GR newspaper rows that had no crawler (listed first in the
+table; the rows it skipped, and why, follow the table) and assessed 27 new candidates (all
+now registry rows; excluded ones carry the reason in `notes`). For each host, robots.txt for
+our user-agent (`semval-research/0.1`), `/.well-known/tdmrep.json`, the home page (for a
+`tdm-reservation` meta tag or header) and the sitemaps were read through `PoliteFetcher`
+(5 s floor, Crawl-delay obeyed, cached). Terms pages were read with WebFetch, or through
+`PoliteFetcher` where WebFetch was refused or returned too little (Kathimerini, eKathimerini,
+Avgi, Documento, Protagon, LiFO, Eleftheros Typos, Naftemporiki, HuffPost). No host served a `tdmrep.json`
+reservation (most 404; HuffPost and Agelioforos redirect to an HTML page; Lifo, Newsbomb, CNN
+and makthes.gr gave a plain 403 without a challenge marker; ERTNews looped on redirects). No
+home page had a `tdm-reservation` meta tag or header, and no robots.txt blocks our UA. Parse
+checks ran the generic adapter on up to 5 discovered pages per source through
+`IndexedFetcher` on the default URL index, so the fetched pages count toward the pool.
+
+"Open" uses the EU rule (spec §3): terms or a reservation that forbid *any* TDM (`tdm_all`) or
+any reuse (`all_reuse`) exclude a source; AI-training-only bans and robots.txt AI-bot blocks do
+not. Most Greek sites use the same "no copying except one personal copy" boilerplate, with no
+TDM, scraping or AI clause (`copyright_boilerplate`, open). Two publishers reserve TDM
+expressly: Kathimerini (and eKathimerini) ban "data mining using any technology" without
+written permission, and Parapolitika bans robots, scrapers, data extraction and any ML/AI
+use. Both are now excluded.
+
+Columns: **decision** (crawl = crawl config written; open/no crawl = open but no config;
+excluded); **opinion sections** and how URLs mark them; **earliest year** with its basis;
+**parse check** = pages parsed as opinion-genre / pages tried.
+
+| Source | Decision | Reason | Opinion sections (URL marker) | Earliest year | Crawl config | Parse check |
+|---|---|---|---|---|---|---|
+| `gr-kathimerini-website` (existing) | excluded | copyright policy bans "data mining using any technology" without written permission: `tdm_all` (was `copyright_boilerplate`); also metered | `/opinion/`, `/opinion/readers/`, `/columns/` | 2001 (observed) | no | not run (TDM reservation) |
+| `gr-rizospastis-website` (existing) | open, no crawl | no sitemap; columns are query-string URLs (`columnStory.do?publDate=…`); no terms page (`unknown`) | `columnStory.do`, `columnsNav.do` by date | 1997 (observed) | no | not run — needs hand-written adapter: no sitemap, query-string URLs |
+| `gr-eleftherostypos` | crawl | `copyright_boilerplate`; free | `/apopseis/slug`, editorial `/h-thesi-mas/` | 2015 (observed) | yes (news sitemap) | 3/3 ok |
+| `gr-capital` | crawl | `copyright_boilerplate` (incl. "no database building"); free | `/arthra/ID/`, `/me-apopsi/ID/`, columns `/<name>-grafei/ID/` | 2026 (observed) | yes (Google News sitemap) | 3/3 ok |
+| `gr-huffpost-gr` | crawl | no copyright terms found (`unknown`); free | `/blogs/slug/` | 2026 (observed) | yes (news + latest sitemaps) | 3/3 ok |
+| `gr-dimokratia` | crawl | `copyright_boilerplate`; free; Crawl-delay 10 | `/apopseis/…`, editorial `/i-thesi-mas/` | 2026 (observed) | yes (newest 2 post sitemaps; min_delay 10) | 3/3 ok |
+| `gr-estia` | crawl | `copyright_boilerplate`; free | `/apopseis/` (1966 front-page reprints excluded) | 2026 (observed) | yes (newest 2 post sitemaps) | 3/3 ok |
+| `gr-ot` | crawl | `copyright_boilerplate`; free | `/YYYY/MM/DD/apopseis/…` | 2021 (observed) | yes (newest 2 post sitemaps) | 3/3 ok |
+| `gr-liberal` | crawl | `ai_training_only` (Content-Signal `ai-train=no`); free | `/apopsi/` (older), named columnist sections (`/k-stoypas/`, `/th-mayridis/`, …) | 2015 (observed) | yes (monthly sitemap) | 3/3 ok (columns) |
+| `gr-protagon` | open, no crawl | `copyright_boilerplate`; free; pages carry no machine-readable date | `/apopseis/…` (blogs, ideas, editorial) | 2009 (observed) | no (dropped) | 0/5, no publication date — needs hand-written adapter |
+| `gr-documento` | open, no crawl | `copyright_boilerplate`; article URLs opaque, no opinion section in page metadata | `/category/apopseis/` listing; `/article/slug/` | 2016 (observed) | no (dropped) | 0/4, all wrong genre — needs hand-written adapter |
+| `gr-in-gr` | open, no crawl | `copyright_boilerplate`; `sitemap_index.xml` 404; news sitemap on CMS host `wp.mgmt.in.gr`, 0/100 opinion | `/apopsi/`, `/YYYY/MM/DD/editorial/` | 2026 (observed) | no | not run — needs hand-written adapter: no usable sitemap |
+| `gr-protothema` | open, no crawl | `copyright_boilerplate`; article URLs carry news sections only | blogger hubs `/blogs/<name>/` | 2026 (observed) | no | not run — needs hand-written adapter: opinion only via blogger hubs |
+| `gr-lifo` | open, no crawl | `copyright_boilerplate`; 134 undated Drupal sitemap pages, 1 opinion URL in 5,000 | `/apopseis/`, letters `/apopseis/epistoles` | 2019 (observed) | no | not run — needs hand-written adapter: undated sitemap pages |
+| `gr-avgi` | open, no crawl | `copyright_boilerplate`; `sitemap.xml` lists only the home page | `/gnomes-0/ID_slug`, `/editorial/ID_slug` | 2026 (unknown) | no | not run — needs hand-written adapter: no sitemap |
+| `gr-naftemporiki` | open, no crawl | no content terms found (`unknown`); sitemap broken (children 404) | `/opinion/` | 2026 (unknown) | no | not run — needs hand-written adapter: broken sitemap |
+| `gr-iefimerida` | open, no crawl | `copyright_boilerplate`; sitemap pages hold no opinion paths | `/opinions` listing | 2019 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-athensvoice` | open, no crawl | `copyright_boilerplate`; news sitemap 0/387 opinion; article sitemaps undated | `/apopseis/` listing | 2026 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-thepressproject` | open, no crawl | no terms text found (`unknown`); flat slugs, genre is a taxonomy | none in URLs | 2010 (verified) | no | not run — needs hand-written adapter (or metadata check) |
+| `gr-cnn-greece` | open, no crawl | `copyright_boilerplate`; `/<section>/story/ID/` URLs, 0/352 opinion markers | `/focus/apopseis`, `/focus/editorial` listings | 2015 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-makedonia` | open, no crawl | `copyright_boilerplate`; flat slugs; Crawl-delay 10 | `/apopseis`, `/gnomes` listings | 2011 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-newsbomb` | open, no crawl | `copyright_boilerplate`; no sitemap (robots none, `/sitemap.xml` 404) | `/bomber/apopseis` | 2026 (unknown) | no | not run — needs hand-written adapter: no sitemap |
+| `gr-euro2day` | open, no crawl | `copyright_boilerplate`; no sitemap; no opinion section found | none found | 2026 (unknown) | no | not run |
+| `gr-ertnews` | open, no crawl | no terms page found (`unknown`); public-broadcaster news, no opinion section | none found | 2026 (unknown) | no | not run |
+| `gr-kreport` | excluded | `copyright_boilerplate`, but subscription services (MemberPress): `partial_paywall`; genre not in URL | `/arthrografia/` listing | 2021 (observed) | no | not run |
+| `gr-ekathimerini` | excluded | terms ban "data mining using any technology" without written permission: `tdm_all` | `/opinion/ID/slug/` | 2026 (unknown) | no | not run (TDM reservation) |
+| `gr-parapolitika` | excluded | terms ban robots/scrapers, data extraction, indexing and any ML/AI use: `tdm_all` | n/a | 2026 (unknown) | no | not run (TDM reservation) |
+| `gr-news247` | excluded | news sitemap gave a 403 bot challenge (access `restricted`, so not counted) | `/gnomes/`, `/sthles/` | 2026 (unknown) | no | not run (challenge) |
+| `gr-agelioforos` | excluded | domain redirects to an unrelated marketplace (vendora.gr); access `restricted` | n/a | 2026 (unknown) | no | not run (no site) |
+
+Existing GR rows not re-checked in this task, and why:
+
+| Source | Why skipped |
+|---|---|
+| `gr-tovima-website`, `gr-tanea-website`, `gr-efsyn-website` | have hand-written adapters (no `crawl:` block by rule) |
+| `gr-kathimerini-historical-archive` | subscription-only archive (`paywall`); its TDM status follows the Kathimerini policy above, but the row was not edited |
+| `gr-nlg-efimeris` | National Library archive (OCR page scans): out of scope for crawl configs |
+| `gr-insomnia-forum`, `gr-reddit-greece` | forums: out of scope for crawl configs |
+| `gr-greek-web-archive-portal`, `gr-common-crawl-news`, `gr-gdelt-url-index` | web archives and URL indexes: out of scope for crawl configs |
+
+Totals: 29 assessed (2 existing rows re-checked, 27 new). Usable (free access) and open among
+the new rows: 22. Crawl configs: 7, all on `free` rows (Eleftheros Typos, Capital, HuffPost
+Greece, Dimokratia, Estia, OT, Liberal); each passed its parse check with 3 opinion or column
+pages. Two draft configs were dropped after failing (Protagon: no date in page metadata;
+Documento: no genre in page metadata). Excluded: Kathimerini, eKathimerini and Parapolitika
+(TDM reservations), News247 (bot challenge), Kreport (partial paywall) and Agelioforos (site
+gone).
+
+Pre-2008 depth is still thin. No new candidate's own archive was shown to reach 2005-2008:
+the oldest seen are Protagon (2009, no crawl config yet), The Press Project (2010), Makedonia
+(2011) and CNN Greece (2015). Before 2009, Greece still rests on Ta Nea (from 1997) and
+Rizospastis (daily issues from 1997, needs a hand-written adapter); Kathimerini's 2001+ site is
+now excluded by its TDM reservation. Many new rows carry `year_start` 2026 (oldest page seen, or
+a placeholder with basis `unknown`) because their archive sitemaps were not walked within the
+probe budget; their real depth is for the depth runs to measure.
+
+Limits seen: the crawl configs list only the newest post sitemaps (or a news sitemap), because
+these WordPress indexes hold hundreds of children with fresh `lastmod` (tags, authors); depth
+runs need older `post-sitemapN` files added or a child-sitemap filter. Liberal's include list
+names its current columnists, so new columnists are missed until added.
 
 ## GB
 
