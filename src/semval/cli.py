@@ -255,6 +255,70 @@ def _depth(args: argparse.Namespace) -> int:
     return 0
 
 
+def _pool_plan(args: argparse.Namespace) -> int:
+    from semval.sampling.depth import load_depth
+    from semval.sampling.index import UrlIndex
+    from semval.sampling.pool import newest_depth, plan_pool, render_plan, write_plan
+
+    depth_path = args.depth or newest_depth(args.depth_dir)
+    registry = load_sources(args.sources)
+    with UrlIndex(args.index) as index:
+        plan = plan_pool(
+            load_depth(depth_path),
+            registry,
+            index,
+            countries=args.countries,
+            since=args.since,
+            until=args.until,
+            per_year=args.per_year,
+            max_source_share=args.max_source_share,
+            include_partial_paywall=args.include_partial_paywall,
+            depth_path=Path(depth_path).as_posix(),
+        )
+    print(render_plan(plan))
+    print(f"plan: {write_plan(plan, args.out)}")
+    return 0
+
+
+def _pool_collect(args: argparse.Namespace) -> int:
+    from semval.sampling.adapters import adapters_for
+    from semval.sampling.fetch import PoliteFetcher
+    from semval.sampling.index import UrlIndex
+    from semval.sampling.pool import collect_pool, load_plan
+
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(threadName)s %(levelname)s %(message)s"
+    )
+    plan = load_plan(args.plan)
+    registry = load_sources(args.sources)
+    with UrlIndex(args.index) as index:
+        manifest = collect_pool(
+            plan,
+            registry,
+            adapters_for(registry),
+            index=index,
+            fetcher_factory=lambda gate: PoliteFetcher(cache_dir=args.cache_dir, host_gate=gate),
+            raw_dir=args.raw_dir,
+            out_dir=args.out_dir,
+            name=args.name,
+            max_requests=args.max_requests,
+        )
+    for key, counts in manifest.stats.items():
+        print(f"{key}: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    print(f"documents: {len(manifest.documents)}, requests: {manifest.requests}")
+    if manifest.stopped_early:
+        print(f"stopped early: {manifest.stopped_early} (rerun to resume)")
+    print(f"pool: {args.out_dir / (args.name + '.yaml')}")
+    return 0
+
+
+def _share(text: str) -> float:
+    value = float(text)
+    if not 0 < value <= 1:
+        raise argparse.ArgumentTypeError(f"must be in (0, 1]: {text}")
+    return value
+
+
 def _resolve_setup(args: argparse.Namespace) -> tuple[Any, Any, list[Any]]:
     """The saved setup with the command-line overrides applied, its spec, and the local
     few-shot files skipped because they are missing."""
@@ -660,6 +724,44 @@ def build_parser() -> argparse.ArgumentParser:
         "--report-only", type=Path, metavar="JSON", help="only regenerate the report from JSON"
     )
     dp.set_defaults(func=_depth)
+
+    from semval.sampling.pool import DEFAULT_PLAN, DEFAULT_POOL_DIR, POOL_NAME
+
+    pl = sub.add_parser("pool", help="the article pool: plan (counts only), then collect")
+    pl_sub = pl.add_subparsers(dest="pool_command", required=True)
+    pp = pl_sub.add_parser(
+        "plan",
+        help="per country-year targets, sources, pages and hours; no article fetches",
+        description="Reads the depth JSON and the URL index; writes data/pool/plan.json "
+        "(counts only) and prints the targets, the pages expected and the estimated hours.",
+    )
+    pp.add_argument("--countries", nargs="+", default=["GR", "GB"], help="ISO codes")
+    pp.add_argument("--since", type=int, default=2005, help="first year")
+    pp.add_argument("--until", type=int, default=date.today().year, help="last year")
+    pp.add_argument("--per-year", type=_positive_int, default=300, help="target per country-year")
+    pp.add_argument("--max-source-share", type=_share, default=0.4)
+    pp.add_argument("--depth", type=Path, help="depth JSON (default: the newest in --depth-dir)")
+    pp.add_argument("--depth-dir", type=Path, default=DEFAULT_DEPTH_DIR)
+    pp.add_argument("--include-partial-paywall", action="store_true")
+    pp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    pp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    pp.add_argument("--out", type=Path, default=DEFAULT_PLAN)
+    pp.set_defaults(func=_pool_plan)
+    pc = pl_sub.add_parser(
+        "collect",
+        help="fetch the planned pool (owner-approved runs only); resumable",
+        description="Fetches opinion pages per the plan, hosts in parallel, one request at a "
+        "time per host; writes data/pool/<name>.yaml (references only). A rerun resumes.",
+    )
+    pc.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
+    pc.add_argument("--max-requests", type=_positive_int, default=20000, help="overall budget")
+    pc.add_argument("--name", default=POOL_NAME)
+    pc.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    pc.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    pc.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    pc.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR)
+    pc.add_argument("--out-dir", type=Path, default=DEFAULT_POOL_DIR)
+    pc.set_defaults(func=_pool_collect)
 
     from semval.config import Effort
     from semval.models import registry

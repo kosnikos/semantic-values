@@ -1,0 +1,52 @@
+"""The article pool: a plan (counts only, no fetches), then the owner-gated collection.
+
+**Plan.** Per country-year, the target is ``min(per_year, expected fetchable)``, where a
+source-year's expected fetchable count is its opinion URLs (from the depth JSON) less its
+expected losses. The target is shared among the sources in proportion to their expected counts;
+none may take more than ``max_source_share`` of it, and what a capped source cannot take goes
+to the others; if they cannot absorb it, the target shrinks. A country-year under
+``THIN_THRESHOLD`` is still planned, with what exists, and marked thin. Each source-year target
+is spread evenly over the 12 months by the candidate URLs the index dates in each month (page
+date, else discovery date; undated URLs are never candidates); a month with too few candidates
+passes its remainder to the months that have more. Partial-paywall sources join only when asked.
+
+**Collection.** One worker per host group (as in depth), with a shared ``HostGate``: hosts run
+in parallel, requests to one host one at a time. Candidates of a source-month are taken in the
+depth hash-rank order; URLs already in the pool (OK, opinion, with a document) count without a
+request; URLs the index says not to fetch are skipped. Pages are fetched through the URL index
+(the archived copy if the live page is gone), and only opinion-type genres are kept; every
+outcome is recorded in the index. A stop (Ctrl-C, the request budget, a crash) leaves the index
+consistent, and a rerun resumes without requesting anything twice.
+"""
+
+from semval.sampling.pool_collect import collect_pool
+from semval.sampling.pool_plan import (
+    DEFAULT_PLAN,
+    DEFAULT_POOL_DIR,
+    POOL_NAME,
+    CountryYearPlan,
+    GroupPlan,
+    PoolPlan,
+    SourceYearPlan,
+    load_plan,
+    newest_depth,
+    plan_pool,
+    render_plan,
+    write_plan,
+)
+
+__all__ = [
+    "DEFAULT_PLAN",
+    "DEFAULT_POOL_DIR",
+    "POOL_NAME",
+    "CountryYearPlan",
+    "GroupPlan",
+    "PoolPlan",
+    "SourceYearPlan",
+    "collect_pool",
+    "load_plan",
+    "newest_depth",
+    "plan_pool",
+    "render_plan",
+    "write_plan",
+]

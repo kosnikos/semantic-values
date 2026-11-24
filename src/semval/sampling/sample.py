@@ -22,6 +22,7 @@ from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceA
 from semval.sampling.article import MIN_TEXT_CHARS
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher, RequestBudgetExceeded
 from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
+from semval.sampling.urls import canonical_url
 from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
 from semval.units import Document
 
@@ -148,15 +149,20 @@ def _try_url(
     fetcher: IndexedFetcher,
     raw_dir: Path,
     stats: Counter[str],
+    *,
+    method: DiscoveryMethod | None = DiscoveryMethod.LISTING,
+    archived: bool = False,
 ) -> Document | None:
     """Fetch (once, through the URL index) and parse one candidate.
 
     Caches its text and returns a Document if it is kept; records what parsing gave in the
-    index. Out-of-range pages stay OK: another sample's dates may want them.
+    index. Out-of-range pages stay OK: another sample's dates may want them. ``method``: the
+    discovery method to add the URL under (None: it is already in the index). ``archived``:
+    fall back to the Wayback capture of a gone page (``IndexedFetcher.get_or_archived``).
     """
     index = fetcher.index
-    canonical = index.add(url, src.id, DiscoveryMethod.LISTING)
-    result = fetcher.get(url)
+    canonical = canonical_url(url) if method is None else index.add(url, src.id, method)
+    result = fetcher.get_or_archived(url) if archived else fetcher.get(url)
     if result is None:
         stats[Skip.ALREADY_FETCHED] += 1
         return None

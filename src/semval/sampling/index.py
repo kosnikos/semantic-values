@@ -378,15 +378,19 @@ class UrlIndex:
         methods = self._db.execute(
             "SELECT method FROM methods WHERE canonical = ?", (canonical,)
         ).fetchall()
-        (c, url, source_id, status, attempts, d, page_d, genre, doc_id, sha, alias_of, kind,
-         archived, archive_tries) = found  # fmt: skip
-        return UrlRecord(
-            canonical=c, url=url, source_id=source_id, status=FetchStatus(status),
-            attempts=attempts, date=_date(d), page_date=_date(page_d), genre=genre,
-            doc_id=doc_id, text_sha256=sha, alias_of=alias_of,
-            methods=frozenset(DiscoveryMethod(m) for (m,) in methods),
-            date_kind=kind, archived=bool(archived), archive_tries=archive_tries,
-        )  # fmt: skip
+        return _record(found, [m for (m,) in methods])
+
+    @_locked
+    def dated_urls(self, source_id: str, start: date, end: date) -> list[UrlRecord]:
+        """The source's URLs (aliases left out) whose page date, else discovery date, is in
+        ``[start, end]``; undated URLs never. In no particular order."""
+        rows = self._db.execute(
+            f"SELECT {_COLUMNS}, (SELECT GROUP_CONCAT(method) FROM methods m"
+            " WHERE m.canonical = urls.canonical) FROM urls WHERE source_id = ?"
+            " AND alias_of IS NULL AND COALESCE(page_date, date) BETWEEN ? AND ?",
+            (source_id, start.isoformat(), end.isoformat()),
+        ).fetchall()
+        return [_record(r[:-1], r[-1].split(",") if r[-1] else []) for r in rows]
 
     @_locked
     def note_archive_try(self, canonical: str, tried: bool) -> None:
@@ -481,6 +485,19 @@ class UrlIndex:
             (source_id, FetchStatus.PENDING.value, FetchStatus.TRANSIENT.value),
         ).fetchall()
         return [(url, FetchStatus(status), genre) for url, status, genre in rows]
+
+
+def _record(found: Sequence, methods: Iterable[str]) -> UrlRecord:
+    """A UrlRecord from a ``_COLUMNS`` row and its methods."""
+    (c, url, source_id, status, attempts, d, page_d, genre, doc_id, sha, alias_of, kind,
+     archived, archive_tries) = found  # fmt: skip
+    return UrlRecord(
+        canonical=c, url=url, source_id=source_id, status=FetchStatus(status),
+        attempts=attempts, date=_date(d), page_date=_date(page_d), genre=genre,
+        doc_id=doc_id, text_sha256=sha, alias_of=alias_of,
+        methods=frozenset(DiscoveryMethod(m) for m in methods),
+        date_kind=kind, archived=bool(archived), archive_tries=archive_tries,
+    )  # fmt: skip
 
 
 def _better_date(day: date, kind: str | None, old_day: date | None, old_kind: str | None) -> bool:

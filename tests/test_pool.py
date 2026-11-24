@@ -1,0 +1,328 @@
+"""Pool plan and pool collection against fake transports and a fake clock (no network)."""
+
+import json
+import threading
+import time
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+import pytest
+import yaml
+
+from conftest import make_source
+from semval.cli import main
+from semval.sampling.adapters import adapters_for
+from semval.sampling.depth import Bucket, DepthReport, LossRate, SourceDepth, write_depth
+from semval.sampling.fetch import HostGate, PoliteFetcher, Response
+from semval.sampling.index import DiscoveryMethod, FetchStatus, UrlIndex
+from semval.sampling.pool import (
+    PoolPlan,
+    collect_pool,
+    load_plan,
+    plan_pool,
+    write_plan,
+)
+from semval.sampling.urls import canonical_url
+from semval.sources import Source
+from test_url_index import ALLOW_ALL, NoClock
+
+YEAR = 2023
+OPINION_RULES = {"include": ["^/opinion/"], "genre_rules": [{"pattern": "^/opinion/", "genre": "opinion"}]}  # fmt: skip
+
+
+def source(sid: str, host: str, access: str = "free", **crawl) -> Source:
+    config = {"sitemaps": [f"https://{host}/s.xml"], **OPINION_RULES, **crawl}
+    return Source(**make_source(id=sid, country="GB", url=f"https://{host}/", languages=["en"],
+                                access=access, crawl=config))  # fmt: skip
+
+
+def depth_entry(src: Source, opinion: dict[int, int], loss: float = 0.0) -> SourceDepth:
+    return SourceDepth(
+        id=src.id, name=src.name, country=src.country, access=src.access, adapter="generic",
+        status="ok", years={y: Bucket(urls=n, opinion=n) for y, n in opinion.items()},
+        loss=LossRate(rate=loss, basis="own", fetched=10, ok=round(10 * (1 - loss))),
+    )  # fmt: skip
+
+
+def report(*entries: SourceDepth) -> DepthReport:
+    return DepthReport(
+        generated=date(2026, 11, 24), methods=["sitemap"], countries=["GB"],
+        since=date(YEAR, 1, 1), until=date(YEAR, 12, 31), sample_per_year=5,
+        max_sitemaps_per_year=24, sources=list(entries),
+    )  # fmt: skip
+
+
+def opinion_url(host: str, month: int, i: int) -> str:
+    return f"https://{host}/opinion/{YEAR}/{month:02d}/{i:03d}"
+
+
+def seed(index: UrlIndex, src: Source, per_month: dict[int, int]) -> list[str]:
+    """Opinion URLs of ``src`` dated in the given months (PENDING), plus a news URL each."""
+    host = str(src.url).split("/")[2]
+    urls = [opinion_url(host, m, i) for m, n in per_month.items() for i in range(n)]
+    items = [(u, src.id, DiscoveryMethod.SITEMAP, date(YEAR, int(u.split("/")[-2]), 10), "url_path")
+             for u in urls]  # fmt: skip
+    items += [(f"https://{host}/news/{YEAR}/{m:02d}/x", src.id, DiscoveryMethod.SITEMAP,
+               date(YEAR, m, 10), "url_path") for m in per_month]  # fmt: skip
+    index.add_many(items)
+    return urls
+
+
+def plan(tmp_path: Path, sources: list[Source], depth: DepthReport, seeds: dict[str, dict], **kw):
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for src in sources:
+            seed(index, src, seeds[src.id])
+        args = {"countries": ["GB"], "since": YEAR, "until": YEAR, "per_year": 300,
+                "max_source_share": 0.4, **kw}  # fmt: skip
+        return plan_pool(depth, sources, index, **args)
+
+
+def all_months(n: int) -> dict[int, int]:
+    return dict.fromkeys(range(1, 13), n)
+
+
+# -- plan -----------------------------------------------------------------------------------
+
+
+def test_plan_caps_source_share(tmp_path: Path) -> None:
+    a, b, c = source("gb-a", "a.test"), source("gb-b", "b.test"), source("gb-c", "c.test")
+    depth = report(depth_entry(a, {YEAR: 1000}), depth_entry(b, {YEAR: 200}),
+                   depth_entry(c, {YEAR: 200}))  # fmt: skip
+    p = plan(tmp_path, [a, b, c], depth, {s.id: all_months(100) for s in (a, b, c)})
+    (cy,) = p.years
+    assert cy.target == 300 and not cy.thin
+    # a's proportional share (214) is cut to 40% of 300; b and c absorb the excess
+    assert {sid: s.target for sid, s in cy.sources.items()} == {"gb-a": 120, "gb-b": 90, "gb-c": 90}
+
+
+def test_plan_shrinks_when_others_cannot_absorb(tmp_path: Path) -> None:
+    a, b, c = source("gb-a", "a.test"), source("gb-b", "b.test"), source("gb-c", "c.test")
+    depth = report(depth_entry(a, {YEAR: 1000}), depth_entry(b, {YEAR: 100}),
+                   depth_entry(c, {YEAR: 50}))  # fmt: skip
+    p = plan(tmp_path, [a, b, c], depth, {s.id: all_months(100) for s in (a, b, c)})
+    (cy,) = p.years
+    assert {sid: s.target for sid, s in cy.sources.items()} == {
+        "gb-a": 120,
+        "gb-b": 100,
+        "gb-c": 50,
+    }
+    assert cy.target == 270
+
+
+def test_plan_spreads_months(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    months = {**dict.fromkeys(range(1, 11), 20), 11: 2}  # December has no candidate
+    p = plan(tmp_path, [a], report(depth_entry(a, {YEAR: 200})), {"gb-a": months},
+             per_year=60, max_source_share=1.0)  # fmt: skip
+    sy = p.years[0].sources["gb-a"]
+    assert sy.target == 60 and sum(sy.months.values()) == 60
+    assert sy.months.get(11) == 2 and sy.months.get(12, 0) == 0
+    assert sorted(sy.months[m] for m in range(1, 11)) == [5, 5] + [6] * 8  # the remainder moved
+
+
+def test_undated_urls_are_not_candidates(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        index.add_many([(f"https://a.test/opinion/u{i}", "gb-a", DiscoveryMethod.SITEMAP, None)
+                        for i in range(50)])  # fmt: skip
+        p = plan_pool(report(depth_entry(a, {YEAR: 50})), [a], index, countries=["GB"],
+                      since=YEAR, until=YEAR, per_year=300, max_source_share=1.0)  # fmt: skip
+    assert p.years[0].target == 0 and p.years[0].thin
+
+
+def test_thin_year_planned_and_marked(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test", min_delay_s=10)
+    b = source("gb-b", "b.test")
+    depth = report(depth_entry(a, {YEAR: 20}, loss=0.5), depth_entry(b, {YEAR: 10}))
+    p = plan(tmp_path, [a, b], depth, {"gb-a": all_months(5), "gb-b": all_months(5)})
+    (cy,) = p.years
+    assert cy.thin and cy.expected == pytest.approx(20)
+    assert {sid: s.target for sid, s in cy.sources.items()} == {"gb-a": 8, "gb-b": 8}
+    assert cy.target == 16
+    assert cy.sources["gb-a"].pages == 16  # 8 / (1 - 0.5)
+    assert cy.sources["gb-b"].pages == 8
+    assert p.pages == 24
+    # hosts in parallel: the slowest group is a's 16 pages x 10 s
+    assert p.hours >= 160 / 3600
+    assert max(g.seconds for g in p.groups) == pytest.approx(160)
+
+
+def test_partial_paywall_excluded_by_default(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    pp = source("gb-pp", "pp.test", access="partial_paywall")
+    depth = report(depth_entry(a, {YEAR: 500}), depth_entry(pp, {YEAR: 500}))
+    seeds = {"gb-a": all_months(50), "gb-pp": all_months(50)}
+    p = plan(tmp_path, [a, pp], depth, seeds, max_source_share=1.0)
+    assert set(p.years[0].sources) == {"gb-a"}
+    p2 = plan(tmp_path / "2", [a, pp], depth, seeds, max_source_share=1.0,
+              include_partial_paywall=True)  # fmt: skip
+    assert set(p2.years[0].sources) == {"gb-a", "gb-pp"}
+
+
+def test_plan_json_has_counts_only(tmp_path: Path) -> None:
+    a, b = source("gb-a", "a.test"), source("gb-b", "b.test")
+    depth = report(depth_entry(a, {YEAR: 100}), depth_entry(b, {YEAR: 100}))
+    p = plan(tmp_path, [a, b], depth, {"gb-a": all_months(10), "gb-b": all_months(10)})
+    path = write_plan(p, tmp_path / "pool" / "plan.json")
+    text = path.read_text(encoding="utf-8")
+    assert "http" not in text
+    assert load_plan(path) == p
+
+
+# -- collect --------------------------------------------------------------------------------
+
+
+def article_html(url: str) -> str:
+    y, m = url.split("/")[-3], url.split("/")[-2]  # .../opinion/2023/05/007
+    obj = {"@type": "OpinionNewsArticle", "headline": f"SECRET-TITLE {url}",
+           "datePublished": f"{y}-{m}-15", "articleBody": f"SECRET-BODY {url} " + "Words. " * 120}  # fmt: skip
+    return (f'<html><head><script type="application/ld+json">{json.dumps(obj)}</script></head>'
+            "<body></body></html>")  # fmt: skip
+
+
+class SiteTransport:
+    """Serves an opinion article for every /opinion/ URL; records concurrency per host."""
+
+    def __init__(self, pause: float = 0.0, barrier: threading.Barrier | None = None) -> None:
+        self.calls: list[str] = []
+        self.pause = pause
+        self.barrier = barrier
+        self.overlapped = False
+        self._lock = threading.Lock()
+        self.active: Counter[str] = Counter()
+        self.max_active: Counter[str] = Counter()
+
+    def __call__(self, url: str, headers: dict[str, str]) -> Response:
+        host = url.split("/")[2]
+        with self._lock:
+            self.calls.append(url)
+            self.active[host] += 1
+            self.max_active[host] = max(self.max_active[host], self.active[host])
+        try:
+            if url.endswith("/robots.txt"):
+                return ALLOW_ALL
+            if self.barrier is not None:
+                try:
+                    self.barrier.wait(timeout=5)
+                    self.overlapped = True
+                except threading.BrokenBarrierError:
+                    pass
+                self.barrier = None
+            time.sleep(self.pause)
+            if "/opinion/" in url:
+                return Response(200, article_html(url))
+            return Response(404, "")
+        finally:
+            with self._lock:
+                self.active[host] -= 1
+
+    def article_calls(self) -> Counter[str]:
+        return Counter(u for u in self.calls if not u.endswith("/robots.txt"))
+
+
+def collect(tmp_path: Path, p: PoolPlan, sources: list[Source], transport, **kw):
+    def factory(gate: HostGate) -> PoliteFetcher:
+        return PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http", transport=transport,
+                             clock=NoClock(), host_gate=gate)  # fmt: skip
+
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        return collect_pool(p, sources, adapters_for(sources), index=index,
+                            fetcher_factory=factory, raw_dir=tmp_path / "raw",
+                            out_dir=tmp_path / "pool", **kw)  # fmt: skip
+
+
+def two_hosts(tmp_path: Path) -> tuple[list[Source], PoolPlan]:
+    a, b = source("gb-a", "a.test"), source("gb-b", "b.test")
+    depth = report(depth_entry(a, {YEAR: 24}), depth_entry(b, {YEAR: 24}))
+    p = plan(tmp_path, [a, b], depth, {"gb-a": all_months(2), "gb-b": all_months(2)},
+             per_year=24, max_source_share=0.5)  # fmt: skip
+    assert {s: y.target for s, y in p.years[0].sources.items()} == {"gb-a": 12, "gb-b": 12}
+    return [a, b], p
+
+
+def test_collect_parallel_hosts_sequential_per_host(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    transport = SiteTransport(pause=0.002, barrier=threading.Barrier(2))
+    manifest = collect(tmp_path, p, sources, transport)
+    assert transport.overlapped  # both hosts had a request in flight at once
+    assert transport.max_active["a.test"] == 1 and transport.max_active["b.test"] == 1
+    got = Counter(d.source_id for d in manifest.documents)
+    assert got == {"gb-a": 12, "gb-b": 12}
+    assert all("/news/" not in u for u in transport.calls)  # news URLs are never fetched
+    months = Counter((d.source_id, d.date.month) for d in manifest.documents if d.date)
+    assert set(months.values()) == {1}  # one per month per source
+
+
+def test_collect_resumes_without_refetch(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    transport = SiteTransport()
+    first = collect(tmp_path, p, sources, transport, max_requests=10)
+    assert first.stopped_early is not None
+    assert 0 < len(first.documents) < 24
+    second = collect(tmp_path, p, sources, transport)
+    assert second.stopped_early is None
+    assert Counter(d.source_id for d in second.documents) == {"gb-a": 12, "gb-b": 12}
+    assert max(transport.article_calls().values()) == 1  # nothing requested twice
+    before = len(transport.article_calls())
+    third = collect(tmp_path, p, sources, transport)
+    assert len(transport.article_calls()) == before  # a finished pool requests nothing
+    assert [d.id for d in third.documents] == [d.id for d in second.documents]
+    stats = third.stats["gb-a:2023"]
+    assert stats["target"] == 12 and stats["got"] == 12 and stats["held"] == 12
+
+
+def test_collect_records_wrong_genre_in_index(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    bad = {opinion_url("a.test", 1, 0), opinion_url("a.test", 1, 1)}  # all of a's January
+
+    class NewsInJanuary(SiteTransport):
+        def __call__(self, url: str, headers: dict[str, str]) -> Response:
+            if url in bad:
+                self.calls.append(url)
+                return Response(200, article_html(url).replace("OpinionNewsArticle", "NewsArticle"))
+            return super().__call__(url, headers)
+
+    # the rule says opinion from the path; the page itself says news: wrong genre
+    sources = [source(s.id, str(s.url).split("/")[2], genre_rules=[]) for s in sources]
+    manifest = collect(tmp_path, p, sources, NewsInJanuary())
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for url in bad:
+            row = index.row(canonical_url(url))
+            assert row is not None and row.status is FetchStatus.WRONG_GENRE
+    assert manifest.stats["gb-a:2023"]["wrong_genre"] == 2
+    assert manifest.stats["gb-a:2023"]["got"] == 12  # January's share came from another month
+
+
+def test_pool_manifest_has_no_titles_or_text(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    collect(tmp_path, p, sources, SiteTransport())
+    out = tmp_path / "pool" / "pool-v0.yaml"
+    text = out.read_text(encoding="utf-8")
+    assert "SECRET-TITLE" not in text and "SECRET-BODY" not in text
+    data = yaml.safe_load(text)
+    assert data["name"] == "pool-v0" and len(data["documents"]) == 24
+    for d in data["documents"]:
+        assert "title" not in d and d["title_sha256"] and d["text_sha256"]
+    assert any((tmp_path / "raw").glob("*.txt"))  # the text stays in the raw cache
+
+
+def test_cli_pool_plan(tmp_path: Path, capsys) -> None:
+    a, b = source("gb-a", "a.test"), source("gb-b", "b.test")
+    registry = tmp_path / "sources.yaml"
+    registry.write_text(yaml.safe_dump([json.loads(s.model_dump_json(exclude_none=True))
+                                        for s in (a, b)]), encoding="utf-8")  # fmt: skip
+    depth_path = write_depth(report(depth_entry(a, {YEAR: 100}), depth_entry(b, {YEAR: 100})),
+                             tmp_path / "depth")  # fmt: skip
+    index_path = tmp_path / "index" / "urls.sqlite"
+    with UrlIndex(index_path) as index:
+        seed(index, a, all_months(10))
+        seed(index, b, all_months(10))
+    out = tmp_path / "pool" / "plan.json"
+    code = main(["pool", "plan", "--countries", "GB", "--since", str(YEAR), "--until", str(YEAR),
+                 "--depth", str(depth_path), "--sources", str(registry), "--index",
+                 str(index_path), "--out", str(out)])  # fmt: skip
+    assert code == 0
+    printed = capsys.readouterr().out
+    assert "GB 2023" in printed and "hours" in printed
+    assert load_plan(out).years[0].target > 0
