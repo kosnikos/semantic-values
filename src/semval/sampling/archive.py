@@ -7,7 +7,12 @@ overloaded: a 429 or 503 (or another 5xx, or no response) is retried after 30 s,
 doubling up to 10 min; if the host still refuses after the 10-minute wait, the client stops
 for the rest of the run (``ArchiveUnavailable("transient")``), so a later run resumes. A
 robots.txt that disallows the path, or a bot challenge, also stops the client: never
-circumvented.
+circumvented. A robots.txt that cannot be read now (429, 5xx, no response) stops it as
+``transient``: nothing beyond the robots.txt request is asked while its rules are unknown.
+
+Definite negative answers (404/410: no captures; 400: a query the index rejects) are cached
+like pages (``PoliteFetcher.cache_negative``), so a rerun does not ask again; overloaded and
+other transient answers never are.
 
 A plain 429/503 is an HTTP error for ``PoliteFetcher``; one whose body carries challenge
 markers is a challenge, and is never retried.
@@ -38,6 +43,7 @@ WAYBACK_CDX = "https://web.archive.org/cdx/search/cdx"
 WAYBACK_WEB = "https://web.archive.org/web/"
 BACKOFF_START_S = 30.0
 BACKOFF_MAX_S = 600.0
+NEGATIVE_STATUSES = frozenset({400, 404, 410})  # definite answers: cached, never retried
 
 # What an archive method gave for one source: ok; n/a = the source has no archive_prefixes;
 # robots = the archive host's robots.txt disallows us; challenge = the archive host challenged
@@ -88,6 +94,8 @@ class ArchiveClient:
         """
         if self.stopped is not None:
             raise ArchiveUnavailable(self.stopped, url)
+        if not self.refresh and (negative := self.fetcher.cached_negative(url)) is not None:
+            return FetchResult(FetchOutcome.HTTP_ERROR, negative, None)
         waits = _backoff_waits()
         while True:
             result = self.fetcher.get(url, use_cache=not self.refresh)
@@ -101,6 +109,8 @@ class ArchiveClient:
                 log.warning("archive %s: bot challenge; stopped for this run", url)
                 return result
             if not _overloaded(result):
+                if result.outcome is FetchOutcome.HTTP_ERROR and result.status in NEGATIVE_STATUSES:
+                    self.fetcher.cache_negative(url, result.status)
                 return result
             wait = next(waits, None)
             if wait is None:

@@ -246,6 +246,53 @@ def test_commoncrawl_crawls_limited_to_window(tmp_path: Path) -> None:
     list(cc.discover(other, other.crawl, fetcher(tmp_path, transport), SINCE, UNTIL))
     assert len(transport.pages()) == before + 4
 
+    # A rerun (a new run: new discovery, new fetcher) asks nothing: the answers, the 404 of
+    # CC-MAIN-2024-33 too, are cached.
+    before = len(transport.pages())
+    rerun = CommonCrawlDiscovery(crawls_per_year=2)
+    again = list(rerun.discover(src, src.crawl, fetcher(tmp_path, transport), SINCE, UNTIL))
+    assert again == found
+    assert len(transport.pages()) == before
+    assert rerun.status == "ok"
+
+
+def test_commoncrawl_without_crawl_list_is_error(tmp_path: Path) -> None:
+    transport = Router(lambda url: Response(403, "Forbidden"))
+    cc = CommonCrawlDiscovery()
+    for sid in ("gb-a", "gb-b"):
+        src = source(sid, host=f"{sid}.test", crawl={"archive_prefixes": ["/opinion/"]})
+        assert list(cc.discover(src, src.crawl, fetcher(tmp_path, transport), SINCE, UNTIL)) == []
+        assert cc.status == "error"
+    assert transport.pages() == ["https://index.commoncrawl.org/collinfo.json"]
+
+
+def test_wayback_failed_query_marks_error_and_keeps_the_rest(tmp_path: Path) -> None:
+    def handler(url: str) -> Response:
+        if query(url)["from"] == ["2023"]:
+            return Response(400, "Bad request")
+        return Response(200, cdx_json([("https://a.test/opinion/p", "20240101000000")]))
+
+    src = source(crawl={"archive_prefixes": ["/opinion/"]})
+    transport = Router(handler)
+    wayback = WaybackDiscovery()
+    found = list(wayback.discover(src, src.crawl, fetcher(tmp_path, transport), SINCE, UNTIL))
+    assert [d.url for d in found] == ["https://a.test/opinion/p"]
+    assert (wayback.status, wayback.failed) == ("error", 1)
+    # The 400 is a definite answer: cached, not asked again on a rerun.
+    calls = len(transport.pages())
+    list(WaybackDiscovery().discover(src, src.crawl, fetcher(tmp_path, transport), SINCE, UNTIL))
+    assert len(transport.pages()) == calls
+
+
+def test_archive_robots_unreadable_is_transient(tmp_path: Path) -> None:
+    robots = {"https://web.archive.org/robots.txt": Response(429, "Too many requests")}
+    transport = Router(lambda url: Response(200, cdx_json([])), robots)
+    src = source(crawl={"archive_prefixes": ["/opinion/"]})
+    wayback = WaybackDiscovery()
+    assert list(wayback.discover(src, src.crawl, fetcher(tmp_path, transport), SINCE, UNTIL)) == []
+    assert wayback.status == "transient"  # not "robots": a later run tries again
+    assert transport.pages() == []  # nothing asked while the rules are unknown
+
 
 # -- politeness: back-off -------------------------------------------------------------------
 
@@ -292,6 +339,45 @@ def test_archive_503_then_ok_recovers(tmp_path: Path) -> None:
     assert [d.url for d in found] == ["https://a.test/opinion/p"]
     assert [s for s in clock.sleeps if s >= 30] == [30]
     assert wayback.status == "ok"
+
+
+def test_archive_worker_failure_resolves_its_sources(tmp_path: Path, monkeypatch) -> None:
+    from semval.sampling import depth
+
+    def broken(method, opts):
+        raise RuntimeError("cannot build the discovery")
+
+    monkeypatch.setattr(depth, "_archive_discovery", broken)
+    src = source(crawl={"archive_prefixes": ["/opinion/"]})
+    transport = Router(lambda url: Response(404, ""))
+
+    def factory(gate: HostGate) -> PoliteFetcher:
+        return fetcher(tmp_path, transport, gate=gate)
+
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        report = run_depth(
+            [src], adapters_for([src]), SINCE, UNTIL, index=index, fetcher_factory=factory,
+            methods=[WB, CC],
+        )  # fmt: skip
+    assert report.sources[0].archives == {"wayback": "error", "commoncrawl": "error"}
+
+
+def test_cc_crawls_per_year_checked_before_any_worker(tmp_path: Path) -> None:
+    from semval.cli import build_parser
+
+    src = source(crawl={"archive_prefixes": ["/opinion/"]})
+    made: list[PoliteFetcher] = []
+
+    def factory(gate: HostGate) -> PoliteFetcher:
+        made.append(fetcher(tmp_path, Router(lambda url: Response(404, "")), gate=gate))
+        return made[-1]
+
+    with UrlIndex(tmp_path / "urls.sqlite") as index, pytest.raises(ValueError):
+        run_depth([src], {}, SINCE, UNTIL, index=index, fetcher_factory=factory,
+                  methods=[CC], cc_crawls_per_year=0)  # fmt: skip
+    assert made == []
+    with pytest.raises(SystemExit):
+        build_parser().parse_args(["depth", "--cc-crawls-per-year", "0"])
 
 
 # -- the archived-copy fallback ------------------------------------------------------------
@@ -375,6 +461,54 @@ def test_archived_copy_used_only_when_live_gone(tmp_path: Path) -> None:
     index.close()
 
 
+def test_busy_archive_keeps_live_gone_and_retries_only_the_archive(tmp_path: Path) -> None:
+    gone = "https://a.test/opinion/gone"
+    busy = {"on": True}
+    healthy = archive_site({}, {gone: Response(200, FREE)})
+
+    def handler(url: str) -> Response:
+        if busy["on"] and urlsplit(url).netloc == "web.archive.org":
+            return Response(503, "Service unavailable")
+        return healthy(url)
+
+    transport = Router(handler)
+    open_src = source(crawl={"archive_prefixes": ["/opinion/"]})
+
+    def run() -> tuple[FetchStatus, bool, int | None]:
+        with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+            index.add(gone, "gb-a", DiscoveryMethod.LISTING)
+            indexed = IndexedFetcher(fetcher(tmp_path, transport), index,
+                                     archive_sources=[open_src])  # fmt: skip
+            indexed.get_or_archived(gone)
+            row = index.row(canonical_url(gone))
+            return row.status, row.archived, row.archive_tries
+
+    assert run() == (FetchStatus.GONE, False, 1)  # the live answer kept; one archive try
+    assert transport.pages().count(gone) == 1
+    lookups = len([u for u in transport.pages() if is_wayback_cdx(u)])
+    assert run() == (FetchStatus.GONE, False, 2)  # still busy: the archive asked again
+    assert transport.pages().count(gone) == 1  # never the live site again
+    assert len([u for u in transport.pages() if is_wayback_cdx(u)]) == 2 * lookups
+    busy["on"] = False
+    assert run() == (FetchStatus.OK, True, 2)
+    assert transport.pages().count(gone) == 1
+
+    # The tries are capped at 3, as for transient failures.
+    other = "https://a.test/opinion/other"
+    busy["on"] = True
+    for expected in (1, 2, 3):
+        with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+            index.add(other, "gb-a", DiscoveryMethod.LISTING)
+            IndexedFetcher(fetcher(tmp_path, transport), index,
+                           archive_sources=[open_src]).get_or_archived(other)  # fmt: skip
+            assert index.row(canonical_url(other)).archive_tries == expected
+    calls = len(transport.pages())
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        IndexedFetcher(fetcher(tmp_path, transport), index,
+                       archive_sources=[open_src]).get_or_archived(other)  # fmt: skip
+    assert len(transport.pages()) == calls
+
+
 def test_archived_copy_paywall_stub_skipped(tmp_path: Path) -> None:
     paid, challenged = "https://a.test/opinion/paid", "https://a.test/opinion/challenged"
     snaps = {paid: Response(200, PAID)}
@@ -426,11 +560,27 @@ def test_index_migrates_old_database_in_place(tmp_path: Path) -> None:
         assert (row.status, row.archived, row.date, row.date_kind) == (
             FetchStatus.OK, False, date(2023, 1, 1), None,
         )  # fmt: skip
-        # A legacy date (no kind) is a publication date: a capture date does not replace it.
+        # A legacy date (no kind) ranks with sitemap: a capture date does not replace it.
         index.add("https://a.test/x", "s", WB, date(2022, 6, 1), "first_capture")
         assert index.row("https://a.test/x").date == date(2023, 1, 1)
     with UrlIndex(path) as index:  # reopening an already migrated file
         assert index.row("https://a.test/x").methods == {WB}
+        assert index.row("https://a.test/x").archive_tries is None
+
+
+def test_index_migration_tolerates_a_concurrent_migration(tmp_path: Path) -> None:
+    path = tmp_path / "urls.sqlite"
+    with UrlIndex(path) as index:
+        real = index._columns
+        calls = {"n": 0}
+
+        def stale() -> set[str]:  # another process added the column after our first look
+            calls["n"] += 1
+            return real() - {"archived"} if calls["n"] == 2 else real()
+
+        index._columns = stale
+        index._migrate()  # the duplicate-column error is caught, re-checked, and passed
+        assert "archived" in real()
 
 
 def test_index_keeps_the_best_date_kind(tmp_path: Path) -> None:

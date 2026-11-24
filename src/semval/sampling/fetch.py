@@ -227,6 +227,20 @@ class PoliteFetcher:
         rules = self._robots_for(_host(url))
         return list(rules.sitemaps) if rules is not None else []
 
+    def cache_negative(self, url: str, status: int) -> None:
+        """Remember that ``url`` answered ``status`` (a definite "nothing here", such as an
+        archive index's 404 "No Captures found"), so a rerun need not ask again."""
+        path = self._cache_path(url).with_suffix(".neg")
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"url": url, "status": status}), encoding="utf-8")
+
+    def cached_negative(self, url: str) -> int | None:
+        """The status ``cache_negative`` stored for ``url``, or None. Never a request."""
+        path = self._cache_path(url).with_suffix(".neg")
+        if not path.exists():
+            return None
+        return int(json.loads(path.read_text(encoding="utf-8"))["status"])
+
     def cached(self, url: str) -> FetchResult | None:
         """The cached page for ``url``, classified as ``get`` would, or None. Never a request."""
         body = self._cache_read(url)
@@ -307,7 +321,7 @@ class PoliteFetcher:
         elif status in _ROBOTS_DISALLOW_ALL or status >= 500 or status == 0:
             log.info("robots.txt for %s gave %s: assuming full disallow", host, status)
             rules = RobotsRules(disallow_all=True)
-            if status >= 500 or status == 0:
+            if status == 429 or status >= 500 or status == 0:  # unknown for now, not a refusal
                 self._robots_unreachable.add(host)
         else:
             rules = RobotsRules()  # other 4xx, such as 404: no rules

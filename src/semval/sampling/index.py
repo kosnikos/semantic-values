@@ -12,9 +12,12 @@ read while one writes.
 A URL's ``date`` is the best one any discovery method gave, by its ``date_kind``: published,
 url_path, sitemap, sampled_child, then first_capture (the earliest archive capture: an upper
 bound on publication); among first captures, the earliest. A date stored without a kind (by an
-older run, a listing or the backfill) ranks as a publication date. A URL whose live page is
-gone can be fetched from its Wayback capture (``IndexedFetcher.get_or_archived``); the outcome
-is recorded under the original URL with ``archived`` set.
+older run, a listing or the backfill) ranks with ``sitemap``: a publication date of unknown
+precision, below ``published`` and ``url_path``, above ``sampled_child`` and ``first_capture``.
+A URL whose live page is gone can be fetched from its Wayback capture
+(``IndexedFetcher.get_or_archived``); the outcome is recorded under the original URL with
+``archived`` set. While the archive gives no definite answer, the live outcome stays GONE and
+``archive_tries`` counts the attempts (NULL: no archive attempt is due).
 """
 
 import functools
@@ -69,6 +72,7 @@ log = logging.getLogger(__name__)
 DEFAULT_INDEX_PATH = Path("data/index/urls.sqlite")
 BUSY_TIMEOUT_MS = 30_000
 MAX_TRANSIENT_ATTEMPTS = 3
+MAX_ARCHIVE_TRIES = 3  # archive attempts for a gone page, as for transient failures
 UNKNOWN_SOURCE = "unknown"  # backfilled cache URLs on a host no known document is on
 # Date kinds, best first (see semval.sampling.discovery.DateKind). A date stored without a
 # kind ranks with "sitemap": a publication date of unknown precision.
@@ -127,6 +131,8 @@ class UrlRecord:
     methods: frozenset[DiscoveryMethod]
     date_kind: str | None = None  # how ``date`` was found (None: by an older run, unknown)
     archived: bool = False  # the status is that of the Wayback capture (the live page is gone)
+    # Archive attempts that got no definite answer for a gone page; None: none due.
+    archive_tries: int | None = None
 
 
 _SCHEMA = """
@@ -145,7 +151,8 @@ CREATE TABLE IF NOT EXISTS urls (
     first_seen TEXT NOT NULL,
     updated TEXT NOT NULL,
     date_kind TEXT,
-    archived INTEGER NOT NULL DEFAULT 0
+    archived INTEGER NOT NULL DEFAULT 0,
+    archive_tries INTEGER
 );
 CREATE TABLE IF NOT EXISTS methods (
     canonical TEXT NOT NULL,
@@ -156,9 +163,13 @@ CREATE INDEX IF NOT EXISTS urls_text ON urls (text_sha256);
 CREATE INDEX IF NOT EXISTS urls_source ON urls (source_id);
 """
 _COLUMNS = ("canonical, url, source_id, status, attempts, date, page_date, genre, doc_id, "
-            "text_sha256, alias_of, date_kind, archived")  # fmt: skip
+            "text_sha256, alias_of, date_kind, archived, archive_tries")  # fmt: skip
 # Columns added after the first schema: added in place to an older file when it is opened.
-_ADDED_COLUMNS = (("date_kind", "TEXT"), ("archived", "INTEGER NOT NULL DEFAULT 0"))
+_ADDED_COLUMNS = (
+    ("date_kind", "TEXT"),
+    ("archived", "INTEGER NOT NULL DEFAULT 0"),
+    ("archive_tries", "INTEGER"),
+)
 
 
 def _now() -> str:
@@ -206,12 +217,20 @@ class UrlIndex:
 
     def _migrate(self) -> None:
         """Add the columns an older index file lacks (ALTER TABLE; the rows are kept)."""
-        have = {row[1] for row in self._db.execute("PRAGMA table_info(urls)")}
-        with self._db:
-            for name, ddl in _ADDED_COLUMNS:
-                if name not in have:
-                    log.info("URL index %s: adding column %s", self.path, name)
+        for name, ddl in _ADDED_COLUMNS:
+            if name in self._columns():
+                continue
+            log.info("URL index %s: adding column %s", self.path, name)
+            try:
+                with self._db:
                     self._db.execute(f"ALTER TABLE urls ADD COLUMN {name} {ddl}")
+            except sqlite3.OperationalError:
+                if name not in self._columns():  # not another process adding it first
+                    raise
+                log.info("URL index %s: column %s added by another process", self.path, name)
+
+    def _columns(self) -> set[str]:
+        return {row[1] for row in self._db.execute("PRAGMA table_info(urls)")}
 
     @_locked
     def close(self) -> None:
@@ -360,14 +379,25 @@ class UrlIndex:
             "SELECT method FROM methods WHERE canonical = ?", (canonical,)
         ).fetchall()
         (c, url, source_id, status, attempts, d, page_d, genre, doc_id, sha, alias_of, kind,
-         archived) = found  # fmt: skip
+         archived, archive_tries) = found  # fmt: skip
         return UrlRecord(
             canonical=c, url=url, source_id=source_id, status=FetchStatus(status),
             attempts=attempts, date=_date(d), page_date=_date(page_d), genre=genre,
             doc_id=doc_id, text_sha256=sha, alias_of=alias_of,
             methods=frozenset(DiscoveryMethod(m) for (m,) in methods),
-            date_kind=kind, archived=bool(archived),
+            date_kind=kind, archived=bool(archived), archive_tries=archive_tries,
         )  # fmt: skip
+
+    @_locked
+    def note_archive_try(self, canonical: str, tried: bool) -> None:
+        """Mark an archive attempt due for ``canonical`` (its tries start at 0); ``tried``
+        counts one that was made but got no definite answer."""
+        with self._db:
+            self._db.execute(
+                "UPDATE urls SET archive_tries = COALESCE(archive_tries, 0) + ?, updated = ?"
+                " WHERE canonical = ?",
+                (int(tried), _now(), canonical),
+            )
 
     @_locked
     def should_fetch(self, canonical: str) -> bool:
@@ -483,6 +513,7 @@ class IndexedFetcher:
         self._tried: set[str] = set()  # requested in this run: a transient failure waits
         self._archive_open = frozenset(s.id for s in archive_sources if is_open(s))
         self._archive: ArchiveClient | None = None
+        self._archive_asked: set[str] = set()  # asked of the archive in this run
 
     def get(self, url: str) -> FetchResult | None:
         """The fetch result for ``url``, or None when it must not be requested.
@@ -509,14 +540,15 @@ class IndexedFetcher:
     def get_or_archived(self, url: str) -> FetchResult | None:
         """``get``; if the live page is gone, its earliest Wayback capture instead.
 
-        The archive is asked only when this call's live fetch gave 404 or 410 (GONE), the URL's
-        source is one of the open ``archive_sources``, and it was not asked before for this
-        URL. One CDX query
-        finds the capture; the raw capture is fetched through the PoliteFetcher and passes the
-        same checks as a live page (not free, challenge). The outcome is recorded under the
-        original URL with ``archived`` set: no capture leaves it GONE; a capture that fails a
-        check is skipped and recorded; an archive that stays overloaded makes it TRANSIENT,
-        so a later run tries again.
+        The archive is asked only when this call's live fetch gave 404 or 410 (GONE), or an
+        earlier call left an archive attempt due for it, and the URL's source is one of the open
+        ``archive_sources``. One CDX query finds the capture; the raw capture is fetched through
+        the PoliteFetcher and passes the same checks as a live page (not free, challenge). The
+        outcome is recorded under the original URL with ``archived`` set: no capture leaves it
+        GONE; a capture that fails a check is skipped and recorded. If the archive gives no
+        definite answer (overloaded, robots.txt unknown, an error), the live outcome stays GONE
+        and the attempt is counted: a later run asks the archive again, without asking the live
+        site, up to ``MAX_ARCHIVE_TRIES`` attempts.
         """
         canonical = canonical_url(url)
         row = self.index.row(canonical)
@@ -524,6 +556,11 @@ class IndexedFetcher:
             raise KeyError(f"add {url} to the URL index before fetching it")
         if row.archived:
             return self._cached_page(row, url) if row.status is FetchStatus.OK else None
+        if row.status is FetchStatus.GONE and row.archive_tries is not None:  # attempt due
+            due = row.archive_tries < MAX_ARCHIVE_TRIES and canonical not in self._archive_asked
+            if not due or row.source_id not in self._archive_open:
+                return None
+            return self._from_archive(row, url, None)
         result = self.get(url)
         row = self.index.row(canonical)
         assert row is not None
@@ -539,13 +576,20 @@ class IndexedFetcher:
     def _from_archive(
         self, row: UrlRecord, url: str, live: FetchResult | None
     ) -> FetchResult | None:
+        """Ask the archive for a gone page. An archive that gives no definite answer never
+        changes the live outcome (GONE): the attempt is counted in ``archive_tries``."""
         if self._archive is None:
             self._archive = ArchiveClient(self.fetcher)
+        self._archive_asked.add(row.canonical)
+        if self._archive.stopped is not None:  # no request now: the attempt stays due
+            self.index.note_archive_try(row.canonical, tried=False)
+            return live
         try:
             lookup = self._archive.get(wayback_lookup_url(url))
             if lookup.outcome is not FetchOutcome.OK or lookup.html is None:
                 if lookup.status not in (404, 410):  # robots, challenge, another error
                     log.info("archive lookup for %s: %s %s", url, lookup.outcome, lookup.status)
+                    self.index.note_archive_try(row.canonical, tried=True)
                     return live
                 capture = None
             else:
@@ -556,15 +600,13 @@ class IndexedFetcher:
                 return live
             snap = self._archive.get(snapshot_url(*capture))
         except ArchiveUnavailable as err:
-            if err.status == "transient":
-                self.index.record(row.canonical, FetchStatus.TRANSIENT)
+            log.info("archive for %s: %s; attempt counted", url, err.status)
+            self.index.note_archive_try(row.canonical, tried=True)
             return live
         status = status_for(snap)
-        if status is None:  # the archive host challenged us earlier
+        if status is None or status is FetchStatus.TRANSIENT:  # no definite answer
+            self.index.note_archive_try(row.canonical, tried=True)
             return live
-        if status is FetchStatus.TRANSIENT:
-            self.index.record(row.canonical, status)
-            return snap
         if status is not FetchStatus.OK or snap.html is None:
             log.info("%s: archived capture skipped: %s", url, status)
             self.index.record(row.canonical, status, archived=True)

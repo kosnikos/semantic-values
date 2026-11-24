@@ -762,6 +762,8 @@ def run_depth(
     unsupported = [m for m in methods if m not in SUPPORTED_METHODS]
     if unsupported:
         raise ValueError(f"depth does not support discovery methods {unsupported}")
+    if cc_crawls_per_year < 1:  # checked before any worker starts
+        raise ValueError("cc_crawls_per_year must be at least 1")
     methods = list(dict.fromkeys(methods))
     opts = _Options(
         since, until, tuple(methods), sample_per_year, max_sitemaps_per_year, refresh_sitemaps,
@@ -783,9 +785,9 @@ def run_depth(
     def archive_work(method: DiscoveryMethod) -> None:
         """Ask one archive for every source with archive prefixes in turn; hand each its
         result."""
-        discovery = _archive_discovery(method, opts)
         requests = 0
         try:
+            discovery = _archive_discovery(method, opts)
             fetcher = fetcher_factory(gate)
             for src in asked:
                 assert src.crawl is not None
@@ -918,8 +920,8 @@ def _archives_cell(s: SourceDepth) -> str:
             cells.append(f"{method} {s.archive_urls.get(method, 0):,}")
         elif status == "n/a":
             cells.append(f"{method} n/a")
-        else:
-            cells.append(f"{method} **{status}**")
+        else:  # what it found before or besides the failure, and why it is incomplete
+            cells.append(f"{method} {s.archive_urls.get(method, 0):,} **{status}**")
     return "; ".join(cells)
 
 
@@ -986,7 +988,7 @@ How to read the numbers:
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
 - **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
-- **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
+- **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes; **error** means some of its queries failed (or Common Crawl's crawl list could not be read), so the count is incomplete. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
 - **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.

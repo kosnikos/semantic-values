@@ -81,7 +81,10 @@ class ArchiveIndexDiscovery:
 
     One instance serves one run: once the archive host refuses (robots.txt, a challenge, or
     overload past the back-off), later sources are not asked, and their ``status`` says why.
-    After each ``discover``: ``status``, ``requests`` (made by it) and ``urls_found``.
+    A query the index answered with an error other than "no captures" (such as a 400 or 403)
+    makes the source's status ``error``; the URLs the other queries found are still given.
+    After each ``discover``: ``status``, ``requests`` (made by it), ``urls_found`` and
+    ``failed`` (queries that gave such an error).
     """
 
     method: DiscoveryMethod
@@ -92,6 +95,7 @@ class ArchiveIndexDiscovery:
         self.status: ArchiveStatus = "n/a"
         self.requests = 0
         self.urls_found = 0
+        self.failed = 0
         self._stopped: ArchiveStatus | None = None
 
     def discover(
@@ -102,7 +106,7 @@ class ArchiveIndexDiscovery:
         since: date,
         until: date,
     ) -> Iterator[DiscoveredUrl]:
-        self.requests = self.urls_found = 0
+        self.requests = self.urls_found = self.failed = 0
         if not config.archive_prefixes:
             self.status = "n/a"
             return
@@ -125,6 +129,9 @@ class ArchiveIndexDiscovery:
             log.warning("%s: %s stopped: %s", source.id, self.method, err)
         finally:
             self.requests = fetcher.requests - before
+        if self.status == "ok" and self.failed:
+            self.status = "error"
+            log.warning("%s: %s: %d queries failed", source.id, self.method, self.failed)
         found = sorted(collected.best.values(), key=lambda d: d.url)
         self.urls_found = len(found)
         log.info(
@@ -139,9 +146,9 @@ class ArchiveIndexDiscovery:
         """Every capture of URLs starting with ``pattern`` (host and prefix) in the window."""
         raise NotImplementedError
 
-    @staticmethod
-    def _body(client: ArchiveClient, url: str) -> str | None:
-        """The answer to ``url``; None when there is none (404: no captures, or an error).
+    def _body(self, client: ArchiveClient, url: str) -> str | None:
+        """The answer to ``url``; None when there is none (404: no captures, or an error, which
+        is counted in ``failed``).
 
         Raises ``ArchiveUnavailable`` when the host refuses (robots.txt, challenge, overload).
         """
@@ -151,5 +158,6 @@ class ArchiveIndexDiscovery:
         if client.stopped is not None:
             raise ArchiveUnavailable(client.stopped, url)
         if result.status not in (404, 410):
+            self.failed += 1
             log.warning("archive %s gave %s %s; skipped", url, result.outcome, result.status)
         return None

@@ -17,7 +17,7 @@ from collections.abc import Iterator
 from datetime import date
 from urllib.parse import urlencode
 
-from semval.sampling.archive import ArchiveClient
+from semval.sampling.archive import ArchiveClient, ArchiveUnavailable
 from semval.sampling.discovery.archive_index import ArchiveIndexDiscovery, Capture
 from semval.sampling.index import DiscoveryMethod
 
@@ -74,13 +74,19 @@ class CommonCrawlDiscovery(ArchiveIndexDiscovery):
         self._crawls: list[dict] | None = None  # collinfo.json, once per run
 
     def _crawl_list(self, client: ArchiveClient) -> list[dict]:
+        """The crawl list; without one (an error or a malformed answer), Common Crawl is
+        stopped for the run with status ``error``."""
         if self._crawls is None:
-            body = self._body(client, COLLINFO_URL)
+            result = client.get(COLLINFO_URL)
+            if client.stopped is not None:
+                raise ArchiveUnavailable(client.stopped, COLLINFO_URL)
             try:
-                crawls = json.loads(body) if body else []
+                crawls = json.loads(result.html) if result.html else None
             except json.JSONDecodeError:
-                log.warning("malformed collinfo.json")
-                crawls = []
+                crawls = None
+            if not isinstance(crawls, list):
+                log.warning("commoncrawl: no crawl list (%s %s)", result.outcome, result.status)
+                raise ArchiveUnavailable("error", COLLINFO_URL)
             self._crawls = [c for c in crawls if isinstance(c, dict) and c.get("id")]
             log.info("commoncrawl: %d crawls listed", len(self._crawls))
         return self._crawls

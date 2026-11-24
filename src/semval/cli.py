@@ -205,6 +205,13 @@ def _depth_methods(text: str) -> list[str]:
     return names
 
 
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1: {text}")
+    return value
+
+
 def _depth(args: argparse.Namespace) -> int:
     from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
 
@@ -614,7 +621,7 @@ def build_parser() -> argparse.ArgumentParser:
     )
     dp.add_argument(
         "--cc-crawls-per-year",
-        type=int,
+        type=_positive_int,
         default=2,
         help="Common Crawl crawls asked per year, evenly spread (each is a request per prefix)",
     )
