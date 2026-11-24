@@ -20,6 +20,7 @@ from pydantic import BaseModel, ConfigDict
 from semval.sampling.adapters import ADAPTERS
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher, RequestBudgetExceeded
+from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
 from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
 from semval.units import Document
 
@@ -41,6 +42,8 @@ class Skip(StrEnum):
     OUT_OF_SCOPE = "out_of_scope"
     PARSE_ERROR = "parse_error"
     TOO_SHORT = "too_short"
+    DUPLICATE_TEXT = "duplicate_text"  # the text, or the page, is another URL's document
+    ALREADY_FETCHED = "already_fetched"  # the URL index says: fetched before, not cached
 
 
 class SampleManifest(BaseModel):
@@ -142,39 +145,69 @@ def _try_url(
     url: str,
     since: date,
     until: date,
-    fetcher: PoliteFetcher,
+    fetcher: IndexedFetcher,
     raw_dir: Path,
     stats: Counter[str],
 ) -> Document | None:
-    """Fetch and parse one candidate; cache its text and return a Document if it is kept."""
+    """Fetch (once, through the URL index) and parse one candidate.
+
+    Caches its text and returns a Document if it is kept; records what parsing gave in the
+    index. Out-of-range pages stay OK: another sample's dates may want them.
+    """
+    index = fetcher.index
+    canonical = index.add(url, src.id, DiscoveryMethod.LISTING)
     result = fetcher.get(url)
+    if result is None:
+        stats[Skip.ALREADY_FETCHED] += 1
+        return None
     if result.outcome is not FetchOutcome.OK or result.html is None:
         stats[result.outcome] += 1
+        return None
+    doc_id = doc_id_for(src.id, url)
+    prior = index.row(canonical)
+    if prior is not None and prior.doc_id not in (None, doc_id):  # an alias of a held page
+        stats[Skip.DUPLICATE_TEXT] += 1
         return None
     try:
         art = adapter.parse(url, result.html)
     except OutOfScope as err:
         log.info("%s: out of scope %s: %s", src.id, url, err)
         stats[Skip.OUT_OF_SCOPE] += 1
+        index.record(canonical, FetchStatus.OUT_OF_SCOPE)
         return None
     except ParseError as err:
         log.info("%s: parse error %s: %s", src.id, url, err)
         stats[Skip.PARSE_ERROR] += 1
+        index.record(canonical, FetchStatus.PARSE_ERROR)
+        return None
+    genre = str(art.genre)
+    if art.genre not in set(Genre):
+        stats[Skip.WRONG_GENRE] += 1
+        index.record(canonical, FetchStatus.WRONG_GENRE, page_date=art.date, genre=genre)
         return None
     if art.date is None or not since <= art.date <= until:
         stats[Skip.OUT_OF_RANGE] += 1
-        return None
-    if art.genre not in set(Genre):
-        stats[Skip.WRONG_GENRE] += 1
+        index.record(canonical, FetchStatus.OK, page_date=art.date, genre=genre)
         return None
     if len(art.text) < MIN_TEXT_CHARS:
         stats[Skip.TOO_SHORT] += 1
+        index.record(canonical, FetchStatus.TOO_SHORT, page_date=art.date, genre=genre)
         return None
-    doc_id = doc_id_for(src.id, url)
+    data = art.text.encode("utf-8")
+    sha = hashlib.sha256(data).hexdigest()
+    holder = index.text_seen(sha)
+    held = index.row(holder) if holder is not None else None
+    if held is not None and held.doc_id not in (None, doc_id):
+        log.info("%s: %s repeats the text of %s", src.id, url, holder)
+        stats[Skip.DUPLICATE_TEXT] += 1
+        index.record(canonical, FetchStatus.DUPLICATE_TEXT, text_sha256=sha,
+                     page_date=art.date, genre=genre)  # fmt: skip
+        return None
     path = doc_text_path(raw_dir, doc_id)
     path.parent.mkdir(parents=True, exist_ok=True)
-    data = art.text.encode("utf-8")
     path.write_bytes(data)
+    index.record(canonical, FetchStatus.OK, doc_id=doc_id, text_sha256=sha,
+                 page_date=art.date, genre=genre)  # fmt: skip
     stats[Skip.KEPT] += 1
     doc = Document(
         id=doc_id,
@@ -182,10 +215,10 @@ def _try_url(
         country=src.country,
         language=src.languages[0],
         date=art.date,
-        genre=str(art.genre),
+        genre=genre,
         url=url,
         title=art.title,
-        text_sha256=hashlib.sha256(data).hexdigest(),
+        text_sha256=sha,
     )
     return to_reference(doc, raw_dir)
 
@@ -196,7 +229,7 @@ def _take(
     target: int,
     since: date,
     until: date,
-    fetcher: PoliteFetcher,
+    fetcher: IndexedFetcher,
     raw_dir: Path,
     seen: set[str],
     out: list[Document],
@@ -210,7 +243,7 @@ def _take(
     if target <= 0:
         return
     kept = attempts = 0
-    for url in adapter.list_candidates(fetcher, since, until):
+    for url in adapter.list_candidates(fetcher.fetcher, since, until):
         if url in seen:
             continue
         seen.add(url)
@@ -236,14 +269,18 @@ def collect_sample(
     adapters: Mapping[str, SourceAdapter] = ADAPTERS,
     raw_dir: Path = DEFAULT_RAW_DIR,
     samples_dir: Path = DEFAULT_SAMPLES_DIR,
+    index: UrlIndex | None = None,
 ) -> SampleManifest:
     """Collect up to ``per_country`` documents per country; write ``<samples_dir>/<name>.yaml``.
 
     Within a country, sources share the quota in the order given; a source that falls short
-    leaves its shortfall to the sources after it.
+    leaves its shortfall to the sources after it. Article pages go through the URL index
+    (default: the one at ``DEFAULT_INDEX_PATH``), so none is requested twice across runs;
+    listing pages are fetched directly.
     """
     sources = usable_sources(source_ids, load_sources(registry_path), adapters)
     fetcher = fetcher or PoliteFetcher()
+    indexed = IndexedFetcher(fetcher, index if index is not None else UrlIndex())
     by_country: dict[str, list[Source]] = defaultdict(list)
     for src in sources:
         by_country[src.country].append(src)
@@ -257,7 +294,7 @@ def collect_sample(
             for i, src in enumerate(group):
                 target = math.ceil(remaining / (len(group) - i))
                 before = len(docs)
-                _take(src, adapters[src.id], target, since, until, fetcher, raw_dir, seen, docs,
+                _take(src, adapters[src.id], target, since, until, indexed, raw_dir, seen, docs,
                       stats[src.id])  # fmt: skip
                 remaining -= len(docs) - before
     except RequestBudgetExceeded as err:

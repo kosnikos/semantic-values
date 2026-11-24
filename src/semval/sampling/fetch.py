@@ -129,9 +129,9 @@ class PoliteFetcher:
     # -- public -------------------------------------------------------------------------
 
     def get(self, url: str) -> FetchResult:
-        cached = self._cache_read(url)
+        cached = self.cached(url)
         if cached is not None:
-            return self._classify_ok(url, 200, cached)
+            return cached
         if url in self._not_free:
             return FetchResult(FetchOutcome.NOT_FREE, 200, None)
         current = url
@@ -161,6 +161,11 @@ class PoliteFetcher:
         if result.outcome is FetchOutcome.OK:
             self._cache_write(url, response.body)
         return result
+
+    def cached(self, url: str) -> FetchResult | None:
+        """The cached page for ``url``, classified as ``get`` would, or None. Never a request."""
+        body = self._cache_read(url)
+        return None if body is None else self._classify_ok(url, 200, body)
 
     # -- internals ----------------------------------------------------------------------
 

@@ -177,6 +177,19 @@ def _sample(args: argparse.Namespace) -> int:
     return 0
 
 
+def _index_backfill(args: argparse.Namespace) -> int:
+    from semval.sampling.index import UrlIndex, backfill
+
+    with UrlIndex(args.index) as index:
+        counts = backfill(
+            index, cache_dir=args.cache_dir, raw_dir=args.raw_dir, samples_dir=args.samples_dir
+        )
+    for key, n in counts.items():
+        print(f"{key}: {n}")
+    print(f"index: {args.index}")
+    return 0
+
+
 def _resolve_setup(args: argparse.Namespace) -> tuple[Any, Any, list[Any]]:
     """The saved setup with the command-line overrides applied, its spec, and the local
     few-shot files skipped because they are missing."""
@@ -504,6 +517,20 @@ def build_parser() -> argparse.ArgumentParser:
     smp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
     smp.add_argument("--max-requests", type=int, default=600, help="stop after this many")
     smp.set_defaults(func=_sample)
+
+    from semval.sampling.fetch import DEFAULT_CACHE_DIR
+    from semval.sampling.index import DEFAULT_INDEX_PATH
+
+    idx = sub.add_parser("index", help="the URL index (fetch once)")
+    idx_sub = idx.add_subparsers(dest="index_command", required=True)
+    bf = idx_sub.add_parser(
+        "backfill", help="mark every URL already fetched (HTTP cache, raw docs, samples) as OK"
+    )
+    bf.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    bf.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    bf.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
+    bf.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
+    bf.set_defaults(func=_index_backfill)
 
     from semval.config import Effort
     from semval.models import registry

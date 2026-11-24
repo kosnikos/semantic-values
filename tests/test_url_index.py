@@ -1,0 +1,270 @@
+"""UrlIndex and IndexedFetcher: a canonical URL is requested at most once, ever (no network)."""
+
+import hashlib
+import json
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+import yaml
+
+from semval.cli import main
+from semval.sampling.fetch import PoliteFetcher, Response
+from semval.sampling.index import (
+    DiscoveryMethod,
+    FetchStatus,
+    IndexedFetcher,
+    UrlIndex,
+    backfill,
+)
+from semval.sampling.sample import doc_meta_path, doc_text_path
+from semval.sampling.urls import canonical_url
+
+FREE = "<html><body><p>Open text.</p></body></html>"
+PAID = '<script type="application/ld+json">{"isAccessibleForFree": false}</script>'
+CHALLENGE = "<html><title>Just a moment...</title><div id='cf-chl-widget'></div></html>"
+ALLOW_ALL = Response(200, "User-agent: *\nDisallow: /private/\n")
+
+
+class NoClock:
+    def now(self) -> float:
+        return 0.0
+
+    def sleep(self, seconds: float) -> None:
+        pass
+
+
+class CountingTransport:
+    def __init__(self, pages: dict[str, Response]) -> None:
+        self.pages = pages
+        self.calls: list[str] = []
+
+    def __call__(self, url: str, headers: dict[str, str]) -> Response:
+        self.calls.append(url)
+        if url.endswith("/robots.txt"):
+            return self.pages.get(url, ALLOW_ALL)
+        return self.pages.get(url, Response(404, ""))
+
+    def article_calls(self) -> Counter[str]:
+        return Counter(u for u in self.calls if not u.endswith("/robots.txt"))
+
+
+def run(tmp_path: Path, transport: CountingTransport, urls: list[str], source: str = "s"):
+    """One "run": a fresh PoliteFetcher and a reopened index over the same files."""
+    fetcher = PoliteFetcher(
+        "test-agent/0", cache_dir=tmp_path / "http", transport=transport, clock=NoClock()
+    )
+    index = UrlIndex(tmp_path / "index" / "urls.sqlite")
+    indexed = IndexedFetcher(fetcher, index)
+    results = {}
+    for url in urls:
+        index.add(url, source, DiscoveryMethod.LISTING)
+        results[url] = indexed.get(url)
+    return index, results
+
+
+def test_rerun_requests_nothing_twice(tmp_path: Path) -> None:
+    pages = {
+        "https://a.test/ok": Response(200, FREE),
+        "https://a.test/paid": Response(200, PAID),
+        "https://a.test/gone": Response(410, ""),
+        "https://a.test/forbidden": Response(403, "no"),
+        "https://c.test/x": Response(403, CHALLENGE),
+    }
+    urls = [*pages, "https://a.test/missing", "https://a.test/private/x"]
+    transport = CountingTransport(pages)
+    run(tmp_path, transport, urls)
+    index, results = run(tmp_path, transport, urls)
+
+    assert set(transport.article_calls().values()) == {1}
+    assert "https://a.test/private/x" not in transport.calls
+    # A cached OK page is still served (a cache read is not a request): reruns re-parse it.
+    assert results["https://a.test/ok"].html == FREE
+    assert all(r is None for u, r in results.items() if u != "https://a.test/ok")
+    status = {u: index.row(canonical_url(u)).status for u in urls}
+    assert status == {
+        "https://a.test/ok": FetchStatus.OK,
+        "https://a.test/paid": FetchStatus.NOT_FREE,
+        "https://a.test/gone": FetchStatus.GONE,
+        "https://a.test/forbidden": FetchStatus.GONE,
+        "https://c.test/x": FetchStatus.CHALLENGE,
+        "https://a.test/missing": FetchStatus.GONE,
+        "https://a.test/private/x": FetchStatus.ROBOTS,
+    }
+
+
+def test_transient_retried_up_to_three_times(tmp_path: Path) -> None:
+    pages = {
+        "https://a.test/5xx": Response(503, "busy"),
+        "https://a.test/timeout": Response(0, ""),
+        "https://a.test/slow": Response(429, ""),
+    }
+    transport = CountingTransport(pages)
+    urls = list(pages)
+    index, _ = run(tmp_path, transport, urls + urls)  # a second try in the same run waits
+    assert transport.article_calls() == Counter({u: 1 for u in urls})
+    for _ in range(4):
+        index, _ = run(tmp_path, transport, urls)
+    assert transport.article_calls() == Counter({u: 3 for u in urls})
+    for u in urls:
+        row = index.row(canonical_url(u))
+        assert (row.status, row.attempts) == (FetchStatus.TRANSIENT, 3)
+        assert not index.should_fetch(row.canonical)
+
+
+def test_transient_then_ok(tmp_path: Path) -> None:
+    transport = CountingTransport({"https://a.test/x": Response(502, "")})
+    run(tmp_path, transport, ["https://a.test/x"])
+    transport.pages["https://a.test/x"] = Response(200, FREE)
+    index, results = run(tmp_path, transport, ["https://a.test/x"])
+    assert results["https://a.test/x"].html == FREE
+    assert index.row("https://a.test/x").status is FetchStatus.OK
+    run(tmp_path, transport, ["https://a.test/x"])
+    assert transport.article_calls()["https://a.test/x"] == 2
+
+
+def test_permanent_status_never_retried(tmp_path: Path) -> None:
+    index = UrlIndex(tmp_path / "index" / "urls.sqlite")
+    permanent = [s for s in FetchStatus if s not in (FetchStatus.PENDING, FetchStatus.TRANSIENT)]
+    urls = [f"https://a.test/{s}" for s in permanent]
+    for url, status in zip(urls, permanent, strict=True):
+        c = index.add(url, "s", DiscoveryMethod.SITEMAP)
+        assert index.should_fetch(c)
+        index.record(c, status)
+        assert not index.should_fetch(c)
+    index.close()
+    transport = CountingTransport({u: Response(200, FREE) for u in urls})
+    _, results = run(tmp_path, transport, urls)
+    assert transport.calls == []
+    assert all(r is None for r in results.values())
+
+
+def test_methods_accumulate(tmp_path: Path) -> None:
+    index = UrlIndex(tmp_path / "urls.sqlite")
+    a = index.add("https://www.a.test/2025/x/", "s", DiscoveryMethod.LISTING)
+    b = index.add(
+        "http://a.test/2025/x?utm_source=y", "s", DiscoveryMethod.SITEMAP, date(2025, 5, 1)
+    )
+    c = index.add("https://a.test/2025/x", "s", DiscoveryMethod.WAYBACK)
+    index.add("https://a.test/2025/x", "s", DiscoveryMethod.WAYBACK)
+    index.add("https://a.test/2024/y", "s", DiscoveryMethod.SITEMAP, date(2024, 2, 2))
+    index.add("https://a.test/2024/z", "s", DiscoveryMethod.COMMONCRAWL, date(2024, 3, 3))
+    index.add("https://a.test/nodate", "s", DiscoveryMethod.COMMONCRAWL)
+    index.add("https://b.test/2024/z", "other", DiscoveryMethod.SITEMAP, date(2024, 3, 3))
+    assert a == b == c == "https://a.test/2025/x"
+    assert index.row(a).methods == frozenset(
+        {DiscoveryMethod.LISTING, DiscoveryMethod.SITEMAP, DiscoveryMethod.WAYBACK}
+    )
+    assert index.row(a).url == "https://www.a.test/2025/x/"  # the first URL seen, to fetch
+    by_year = index.methods_by_source_year("s")
+    assert by_year == {
+        2025: Counter(
+            {
+                frozenset(
+                    {DiscoveryMethod.LISTING, DiscoveryMethod.SITEMAP, DiscoveryMethod.WAYBACK}
+                ): 1
+            }
+        ),
+        2024: Counter(
+            {frozenset({DiscoveryMethod.SITEMAP}): 1, frozenset({DiscoveryMethod.COMMONCRAWL}): 1}
+        ),
+    }
+
+
+def test_rel_canonical_merges_after_fetch(tmp_path: Path) -> None:
+    page = '<html><head><link rel="canonical" href="https://www.a.test/2025/story/"></head></html>'
+    pages = {
+        "https://a.test/story?id=5": Response(200, page + FREE),
+        "https://a.test/story?id=5&print=1": Response(200, page + FREE),
+    }
+    transport = CountingTransport(pages)
+    index, results = run(tmp_path, transport, ["https://a.test/story?id=5"])
+    target = "https://a.test/2025/story"
+    assert results["https://a.test/story?id=5"].html == page + FREE
+    original = index.row("https://a.test/story?id=5")
+    assert original.alias_of == target
+    assert index.row(target).status is FetchStatus.OK
+    assert index.row(target).methods == frozenset({DiscoveryMethod.LISTING})
+    # What a caller records for the original after parsing is the target's too.
+    index.record(original.canonical, FetchStatus.OK, doc_id="s:1", text_sha256="h")
+    assert (index.row(target).doc_id, index.row(target).text_sha256) == ("s:1", "h")
+    index.close()
+
+    # The target is never fetched, and a second alias of a held target gives no second content.
+    index, results = run(
+        tmp_path, transport, ["https://www.a.test/2025/story/", "https://a.test/story?id=5&print=1"]
+    )
+    assert "https://www.a.test/2025/story/" not in transport.calls
+    assert results == {"https://www.a.test/2025/story/": None,
+                       "https://a.test/story?id=5&print=1": None}  # fmt: skip
+    second = index.row("https://a.test/story?id=5&print=1")
+    assert (second.alias_of, second.status, second.doc_id) == (target, FetchStatus.OK, "s:1")
+    assert index.text_seen("h") == target
+
+
+def test_duplicate_text_detected(tmp_path: Path) -> None:
+    index = UrlIndex(tmp_path / "urls.sqlite")
+    a = index.add("https://a.test/x", "s", DiscoveryMethod.LISTING)
+    b = index.add("https://b.test/y", "t", DiscoveryMethod.LISTING)
+    assert index.text_seen("h") is None
+    index.record(a, FetchStatus.OK, doc_id="s:1", text_sha256="h")
+    index.record(b, FetchStatus.DUPLICATE_TEXT, text_sha256="h")
+    assert index.text_seen("h") == a
+    assert index.text_seen("other") is None
+
+
+def test_backfill_marks_cached_urls_fetched(tmp_path: Path) -> None:
+    cache = tmp_path / "http"  # where run() looks
+    cache.mkdir(parents=True)
+    cached_url = "https://www.a.test/2025/cached/"
+    key = hashlib.sha256(cached_url.encode()).hexdigest()
+    (cache / f"{key}.html").write_text(FREE, encoding="utf-8")
+    (cache / f"{key}.json").write_text(json.dumps({"url": cached_url}), encoding="utf-8")
+
+    raw = tmp_path / "raw"
+    doc_url = "https://www.a.test/2025/doc"
+    doc_id = "gr-a:0123456789ab"
+    text_path = doc_text_path(raw / "docs", doc_id)
+    text_path.parent.mkdir(parents=True)
+    text_path.write_bytes(b"Some article text.")
+    meta_path = doc_meta_path(raw / "docs", doc_id)
+    meta_path.write_text(json.dumps({"id": doc_id, "url": doc_url, "title": "T"}), "utf-8")
+    samples = tmp_path / "samples"
+    samples.mkdir()
+    doc = {"id": doc_id, "source_id": "gr-a", "country": "GR", "language": "el",
+           "date": "2025-04-05", "genre": "opinion", "url": doc_url, "text_sha256": "x"}  # fmt: skip
+    dataset_doc = {"id": "touche:1", "source_id": "touche", "country": "ZZ", "language": "en",
+                   "genre": "argument", "url": "https://zenodo.test/r", "text_sha256": "y"}  # fmt: skip
+    manifest = {"name": "s", "stats": {}, "documents": [doc, dataset_doc]}
+    (samples / "s.yaml").write_text(yaml.safe_dump(manifest), encoding="utf-8")
+
+    index = UrlIndex(tmp_path / "index" / "urls.sqlite")
+    counts = backfill(index, cache_dir=cache, raw_dir=raw, samples_dir=samples)
+    assert counts["cache"] == 1 and counts["documents"] == 1
+
+    row = index.row(canonical_url(doc_url))
+    assert row.status is FetchStatus.OK
+    assert row.methods == frozenset({DiscoveryMethod.BACKFILL})
+    assert (row.doc_id, row.source_id, row.page_date) == (doc_id, "gr-a", date(2025, 4, 5))
+    assert row.text_sha256 == hashlib.sha256(b"Some article text.").hexdigest()
+    cached = index.row(canonical_url(cached_url))
+    assert (cached.status, cached.source_id) == (FetchStatus.OK, "gr-a")  # by host
+    assert index.row(canonical_url("https://zenodo.test/r")) is None  # dataset samples skipped
+
+    # A backfilled URL is never requested; the cached page is still served.
+    transport = CountingTransport({})
+    _, results = run(tmp_path, transport, [cached_url, doc_url])
+    assert transport.calls == []
+    assert results[cached_url].html == FREE
+    assert results[doc_url] is None  # not in the HTTP cache
+    # Rerunning backfill changes nothing.
+    assert backfill(index, cache_dir=cache, raw_dir=raw, samples_dir=samples) == counts
+
+
+def test_cli_index_backfill(tmp_path: Path, capsys) -> None:
+    db = tmp_path / "urls.sqlite"
+    argv = ["index", "backfill", "--index", str(db), "--cache-dir", str(tmp_path / "http"),
+            "--raw-dir", str(tmp_path / "raw"), "--samples-dir", str(tmp_path / "samples")]  # fmt: skip
+    assert main(argv) == 0
+    assert "cache: 0" in capsys.readouterr().out
+    assert db.exists()
