@@ -92,8 +92,21 @@
     robots.txt header repeats the LLM/ML ban. Same prohibitions as the API route. Year
     start mirrors the API's 1999 (not separately verified for the website).
     Sitemaps (2026-11-24, Task 5): robots.txt lists only /sitemaps/news.xml (471 URLs, the last
-    two days) and /sitemaps/video.xml; no full-history sitemap, so no crawl: block. Depth
-    reports it as 'no sitemap'; the hand-written adapter samples from the day listings.
+    two days) and /sitemaps/video.xml; no full-history sitemap. Archive discovery (Task 6):
+    the crawl: block is for discovery only, with archive_prefixes /commentisfree/ (Wayback,
+    Common Crawl), the hand-written adapter's article URL shape as include, and dates from
+    the /YYYY/mon/DD/ path. With no sitemaps listed, sitemap discovery reads the robots.txt
+    Sitemap: lines (the last two days). The hand-written adapter still parses and samples
+    from the day listings.
+  crawl:
+    include: ['^/commentisfree/\d{4}/[a-z]{3}/\d{2}/[^/]+$']
+    exclude: ['/(all|altdate)$']
+    genre_rules:
+      - {pattern: '^/commentisfree/\d{4}/[a-z]{3}/\d{2}/the-guardian-view', genre: editorial}
+      - {pattern: '^/commentisfree/', genre: opinion}
+    url_date_regex: '/(?P<year>(?:19|20)\d\d)/(?P<month>jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)/(?P<day>\d\d)/'
+    language: en
+    archive_prefixes: ['/commentisfree/']
 
 - id: gb-bbc-news
   name: BBC News website
@@ -191,6 +204,7 @@
       - {pattern: '^/voices/letters/', genre: letters}
       - {pattern: '^/voices/', genre: opinion}
     language: en
+    archive_prefixes: ['/voices/editorials/']
 
 - id: gb-reddit-unitedkingdom
   name: Reddit r/unitedkingdom (via Reddit Data API)
@@ -527,6 +541,7 @@
     genre_rules:
       - {pattern: '^/opinion/', genre: opinion}
     language: en
+    archive_prefixes: ['/opinion/']
 
 - id: gb-evening-standard
   name: Evening Standard (standard.co.uk, incl. Comment)
@@ -576,6 +591,7 @@
     genre_rules:
       - {pattern: '^/comment/', genre: opinion}
     language: en
+    archive_prefixes: ['/comment/']
 
 - id: gb-conversation-uk
   name: The Conversation UK (theconversation.com/uk)
@@ -782,6 +798,7 @@
       - {pattern: '^/20\d\d/\d\d/', genre: opinion}
     url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
     language: en
+    archive_prefixes: ['/20']
 
 - id: gb-hello
   name: HELLO! magazine (hellomagazine.com)
@@ -1191,6 +1208,7 @@
       - {pattern: '-comment$', genre: opinion}
     language: en
     min_delay_s: 10
+    archive_prefixes: ['/comment/']
 
 - id: gb-irish-news
   name: The Irish News (irishnews.com, Belfast)
@@ -1380,6 +1398,7 @@
     genre_rules:
       - {pattern: '^/20\d\d/\d\d/\d\d/', genre: opinion}
     language: en
+    archive_prefixes: ['/20']
 
 - id: gb-byline-times
   name: Byline Times (bylinetimes.com)
@@ -1504,6 +1523,7 @@
       - {pattern: '^/news/news-opinion/', genre: opinion}
     language: en
     min_delay_s: 10
+    archive_prefixes: ['/news/news-opinion/']
 
 - id: gb-new-statesman
   name: New Statesman (newstatesman.com)
@@ -2113,6 +2133,7 @@
       - {pattern: '^/(\d{4}/\d{2}/\d{2}/|print/)opinions/', genre: opinion}
       - {pattern: '^/(\d{4}/\d{2}/\d{2}/|print/)stiles/', genre: columns}
     language: el
+    archive_prefixes: ['/print/opinions/', '/print/stiles/']
 
 - id: gr-tanea-website
   name: Ta Nea website (tanea.gr)
@@ -2212,6 +2233,7 @@
     genre_rules:
       - {pattern: '^/stiles/', genre: columns}
     language: el
+    archive_prefixes: ['/stiles/']
 
 - id: gr-rizospastis-website
   name: Rizospastis website archive (rizospastis.gr)
@@ -2515,6 +2537,7 @@
       - {pattern: '^/h-thesi-mas/', genre: editorial}
       - {pattern: '^/apopseis/', genre: opinion}
     language: el
+    archive_prefixes: ['/apopseis/', '/h-thesi-mas/']
 
 - id: gr-capital
   name: Capital.gr
@@ -2571,6 +2594,7 @@
       - {pattern: '^/[a-z0-9-]+-grafei/\d+/', genre: columns}
       - {pattern: '^/(arthra|me-apopsi)/\d+/', genre: opinion}
     language: el
+    archive_prefixes: ['/arthra/', '/me-apopsi/']
 
 - id: gr-huffpost-gr
   name: HuffPost Greece (huffingtonpost.gr)
@@ -2621,6 +2645,7 @@
     genre_rules:
       - {pattern: '^/blogs/', genre: opinion}
     language: el
+    archive_prefixes: ['/blogs/']
 
 - id: gr-dimokratia
   name: Dimokratia (dimokratia.gr)
@@ -2670,6 +2695,7 @@
       - {pattern: '^/apopseis/', genre: opinion}
     language: el
     min_delay_s: 10
+    archive_prefixes: ['/apopseis/', '/i-thesi-mas/']
 
 - id: gr-estia
   name: Estia (estianews.gr)
@@ -2717,6 +2743,7 @@
     genre_rules:
       - {pattern: '^/apopseis/', genre: opinion}
     language: el
+    archive_prefixes: ['/apopseis/']
 
 - id: gr-ot
   name: OT.gr (Oikonomikos Taxydromos)
@@ -2814,6 +2841,7 @@
       - {pattern: '^/apopsi/', genre: opinion}
       - {pattern: '^/(k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/', genre: columns}
     language: el
+    archive_prefixes: ['/apopsi/', '/k-stoypas/', '/th-mayridis/', '/g-boylgarakis/', '/s-moymtzis/', '/skoyras/', '/o-analgitos/']
 
 - id: gr-documento
   name: Documento (documentonews.gr)
