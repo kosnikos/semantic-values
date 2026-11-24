@@ -17,8 +17,9 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from semval.sampling.adapters import ADAPTERS
+from semval.sampling.adapters import adapters_for
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
+from semval.sampling.article import MIN_TEXT_CHARS
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher, RequestBudgetExceeded
 from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
 from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
@@ -29,7 +30,6 @@ log = logging.getLogger(__name__)
 DEFAULT_REGISTRY = Path("data/sources/sources.yaml")
 DEFAULT_RAW_DIR = Path("data/raw/docs")
 DEFAULT_SAMPLES_DIR = Path("data/samples")
-MIN_TEXT_CHARS = 600  # shorter "articles" are usually teasers or parse failures
 ATTEMPTS_PER_TARGET = 3  # article pages tried per article wanted, before giving up
 
 
@@ -266,7 +266,7 @@ def collect_sample(
     name: str,
     registry_path: Path = DEFAULT_REGISTRY,
     fetcher: PoliteFetcher | None = None,
-    adapters: Mapping[str, SourceAdapter] = ADAPTERS,
+    adapters: Mapping[str, SourceAdapter] | None = None,
     raw_dir: Path = DEFAULT_RAW_DIR,
     samples_dir: Path = DEFAULT_SAMPLES_DIR,
     index: UrlIndex | None = None,
@@ -276,9 +276,12 @@ def collect_sample(
     Within a country, sources share the quota in the order given; a source that falls short
     leaves its shortfall to the sources after it. Article pages go through the URL index
     (default: the one at ``DEFAULT_INDEX_PATH``), so none is requested twice across runs;
-    listing pages are fetched directly.
+    listing pages are fetched directly. ``adapters`` defaults to ``adapters_for`` the registry:
+    the hand-written adapters plus a generic one per source with a ``crawl:`` block.
     """
-    sources = usable_sources(source_ids, load_sources(registry_path), adapters)
+    registry = load_sources(registry_path)
+    adapters = adapters if adapters is not None else adapters_for(registry)
+    sources = usable_sources(source_ids, registry, adapters)
     fetcher = fetcher or PoliteFetcher()
     indexed = IndexedFetcher(fetcher, index if index is not None else UrlIndex())
     by_country: dict[str, list[Source]] = defaultdict(list)

@@ -132,6 +132,7 @@ class PoliteFetcher:
         self.requests = 0
         self._robots: dict[str, RobotsRules] = {}
         self._delay: dict[str, float] = {}
+        self._raised: dict[str, float] = {}  # per-host overrides from raise_host_delay
         self._next_ok: dict[str, float] = {}
         self._challenged: set[str] = set()
         self._not_free: set[str] = set()
@@ -174,6 +175,21 @@ class PoliteFetcher:
             self._cache_write(url, response.body)
         return result
 
+    def raise_host_delay(self, host_url: str, seconds: float) -> None:
+        """Wait at least ``seconds`` between requests to ``host_url``'s host.
+
+        Never lowers the delay: the effective delay stays the largest of this, the host's
+        robots.txt Crawl-delay and the default. Holds whether robots.txt is read before or after.
+        """
+        host = _host(host_url)
+        self._raised[host] = max(self._raised.get(host, 0.0), seconds)
+        if host in self._delay:
+            old = self._delay[host]
+            new = max(old, seconds)
+            self._delay[host] = new
+            if host in self._next_ok:
+                self._next_ok[host] += new - old
+
     def robots_sitemaps(self, url: str) -> list[str]:
         """The ``Sitemap:`` lines of the robots.txt of ``url``'s host (cached, polite)."""
         rules = self._robots_for(_host(url))
@@ -215,7 +231,7 @@ class PoliteFetcher:
             self.clock.sleep(wait)
         self.requests += 1
         response = self.transport(url, {"User-Agent": self.user_agent})
-        delay = self._delay.get(host, self.min_delay_s)
+        delay = self._delay.get(host, max(self.min_delay_s, self._raised.get(host, 0.0)))
         self._next_ok[host] = self.clock.now() + delay
         return response
 
@@ -249,7 +265,7 @@ class PoliteFetcher:
                 self._robots_unreachable.add(host)
         else:
             rules = RobotsRules()  # other 4xx, such as 404: no rules
-        delay = max(self.min_delay_s, rules.crawl_delay or 0.0)
+        delay = max(self.min_delay_s, rules.crawl_delay or 0.0, self._raised.get(host, 0.0))
         self._delay[host] = delay
         self._next_ok[host] = self.clock.now() + delay
         self._robots[host] = rules

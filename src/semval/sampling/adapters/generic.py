@@ -1,0 +1,137 @@
+"""A config-driven adapter for any source with a ``crawl:`` block. Source-agnostic.
+
+Candidates come from sitemaps (``SitemapDiscovery``). A page is read from its JSON-LD article
+object first, then from ``og:``/``article:`` meta tags; the body is JSON-LD ``articleBody`` when
+it is long enough, otherwise trafilatura's main-text extraction.
+"""
+
+import re
+from collections.abc import Iterable, Iterator
+from datetime import date
+from typing import Any, Protocol
+from urllib.parse import urlsplit
+
+from bs4 import BeautifulSoup, Tag
+
+from semval.sampling.article import (
+    MIN_TEXT_CHARS,
+    NOT_SAMPLED,
+    Genre,
+    NotSampled,
+    ParsedArticle,
+    ParseError,
+)
+from semval.sampling.crawl_config import CrawlConfig
+from semval.sampling.discovery import DiscoveredUrl
+from semval.sampling.discovery.sitemaps import SitemapDiscovery
+from semval.sampling.fetch import PoliteFetcher
+from semval.sampling.jsonld import find_typed
+from semval.sampling.parsing import clean, iso_date, meta, soup, text_of
+from semval.sources import Source
+
+__all__ = ["ARTICLE_TYPES", "DelayRaiser", "GenericAdapter", "apply_politeness"]
+
+ARTICLE_TYPES = frozenset({"NewsArticle", "Article", "OpinionNewsArticle", "Report"})
+OPINION_TYPE = "OpinionNewsArticle"
+_DATE_META = ("article:published_time", "og:published_time", "og:article:published_time")
+_SECTION_META = ("article:section", "og:article:section")
+
+
+def _types(obj: dict[str, Any]) -> set[str]:
+    kind = obj.get("@type")
+    return {str(k) for k in kind} if isinstance(kind, list) else {str(kind)}
+
+
+def _strings(value: object) -> list[str]:
+    """A JSON-LD value that may be a string or a list of strings, as a list."""
+    items = value if isinstance(value, list) else [value]
+    return [clean(v) for v in items if isinstance(v, str) and v.strip()]
+
+
+def _page_date(art: dict[str, Any], page: BeautifulSoup) -> date | None:
+    found = iso_date(art.get("datePublished"))
+    for prop in _DATE_META:
+        if found is None:
+            found = iso_date(meta(page, prop))
+    if found is None:
+        container = page.find("article")
+        time = container.find("time", attrs={"datetime": True}) if container else None
+        if isinstance(time, Tag):
+            found = iso_date(str(time["datetime"]))
+    return found
+
+
+def _title(art: dict[str, Any], page: BeautifulSoup) -> str:
+    for candidate in (art.get("headline"), art.get("name"), meta(page, "og:title")):
+        if isinstance(candidate, str) and candidate.strip():
+            return clean(candidate)
+    return text_of(page, "h1") or text_of(page, "title") or ""
+
+
+def _body(art: dict[str, Any], html: str) -> str:
+    body = art.get("articleBody")
+    body = body.strip() if isinstance(body, str) else ""
+    if len(body) >= MIN_TEXT_CHARS:
+        return body
+    import trafilatura  # imported here: about 1 s to import, only needed for this fallback
+
+    extracted = trafilatura.extract(
+        html, include_comments=False, include_tables=False, favor_precision=True
+    )
+    # A short articleBody beats nothing: the sampler then counts the page as too short.
+    return (extracted or "").strip() or body
+
+
+class GenericAdapter:
+    """A ``SourceAdapter`` for ``source``, driven entirely by its ``CrawlConfig``."""
+
+    def __init__(self, source: Source, config: CrawlConfig) -> None:
+        self.source = source
+        self.config = config
+        self.source_id = source.id
+        self._rules = [(re.compile(r.pattern), r.genre) for r in config.genre_rules]
+
+    def discover(self, fetcher: PoliteFetcher, since: date, until: date) -> Iterator[DiscoveredUrl]:
+        """Candidate URLs with their dates, date kinds and discovery method."""
+        return SitemapDiscovery().discover(self.source, self.config, fetcher, since, until)
+
+    def list_candidates(self, fetcher: PoliteFetcher, since: date, until: date) -> Iterator[str]:
+        return (found.url for found in self.discover(fetcher, since, until))
+
+    def genre(self, url: str, art: dict[str, Any], page: BeautifulSoup) -> Genre | NotSampled:
+        """OpinionNewsArticle, else the first rule matching the path or a section, else other."""
+        if OPINION_TYPE in _types(art):
+            return Genre.OPINION
+        sections = _strings(art.get("articleSection"))
+        sections += [s for prop in _SECTION_META if (s := meta(page, prop))]
+        path = urlsplit(url).path
+        for pattern, genre in self._rules:
+            if pattern.search(path) or any(pattern.search(s) for s in sections):
+                return genre
+        return NOT_SAMPLED
+
+    def parse(self, url: str, html: str) -> ParsedArticle:
+        page = soup(html)
+        art = find_typed(html, set(ARTICLE_TYPES)) or {}
+        day = _page_date(art, page)
+        if day is None:
+            raise ParseError(f"no publication date found: {url}")
+        text = _body(art, html)
+        if not text:
+            raise ParseError(f"article body is empty: {url}")
+        return ParsedArticle(
+            title=_title(art, page), date=day, genre=self.genre(url, art, page), text=text
+        )
+
+
+class DelayRaiser(Protocol):
+    """What ``apply_politeness`` needs of a fetcher (``PoliteFetcher`` has it)."""
+
+    def raise_host_delay(self, host_url: str, seconds: float) -> None: ...
+
+
+def apply_politeness(fetcher: DelayRaiser, sources: Iterable[Source]) -> None:
+    """Apply each source's ``crawl.min_delay_s`` to its home host (spec section 5, R6)."""
+    for src in sources:
+        if src.crawl is not None and src.crawl.min_delay_s is not None:
+            fetcher.raise_host_delay(str(src.url), src.crawl.min_delay_s)

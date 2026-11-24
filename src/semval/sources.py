@@ -11,6 +11,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
+from semval.sampling.crawl_config import CrawlConfig
+
 AccessLevel = Literal["free", "free_registration", "partial_paywall", "paywall", "restricted"]
 
 # "restricted" (reading-room or on-site only) is deliberately not usable.
@@ -113,6 +115,7 @@ class Source(BaseModel):
     verified_on: date
     evidence_urls: list[HttpUrl] = Field(min_length=1)
     notes: str = ""
+    crawl: CrawlConfig | None = None  # generic-crawler settings; None = no generic adapter
 
     @field_validator("id")
     @classmethod
@@ -155,10 +158,27 @@ def load_sources(path: Path) -> list[Source]:
     sources = [Source(**entry) for entry in raw]
     seen: set[str] = set()
     for s in sources:
+        if s.crawl is not None:
+            _check_regexes(s.id, s.crawl)
         if s.id in seen:
             raise ValueError(f"duplicate source id: {s.id}")
         seen.add(s.id)
     return sources
+
+
+def _check_regexes(source_id: str, crawl: CrawlConfig) -> None:
+    """ValueError naming the source if any crawl regex does not compile."""
+    patterns = [("include", p) for p in crawl.include] + [("exclude", p) for p in crawl.exclude]
+    if crawl.url_date_regex is not None:
+        patterns.append(("url_date_regex", crawl.url_date_regex))
+    patterns += [("genre_rules", rule.pattern) for rule in crawl.genre_rules]
+    for field, pattern in patterns:
+        try:
+            re.compile(pattern)
+        except re.error as err:
+            raise ValueError(
+                f"source {source_id}: bad regex in crawl.{field}: {pattern!r} ({err})"
+            ) from err
 
 
 def is_open(source: Source) -> bool:

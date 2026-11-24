@@ -149,13 +149,14 @@ def _coverage(args: argparse.Namespace) -> int:
 
 
 def _sample(args: argparse.Namespace) -> int:
-    from semval.sampling.adapters import ADAPTERS
+    from semval.sampling.adapters import adapters_for
     from semval.sampling.fetch import PoliteFetcher
     from semval.sampling.sample import collect_sample, sources_for_countries
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    registry = load_sources(args.sources)
     source_ids = args.source or sources_for_countries(
-        args.countries, load_sources(args.sources), ADAPTERS
+        args.countries, registry, adapters_for(registry)
     )
     manifest = collect_sample(
         source_ids,

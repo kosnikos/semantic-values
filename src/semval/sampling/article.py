@@ -19,6 +19,8 @@ NotSampled = Literal["other"]
 # The genre an adapter gives a page outside the sampled genres (news, sport, cartoons...).
 NOT_SAMPLED: Final[NotSampled] = "other"
 
+MIN_TEXT_CHARS: Final = 600  # shorter "articles" are usually teasers or parse failures
+
 
 @dataclass(frozen=True)
 class ParsedArticle:
