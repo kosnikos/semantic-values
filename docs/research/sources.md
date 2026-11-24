@@ -120,13 +120,13 @@ excluded); **opinion sections** and how URLs mark them; **earliest year** with i
 |---|---|---|---|---|---|---|
 | `gr-kathimerini-website` (existing) | excluded | copyright policy bans "data mining using any technology" without written permission: `tdm_all` (was `copyright_boilerplate`); also metered | `/opinion/`, `/opinion/readers/`, `/columns/` | 2001 (observed) | no | not run (TDM reservation) |
 | `gr-rizospastis-website` (existing) | open, no crawl | no sitemap; columns are query-string URLs (`columnStory.do?publDate=…`); no terms page (`unknown`) | `columnStory.do`, `columnsNav.do` by date | 1997 (observed) | no | not run — needs hand-written adapter: no sitemap, query-string URLs |
-| `gr-eleftherostypos` | crawl | `copyright_boilerplate`; free | `/apopseis/slug`, editorial `/h-thesi-mas/` | 2015 (observed) | yes (news sitemap) | 3/3 ok |
-| `gr-capital` | crawl | `copyright_boilerplate` (incl. "no database building"); free | `/arthra/ID/`, `/me-apopsi/ID/`, columns `/<name>-grafei/ID/` | 2026 (observed) | yes (Google News sitemap) | 3/3 ok |
-| `gr-huffpost-gr` | crawl | no copyright terms found (`unknown`); free | `/blogs/slug/` | 2026 (observed) | yes (news + latest sitemaps) | 3/3 ok |
-| `gr-dimokratia` | crawl | `copyright_boilerplate`; free; Crawl-delay 10 | `/apopseis/…`, editorial `/i-thesi-mas/` | 2026 (observed) | yes (newest 2 post sitemaps; min_delay 10) | 3/3 ok |
-| `gr-estia` | crawl | `copyright_boilerplate`; free | `/apopseis/` (1966 front-page reprints excluded) | 2026 (observed) | yes (newest 2 post sitemaps) | 3/3 ok |
-| `gr-ot` | crawl | `copyright_boilerplate`; free | `/YYYY/MM/DD/apopseis/…` | 2021 (observed) | yes (newest 2 post sitemaps) | 3/3 ok |
-| `gr-liberal` | crawl | `ai_training_only` (Content-Signal `ai-train=no`); free | `/apopsi/` (older), named columnist sections (`/k-stoypas/`, `/th-mayridis/`, …) | 2015 (observed) | yes (monthly sitemap) | 3/3 ok (columns) |
+| `gr-eleftherostypos` | crawl | `copyright_boilerplate`; free | `/apopseis/slug`, editorial `/h-thesi-mas/` | 2015 (observed) | yes (sitemap.xml index + news sitemap) | 3/3 ok |
+| `gr-capital` | crawl | `copyright_boilerplate` (incl. "no database building"); free | `/arthra/ID/`, `/me-apopsi/ID/`, columns `/<name>-grafei/ID/` | 2005 (observed) | yes (monthly sitemaps 2005-01 on, listed; allnews; Google News) | 3/3 ok |
+| `gr-huffpost-gr` | crawl | no copyright terms found (`unknown`); free | `/blogs/slug/` | 2026 (observed) | yes (WordPress sitemap.xml index + news sitemap) | 3/3 ok |
+| `gr-dimokratia` | crawl | `copyright_boilerplate`; free; Crawl-delay 10 | `/apopseis/…`, editorial `/i-thesi-mas/` | 2026 (observed) | yes (sitemap_index.xml; min_delay 10) | 3/3 ok |
+| `gr-estia` | crawl | `copyright_boilerplate`; free | `/apopseis/` (1966 front-page reprints excluded) | 2026 (observed) | yes (sitemap_index.xml) | 3/3 ok |
+| `gr-ot` | crawl | `copyright_boilerplate`; free | `/YYYY/MM/DD/apopseis/…` | 2021 (observed) | yes (sitemap_index.xml) | 3/3 ok |
+| `gr-liberal` | crawl | `ai_training_only` (Content-Signal `ai-train=no`); free | `/apopsi/` (older), named columnist sections (`/k-stoypas/`, `/th-mayridis/`, …) | 2015 (observed) | yes (sitemap_index.xml) | 3/3 ok (columns) |
 | `gr-protagon` | open, no crawl | `copyright_boilerplate`; free; pages carry no machine-readable date | `/apopseis/…` (blogs, ideas, editorial) | 2009 (observed) | no (dropped) | 0/5, no publication date — needs hand-written adapter |
 | `gr-documento` | open, no crawl | `copyright_boilerplate`; article URLs opaque, no opinion section in page metadata | `/category/apopseis/` listing; `/article/slug/` | 2016 (observed) | no (dropped) | 0/4, all wrong genre — needs hand-written adapter |
 | `gr-in-gr` | open, no crawl | `copyright_boilerplate`; `sitemap_index.xml` 404; news sitemap on CMS host `wp.mgmt.in.gr`, 0/100 opinion | `/apopsi/`, `/YYYY/MM/DD/editorial/` | 2026 (observed) | no | not run — needs hand-written adapter: no usable sitemap |
@@ -166,18 +166,22 @@ Documento: no genre in page metadata). Excluded: Kathimerini, eKathimerini and P
 (TDM reservations), News247 (bot challenge), Kreport (partial paywall) and Agelioforos (site
 gone).
 
-Pre-2008 depth is still thin. No new candidate's own archive was shown to reach 2005-2008:
-the oldest seen are Protagon (2009, no crawl config yet), The Press Project (2010), Makedonia
-(2011) and CNN Greece (2015). Before 2009, Greece still rests on Ta Nea (from 1997) and
+Pre-2008 depth is still thin. One new source reaches 2005-2008: Capital.gr's monthly
+sitemaps run back to at least January 2005 (2,222 URLs), and January 2008 already has 21
+`/me-apopsi/` opinion URLs; 2005 URLs are all `/story/ID/`, with no section in the path. The
+next oldest are Protagon (2009, no crawl config yet), The Press Project (2010), Makedonia (2011)
+and CNN Greece (2015). Before 2009, Greece still rests on Ta Nea (from 1997) and
 Rizospastis (daily issues from 1997, needs a hand-written adapter); Kathimerini's 2001+ site is
 now excluded by its TDM reservation. Many new rows carry `year_start` 2026 (oldest page seen, or
 a placeholder with basis `unknown`) because their archive sitemaps were not walked within the
 probe budget; their real depth is for the depth runs to measure.
 
-Limits seen: the crawl configs list only the newest post sitemaps (or a news sitemap), because
-these WordPress indexes hold hundreds of children with fresh `lastmod` (tags, authors); depth
-runs need older `post-sitemapN` files added or a child-sitemap filter. Liberal's include list
-names its current columnists, so new columnists are missed until added.
+Limits seen: fix round 1 made every crawl config start from full-history entry points (the
+sitemap index, or for Capital every monthly sitemap, since its index lists only 13 months).
+Several indexes give their children fresh or missing `lastmod` values (Eleftheros Typos,
+Dimokratia, HuffPost, Liberal's numbered files), so even a narrow window walks the whole index
+once; sitemaps are cached afterwards. Liberal's include list names its current columnists, so
+new columnists are missed until added.
 
 ## GB
 
@@ -421,6 +425,12 @@ Two limits of the generic adapter showed up. Sitemaps whose URLs carry only year
 (UnHerd, LabourList) or whose dates sit in the query string (i, Metro) are not window-filtered
 by URL date, only by `lastmod`. Sites whose genre lives only on listing pages (Mirror,
 LabourList, Byline Times, Morning Star, The National) need hand-written adapters.
+
+Task 4b fix round 1 (full-history entry points): `gb-independent` now starts from the
+`/sitemap.xml` index (dated article sitemaps from 1995) plus Google News. The `/sitemap.xml`
+of Metro (yearly, 2011-2026, read with one request), Express (monthly section sitemaps from
+2017) and the i (daily from 2016) were confirmed as full-history indexes; CapX already lists
+all its post sitemaps, with excludes for `/blog`, static, spam and audio slugs.
 
 ## FR
 

@@ -105,7 +105,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gr-documento: llm_api_allowed
 - gr-in-gr: llm_api_allowed
 - gr-protothema: llm_api_allowed
-- gr-lifo: llm_api_allowed
+- gr-lifo: llm_api_allowed, tdm_opt_out
 - gr-avgi: llm_api_allowed
 - gr-naftemporiki: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-iefimerida: llm_api_allowed
@@ -113,10 +113,10 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gr-athensvoice: llm_api_allowed
 - gr-thepressproject: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-euro2day: llm_api_allowed
-- gr-newsbomb: llm_api_allowed
-- gr-cnn-greece: llm_api_allowed
+- gr-newsbomb: llm_api_allowed, tdm_opt_out
+- gr-cnn-greece: llm_api_allowed, tdm_opt_out
 - gr-ertnews: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
-- gr-makedonia: llm_api_allowed
+- gr-makedonia: llm_api_allowed, tdm_opt_out
 - gr-agelioforos: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kreport: llm_api_allowed
 - fr-gallica-presse: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
