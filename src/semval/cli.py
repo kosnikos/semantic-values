@@ -191,6 +191,20 @@ def _index_backfill(args: argparse.Namespace) -> int:
     return 0
 
 
+_DEPTH_METHODS = ("sitemap", "wayback", "commoncrawl")
+
+
+def _depth_methods(text: str) -> list[str]:
+    """One --methods argument: a method or a comma-separated list of them."""
+    names = [m.strip() for m in text.split(",") if m.strip()]
+    bad = [m for m in names if m not in _DEPTH_METHODS]
+    if bad or not names:
+        raise argparse.ArgumentTypeError(
+            f"unknown method(s) {bad or text!r}; choose from {', '.join(_DEPTH_METHODS)}"
+        )
+    return names
+
+
 def _depth(args: argparse.Namespace) -> int:
     from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
 
@@ -217,12 +231,13 @@ def _depth(args: argparse.Namespace) -> int:
                 fetcher_factory=lambda gate: PoliteFetcher(
                     cache_dir=args.cache_dir, host_gate=gate
                 ),
-                methods=[DiscoveryMethod(m) for m in args.methods],
+                methods=[DiscoveryMethod(m) for ms in args.methods for m in ms],
                 sample_per_year=args.sample_per_year,
                 max_sitemaps_per_year=args.max_sitemaps_per_year,
                 refresh_sitemaps=args.refresh_sitemaps,
                 date_children=args.date_children,
                 max_child_dates=args.max_child_dates,
+                cc_crawls_per_year=args.cc_crawls_per_year,
                 countries=args.countries,
             )
         json_path = write_depth(report, args.out_dir)
@@ -580,15 +595,29 @@ def build_parser() -> argparse.ArgumentParser:
     dp = sub.add_parser(
         "depth",
         help="archive depth: opinion-type URLs per source and year (counts only)",
-        description="Discovers article URLs (sitemaps), adds them to the URL index and counts "
-        "them per source and year; opaque sources get a small fetched sample per year. Writes "
+        description="Discovers article URLs (sitemaps, archive indexes), adds them to the URL "
+        "index and counts them per source and year; opaque sources get a small fetched sample "
+        "per year. Writes "
         "data/depth/<date>-<methods>.json and the Markdown report. Resumable: a rerun reuses "
         "the HTTP cache and the URL index.",
     )
     dp.add_argument("--countries", nargs="+", default=["GR", "GB"], help="ISO codes")
     dp.add_argument("--since", type=date.fromisoformat, default=date(2005, 1, 1))
     dp.add_argument("--until", type=date.fromisoformat, default=date.today())
-    dp.add_argument("--methods", nargs="+", choices=["sitemap"], default=["sitemap"])
+    dp.add_argument(
+        "--methods",
+        nargs="+",
+        type=_depth_methods,
+        default=[["sitemap"]],
+        metavar="METHOD",
+        help="discovery methods, any of sitemap, wayback, commoncrawl (spaces or commas)",
+    )
+    dp.add_argument(
+        "--cc-crawls-per-year",
+        type=int,
+        default=2,
+        help="Common Crawl crawls asked per year, evenly spread (each is a request per prefix)",
+    )
     dp.add_argument(
         "--sample-per-year", type=int, default=5, help="pages judged per source-year if needed"
     )
@@ -599,7 +628,9 @@ def build_parser() -> argparse.ArgumentParser:
         help="dated sitemaps read per series and year; more are sampled and counts scaled (~)",
     )
     dp.add_argument(
-        "--refresh-sitemaps", action="store_true", help="re-fetch sitemaps (never articles)"
+        "--refresh-sitemaps",
+        action="store_true",
+        help="re-fetch sitemaps and archive-index answers (never articles)",
     )
     dp.add_argument(
         "--date-children",

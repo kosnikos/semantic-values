@@ -1,12 +1,16 @@
 """Per-source crawl settings for generic discovery (sitemaps, include/exclude, dates, genres)."""
 
-from pydantic import BaseModel, ConfigDict, HttpUrl, model_validator
+import re
+
+from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator, model_validator
 
 from semval.sampling.article import Genre, NotSampled
 
 __all__ = ["CrawlConfig", "GenreRule", "SitemapRange"]
 
 _NUMBERED = "{n}"
+# A literal URL path prefix: starts with "/", no wildcard, query or fragment characters.
+_PREFIX = re.compile(r"^/[^*?#\s]*$")
 
 
 class GenreRule(BaseModel):
@@ -61,3 +65,14 @@ class CrawlConfig(BaseModel):
     opaque_urls: bool = False
     language: str | None = None
     min_delay_s: float | None = None
+    # Literal URL path prefixes (``/opinion/``) whose captures archive indexes (Wayback, Common
+    # Crawl) are asked for; discovery by archive runs only for sources that have them.
+    archive_prefixes: list[str] = []
+
+    @field_validator("archive_prefixes")
+    @classmethod
+    def _literal_prefixes(cls, prefixes: list[str]) -> list[str]:
+        for prefix in prefixes:
+            if not _PREFIX.match(prefix):
+                raise ValueError(f"archive prefix must be a literal path from /: {prefix!r}")
+        return prefixes

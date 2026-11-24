@@ -8,6 +8,13 @@ The index is a local SQLite file (git-ignored, like the HTTP cache); its committ
 sample and pool references. One ``UrlIndex`` may be shared by threads: its connection is guarded
 by a lock. The file is in WAL mode with a busy timeout, so other connections (processes) can
 read while one writes.
+
+A URL's ``date`` is the best one any discovery method gave, by its ``date_kind``: published,
+url_path, sitemap, sampled_child, then first_capture (the earliest archive capture: an upper
+bound on publication); among first captures, the earliest. A date stored without a kind (by an
+older run, a listing or the backfill) ranks as a publication date. A URL whose live page is
+gone can be fetched from its Wayback capture (``IndexedFetcher.get_or_archived``); the outcome
+is recorded under the original URL with ``archived`` set.
 """
 
 import functools
@@ -28,6 +35,13 @@ from urllib.parse import urlsplit
 
 import yaml
 
+from semval.sampling.archive import (
+    ArchiveClient,
+    ArchiveUnavailable,
+    parse_lookup,
+    snapshot_url,
+    wayback_lookup_url,
+)
 from semval.sampling.article import Genre
 from semval.sampling.fetch import (
     DEFAULT_CACHE_DIR,
@@ -37,6 +51,7 @@ from semval.sampling.fetch import (
     PoliteFetcher,
 )
 from semval.sampling.urls import canonical_url, declared_canonical
+from semval.sources import Source, is_open
 
 __all__ = [
     "DEFAULT_INDEX_PATH",
@@ -55,6 +70,17 @@ DEFAULT_INDEX_PATH = Path("data/index/urls.sqlite")
 BUSY_TIMEOUT_MS = 30_000
 MAX_TRANSIENT_ATTEMPTS = 3
 UNKNOWN_SOURCE = "unknown"  # backfilled cache URLs on a host no known document is on
+# Date kinds, best first (see semval.sampling.discovery.DateKind). A date stored without a
+# kind ranks with "sitemap": a publication date of unknown precision.
+DATE_KIND_ORDER = ("published", "url_path", "sitemap", "sampled_child", "first_capture")
+_LEGACY_RANK = DATE_KIND_ORDER.index("sitemap")
+
+
+def date_kind_rank(kind: str | None) -> int:
+    """Lower is better; kinds that are not publication-date estimates rank last."""
+    if kind is None:
+        return _LEGACY_RANK
+    return DATE_KIND_ORDER.index(kind) if kind in DATE_KIND_ORDER else len(DATE_KIND_ORDER)
 
 
 class DiscoveryMethod(StrEnum):
@@ -99,6 +125,8 @@ class UrlRecord:
     text_sha256: str | None
     alias_of: str | None  # the canonical URL the page declared (rel=canonical)
     methods: frozenset[DiscoveryMethod]
+    date_kind: str | None = None  # how ``date`` was found (None: by an older run, unknown)
+    archived: bool = False  # the status is that of the Wayback capture (the live page is gone)
 
 
 _SCHEMA = """
@@ -115,7 +143,9 @@ CREATE TABLE IF NOT EXISTS urls (
     text_sha256 TEXT,
     alias_of TEXT,
     first_seen TEXT NOT NULL,
-    updated TEXT NOT NULL
+    updated TEXT NOT NULL,
+    date_kind TEXT,
+    archived INTEGER NOT NULL DEFAULT 0
 );
 CREATE TABLE IF NOT EXISTS methods (
     canonical TEXT NOT NULL,
@@ -126,7 +156,9 @@ CREATE INDEX IF NOT EXISTS urls_text ON urls (text_sha256);
 CREATE INDEX IF NOT EXISTS urls_source ON urls (source_id);
 """
 _COLUMNS = ("canonical, url, source_id, status, attempts, date, page_date, genre, doc_id, "
-            "text_sha256, alias_of")  # fmt: skip
+            "text_sha256, alias_of, date_kind, archived")  # fmt: skip
+# Columns added after the first schema: added in place to an older file when it is opened.
+_ADDED_COLUMNS = (("date_kind", "TEXT"), ("archived", "INTEGER NOT NULL DEFAULT 0"))
 
 
 def _now() -> str:
@@ -170,6 +202,16 @@ class UrlIndex:
         self._db.execute("PRAGMA journal_mode = WAL")
         self._db.execute("PRAGMA synchronous = NORMAL")
         self._db.executescript(_SCHEMA)
+        self._migrate()
+
+    def _migrate(self) -> None:
+        """Add the columns an older index file lacks (ALTER TABLE; the rows are kept)."""
+        have = {row[1] for row in self._db.execute("PRAGMA table_info(urls)")}
+        with self._db:
+            for name, ddl in _ADDED_COLUMNS:
+                if name not in have:
+                    log.info("URL index %s: adding column %s", self.path, name)
+                    self._db.execute(f"ALTER TABLE urls ADD COLUMN {name} {ddl}")
 
     @_locked
     def close(self) -> None:
@@ -190,59 +232,69 @@ class UrlIndex:
 
     @_locked
     def add(
-        self, url: str, source_id: str, method: DiscoveryMethod, date: date | None = None
+        self,
+        url: str,
+        source_id: str,
+        method: DiscoveryMethod,
+        date: date | None = None,
+        date_kind: str | None = None,
     ) -> str:
         """Add ``url`` (PENDING if new) and the method that found it; return its canonical form.
 
-        A URL found again keeps its first source and URL; its methods accumulate, and a date
-        fills a missing one.
+        A URL found again keeps its first source and URL; its methods accumulate, and its date
+        becomes the best one given (see the module docstring).
         """
-        canonical = canonical_url(url)
-        now = _now()
         with self._db:
-            self._db.execute(
-                "INSERT OR IGNORE INTO urls (canonical, url, source_id, status, date, first_seen,"
-                " updated) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                (canonical, url, source_id, FetchStatus.PENDING, _iso(date), now, now),
-            )
-            if date is not None:
+            return self._add(url, source_id, method, date, date_kind, _now())
+
+    def _add(
+        self,
+        url: str,
+        source_id: str,
+        method: DiscoveryMethod,
+        day: date | None,
+        kind: str | None,
+        now: str,
+    ) -> str:
+        canonical = canonical_url(url)
+        kind = kind if day is not None else None
+        inserted = self._db.execute(
+            "INSERT OR IGNORE INTO urls (canonical, url, source_id, status, date, date_kind,"
+            " first_seen, updated) VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (canonical, url, source_id, FetchStatus.PENDING, _iso(day), kind, now, now),
+        ).rowcount
+        if day is not None and not inserted:
+            old_day, old_kind = self._db.execute(
+                "SELECT date, date_kind FROM urls WHERE canonical = ?", (canonical,)
+            ).fetchone()
+            if _better_date(day, kind, _date(old_day), old_kind):
                 self._db.execute(
-                    "UPDATE urls SET date = ? WHERE canonical = ? AND date IS NULL",
-                    (_iso(date), canonical),
+                    "UPDATE urls SET date = ?, date_kind = ? WHERE canonical = ?",
+                    (_iso(day), kind, canonical),
                 )
-            self._db.execute(
-                "INSERT OR IGNORE INTO methods (canonical, method) VALUES (?, ?)",
-                (canonical, str(method)),
-            )
+        self._db.execute(
+            "INSERT OR IGNORE INTO methods (canonical, method) VALUES (?, ?)",
+            (canonical, str(method)),
+        )
         return canonical
 
     @_locked
     def add_many(
-        self, items: Iterable[tuple[str, str, DiscoveryMethod, date | None]]
+        self,
+        items: Iterable[
+            tuple[str, str, DiscoveryMethod, date | None]
+            | tuple[str, str, DiscoveryMethod, date | None, str | None]
+        ],
     ) -> dict[str, tuple[date | None, str | None]]:
-        """``add`` each ``(url, source_id, method, date)`` in one transaction.
+        """``add`` each ``(url, source_id, method, date[, date_kind])`` in one transaction.
 
         Returns each canonical URL with the page date and genre already recorded for it.
         """
         now = _now()
         out: dict[str, tuple[date | None, str | None]] = {}
         with self._db:
-            for url, source_id, method, day in items:
-                canonical = canonical_url(url)
-                self._db.execute(
-                    "INSERT OR IGNORE INTO urls (canonical, url, source_id, status, date,"
-                    " first_seen, updated) VALUES (?, ?, ?, ?, ?, ?, ?)",
-                    (canonical, url, source_id, FetchStatus.PENDING, _iso(day), now, now),
-                )
-                if day is not None:
-                    self._db.execute(
-                        "UPDATE urls SET date = ? WHERE canonical = ? AND date IS NULL",
-                        (_iso(day), canonical),
-                    )
-                self._db.execute(
-                    "INSERT OR IGNORE INTO methods (canonical, method) VALUES (?, ?)",
-                    (canonical, str(method)),
-                )
+            for url, source_id, method, day, *kind in items:
+                canonical = self._add(url, source_id, method, day, kind[0] if kind else None, now)
                 found = self._db.execute(
                     "SELECT page_date, genre FROM urls WHERE canonical = ?", (canonical,)
                 ).fetchone()
@@ -260,32 +312,39 @@ class UrlIndex:
         page_date: date | None = None,
         genre: str | None = None,
         alias_of: str | None = None,
+        archived: bool | None = None,
     ) -> None:
         """Set the status of an indexed URL; the keyword fields, when given, replace theirs.
 
         TRANSIENT adds an attempt. A final status recorded for an alias is recorded for the
-        URL it is an alias of too, so the two hold one outcome and one document.
+        URL it is an alias of too, so the two hold one outcome and one document. ``archived``
+        (the outcome is the Wayback capture's) is set on this URL only.
         """
         row = self.row(canonical)
         if row is None:
             raise KeyError(f"not in the URL index: {canonical}")
         fields = (doc_id, text_sha256, _iso(page_date), genre)
         with self._db:
-            self._update(canonical, status, fields, alias_of)
+            self._update(canonical, status, fields, alias_of, archived)
             target = alias_of or row.alias_of
             if target and target != canonical and status not in _RETRYABLE:
-                self._update(target, status, fields, None)
+                self._update(target, status, fields, None, None)
 
     def _update(
-        self, canonical: str, status: FetchStatus, fields: tuple, alias_of: str | None
+        self,
+        canonical: str,
+        status: FetchStatus,
+        fields: tuple,
+        alias_of: str | None,
+        archived: bool | None,
     ) -> None:
         self._db.execute(
             "UPDATE urls SET status = ?, attempts = attempts + ?, doc_id = COALESCE(?, doc_id),"
             " text_sha256 = COALESCE(?, text_sha256), page_date = COALESCE(?, page_date),"
-            " genre = COALESCE(?, genre), alias_of = COALESCE(?, alias_of), updated = ?"
-            " WHERE canonical = ?",
-            (str(status), int(status is FetchStatus.TRANSIENT), *fields, alias_of, _now(),
-             canonical),
+            " genre = COALESCE(?, genre), alias_of = COALESCE(?, alias_of),"
+            " archived = COALESCE(?, archived), updated = ? WHERE canonical = ?",
+            (str(status), int(status is FetchStatus.TRANSIENT), *fields, alias_of,
+             None if archived is None else int(archived), _now(), canonical),
         )  # fmt: skip
 
     # -- reads --------------------------------------------------------------------------
@@ -300,12 +359,14 @@ class UrlIndex:
         methods = self._db.execute(
             "SELECT method FROM methods WHERE canonical = ?", (canonical,)
         ).fetchall()
-        c, url, source_id, status, attempts, d, page_d, genre, doc_id, sha, alias_of = found
+        (c, url, source_id, status, attempts, d, page_d, genre, doc_id, sha, alias_of, kind,
+         archived) = found  # fmt: skip
         return UrlRecord(
             canonical=c, url=url, source_id=source_id, status=FetchStatus(status),
             attempts=attempts, date=_date(d), page_date=_date(page_d), genre=genre,
             doc_id=doc_id, text_sha256=sha, alias_of=alias_of,
             methods=frozenset(DiscoveryMethod(m) for (m,) in methods),
+            date_kind=kind, archived=bool(archived),
         )  # fmt: skip
 
     @_locked
@@ -368,6 +429,17 @@ class UrlIndex:
         return dict(out)
 
 
+def _better_date(day: date, kind: str | None, old_day: date | None, old_kind: str | None) -> bool:
+    """Does ``day`` (of ``kind``) replace the stored date? A better kind, or an earlier
+    first capture."""
+    if old_day is None:
+        return True
+    new_rank, old_rank = date_kind_rank(kind), date_kind_rank(old_kind)
+    if new_rank != old_rank:
+        return new_rank < old_rank
+    return kind == "first_capture" and old_kind == "first_capture" and day < old_day
+
+
 def status_for(result: FetchResult) -> FetchStatus | None:
     """The index status of a fetch outcome; None if nothing is to be recorded.
 
@@ -399,12 +471,18 @@ class IndexedFetcher:
     """A PoliteFetcher that asks the URL index first and records what each fetch gave.
 
     URLs must be added to the index (with their source and method) before ``get``.
+    ``archive_sources``: the sources whose gone pages ``get_or_archived`` may fetch from the
+    Wayback Machine; only open ones (``is_open``) are kept.
     """
 
-    def __init__(self, fetcher: PoliteFetcher, index: UrlIndex) -> None:
+    def __init__(
+        self, fetcher: PoliteFetcher, index: UrlIndex, *, archive_sources: Iterable[Source] = ()
+    ) -> None:
         self.fetcher = fetcher
         self.index = index
         self._tried: set[str] = set()  # requested in this run: a transient failure waits
+        self._archive_open = frozenset(s.id for s in archive_sources if is_open(s))
+        self._archive: ArchiveClient | None = None
 
     def get(self, url: str) -> FetchResult | None:
         """The fetch result for ``url``, or None when it must not be requested.
@@ -418,11 +496,7 @@ class IndexedFetcher:
         if row is None:
             raise KeyError(f"add {url} to the URL index before fetching it")
         if canonical in self._tried or not self.index.should_fetch(canonical):
-            if row.status is not FetchStatus.OK:
-                return None
-            return self.fetcher.cached(url) or (
-                self.fetcher.cached(row.url) if row.url != url else None
-            )
+            return self._cached_page(row, url) if row.status is FetchStatus.OK else None
         result = self.fetcher.get(url)
         self._tried.add(canonical)
         status = status_for(result)
@@ -432,7 +506,87 @@ class IndexedFetcher:
             return result
         return self._merge_declared(row, url, result)
 
-    def _merge_declared(self, row: UrlRecord, url: str, result: FetchResult) -> FetchResult | None:
+    def get_or_archived(self, url: str) -> FetchResult | None:
+        """``get``; if the live page is gone, its earliest Wayback capture instead.
+
+        The archive is asked only when this call's live fetch gave 404 or 410 (GONE), the URL's
+        source is one of the open ``archive_sources``, and it was not asked before for this
+        URL. One CDX query
+        finds the capture; the raw capture is fetched through the PoliteFetcher and passes the
+        same checks as a live page (not free, challenge). The outcome is recorded under the
+        original URL with ``archived`` set: no capture leaves it GONE; a capture that fails a
+        check is skipped and recorded; an archive that stays overloaded makes it TRANSIENT,
+        so a later run tries again.
+        """
+        canonical = canonical_url(url)
+        row = self.index.row(canonical)
+        if row is None:
+            raise KeyError(f"add {url} to the URL index before fetching it")
+        if row.archived:
+            return self._cached_page(row, url) if row.status is FetchStatus.OK else None
+        result = self.get(url)
+        row = self.index.row(canonical)
+        assert row is not None
+        if row.status is not FetchStatus.GONE or row.source_id not in self._archive_open:
+            return result
+        # Only a page the site says is gone (404/410) in this call: a 401/403/451 is a refusal,
+        # and a capture of a refused page would work around it. A URL recorded GONE by an
+        # earlier call (status unknown now) is left as it is.
+        if result is None or result.status not in (404, 410):
+            return result
+        return self._from_archive(row, url, result)
+
+    def _from_archive(
+        self, row: UrlRecord, url: str, live: FetchResult | None
+    ) -> FetchResult | None:
+        if self._archive is None:
+            self._archive = ArchiveClient(self.fetcher)
+        try:
+            lookup = self._archive.get(wayback_lookup_url(url))
+            if lookup.outcome is not FetchOutcome.OK or lookup.html is None:
+                if lookup.status not in (404, 410):  # robots, challenge, another error
+                    log.info("archive lookup for %s: %s %s", url, lookup.outcome, lookup.status)
+                    return live
+                capture = None
+            else:
+                capture = parse_lookup(lookup.html)
+            if capture is None:
+                log.info("%s: gone, and no archived capture", url)
+                self.index.record(row.canonical, FetchStatus.GONE, archived=True)
+                return live
+            snap = self._archive.get(snapshot_url(*capture))
+        except ArchiveUnavailable as err:
+            if err.status == "transient":
+                self.index.record(row.canonical, FetchStatus.TRANSIENT)
+            return live
+        status = status_for(snap)
+        if status is None:  # the archive host challenged us earlier
+            return live
+        if status is FetchStatus.TRANSIENT:
+            self.index.record(row.canonical, status)
+            return snap
+        if status is not FetchStatus.OK or snap.html is None:
+            log.info("%s: archived capture skipped: %s", url, status)
+            self.index.record(row.canonical, status, archived=True)
+            return snap
+        log.info("%s: gone; archived capture %s used", url, capture[0])
+        return self._merge_declared(row, url, snap, archived=True)
+
+    def _cached_page(self, row: UrlRecord, url: str) -> FetchResult | None:
+        """The cached page of an OK URL (its archived capture if archived); never a request."""
+        urls = list(dict.fromkeys((url, row.url)))
+        if not row.archived:
+            return next((r for u in urls if (r := self.fetcher.cached(u)) is not None), None)
+        for u in urls:
+            lookup = self.fetcher.cached(wayback_lookup_url(u))
+            capture = parse_lookup(lookup.html) if lookup and lookup.html else None
+            if capture is not None:
+                return self.fetcher.cached(snapshot_url(*capture))
+        return None
+
+    def _merge_declared(
+        self, row: UrlRecord, url: str, result: FetchResult, *, archived: bool | None = None
+    ) -> FetchResult | None:
         """Record an OK fetch; honour a ``rel=canonical`` that names another canonical URL.
 
         The fetched URL becomes an alias of the declared one, which is recorded with the same
@@ -442,20 +596,20 @@ class IndexedFetcher:
         declared = _usable_canonical(declared_canonical(result.html or "", url), row.canonical)
         target = self.index.resolve(canonical_url(declared)) if declared else row.canonical
         if target == row.canonical:
-            self.index.record(row.canonical, FetchStatus.OK)
+            self.index.record(row.canonical, FetchStatus.OK, archived=archived)
             return result
         held = self.index.row(target)
         if held is not None and not self.index.should_fetch(target):
             log.info("%s declares %s, already fetched", url, target)
             self.index.record(
                 row.canonical, held.status, doc_id=held.doc_id, text_sha256=held.text_sha256,
-                page_date=held.page_date, genre=held.genre, alias_of=target,
+                page_date=held.page_date, genre=held.genre, alias_of=target, archived=archived,
             )  # fmt: skip
             return None
         target_url = held.url if held is not None else (declared or url)
         for method in row.methods:
             self.index.add(target_url, row.source_id, method, row.date)
-        self.index.record(row.canonical, FetchStatus.OK, alias_of=target)
+        self.index.record(row.canonical, FetchStatus.OK, alias_of=target, archived=archived)
         return result
 
 

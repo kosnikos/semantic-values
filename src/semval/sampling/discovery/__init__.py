@@ -18,8 +18,13 @@ __all__ = ["DateKind", "DiscoveredUrl", "Discovery"]
 #   precision the name gives (the first of the month or year when it names no day);
 # sampled_child = (depth only) the date of one article fetched from an otherwise undated child
 #   sitemap, given to all its undated URLs: an estimate;
+# first_capture = (archive discovery) the earliest capture of the URL in Wayback or Common
+#   Crawl: an upper bound on publication, usually within days for news; an estimate;
 # modified = a last-modified date (not the article's year); none = no date known.
-DateKind = Literal["published", "url_path", "sitemap", "sampled_child", "modified", "none"]
+# Best first: published, url_path, sitemap, sampled_child, first_capture (index.DATE_KIND_ORDER).
+DateKind = Literal[
+    "published", "url_path", "sitemap", "sampled_child", "first_capture", "modified", "none"
+]
 
 
 @dataclass(frozen=True)

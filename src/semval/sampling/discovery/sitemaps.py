@@ -419,12 +419,25 @@ def _path_date(path: str, custom: re.Pattern[str] | None) -> date | None:
         try:
             if {"year", "month"} <= groups.keys():  # a regex without a day: the 1st
                 day = int(groups["day"]) if groups.get("day") else 1
-                return date(int(groups["year"]), int(groups["month"]), day)
+                return date(int(groups["year"]), _month(groups["month"]), day)
             ymd = [int(g) for g in match.groups()]
             return date(*ymd) if len(ymd) == 3 else None
         except (ValueError, TypeError):
             continue
     return None
+
+
+_MONTH_NAMES = ("jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec")
+
+
+def _month(text: str) -> int:
+    """A month number from digits or an English name (``03``, ``mar``, ``March``)."""
+    if text.isdigit():
+        return int(text)
+    name = text[:3].lower()
+    if name not in _MONTH_NAMES:
+        raise ValueError(f"not a month: {text!r}")
+    return _MONTH_NAMES.index(name) + 1
 
 
 # /20240305/ with no separators.

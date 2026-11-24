@@ -1,11 +1,12 @@
 """Archive depth: how many opinion-type article URLs each source has per year. Source-agnostic.
 
-Discovery (method 2: sitemaps) finds every article URL a source lists in the window; each is
-added to the URL index with its method and date, and counted once per source (by canonical
-URL) in the year of its date. A date is the page's own (from an earlier fetch), else the
+Discovery (method 2: sitemaps; method 3: the Wayback and Common Crawl capture indexes) finds
+every article URL a source lists in the window; each is added to the URL index with its method
+and date, and counted once per source (by canonical URL) in the year of its date. A date is the page's own (from an earlier fetch), else the
 sitemap's publication date, a date in the URL path, or the period its archive sitemap is named
 for. A sitemap ``lastmod`` is when an entry last changed, not when it was published, so a URL
-with nothing better is counted as undated.
+with nothing better is counted as undated. A URL only an archive gives a date for (its earliest
+capture) is counted in that year as an estimate; a sitemap date always wins over it.
 
 Opinion URLs are told from the URL path by the source's ``include`` and ``genre_rules``. For
 sources whose URLs do not name the section (``opaque_urls``), and for a year where the rules
@@ -16,8 +17,12 @@ any other fetch, so they are never fetched again and count toward the pool. News
 counted but never fetched, except as part of such a sample.
 
 Sources run concurrently, one worker thread per group of sources sharing a host, each with its
-own PoliteFetcher (one HTTP cache), so the per-host delay and robots rules are as before. A
-rerun reads sitemaps from the cache and sampled pages from the index: it requests nothing twice.
+own PoliteFetcher (one HTTP cache), so the per-host delay and robots rules are as before.
+Archive requests all go to two hosts (web.archive.org, index.commoncrawl.org), so each archive
+method has one dedicated worker that asks for every source in turn and hands each source's
+URLs to its source worker; a source worker reads its sitemaps meanwhile and waits only for its
+own archive results. A rerun reads sitemaps and archive answers from the cache and sampled pages
+from the index: it requests nothing twice.
 
 The output is counts only (no URLs, no titles): ``data/depth/<date>-<methods>.json`` and the
 Markdown report rendered from it alone.
@@ -27,8 +32,8 @@ import hashlib
 import heapq
 import logging
 import re
-from collections.abc import Callable, Iterable, Iterator, Mapping, Sequence
-from concurrent.futures import ThreadPoolExecutor
+from collections.abc import Callable, Iterable, Mapping, Sequence
+from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import date
 from pathlib import Path
@@ -39,12 +44,22 @@ from pydantic import BaseModel, ConfigDict
 
 from semval.sampling.adapters import ADAPTERS, apply_politeness
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
+from semval.sampling.archive import ArchiveStatus
 from semval.sampling.article import MIN_TEXT_CHARS, NOT_SAMPLED
 from semval.sampling.crawl_config import CrawlConfig
 from semval.sampling.discovery import DiscoveredUrl
+from semval.sampling.discovery.archive_index import ArchiveIndexDiscovery
+from semval.sampling.discovery.commoncrawl import DEFAULT_CRAWLS_PER_YEAR, CommonCrawlDiscovery
 from semval.sampling.discovery.sitemaps import SitemapDiscovery
+from semval.sampling.discovery.wayback import WaybackDiscovery
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher
-from semval.sampling.index import DiscoveryMethod, FetchStatus, IndexedFetcher, UrlIndex
+from semval.sampling.index import (
+    DiscoveryMethod,
+    FetchStatus,
+    IndexedFetcher,
+    UrlIndex,
+    date_kind_rank,
+)
 from semval.sampling.urls import canonical_url
 from semval.sources import EXCLUDED_SOURCE_TYPES, USABLE_ACCESS, AccessLevel, Source, is_open
 
@@ -71,7 +86,9 @@ PARTIAL_PAYWALL: AccessLevel = "partial_paywall"
 # Depth also measures partial-paywall sources: URLs are counted, and sampled pages are checked
 # page by page (isAccessibleForFree). Whether they join the pool is the owner's call.
 DEPTH_ACCESS: frozenset[AccessLevel] = USABLE_ACCESS | {PARTIAL_PAYWALL}
-SUPPORTED_METHODS = (DiscoveryMethod.SITEMAP,)
+ARCHIVE_METHODS = (DiscoveryMethod.WAYBACK, DiscoveryMethod.COMMONCRAWL)
+SUPPORTED_METHODS = (DiscoveryMethod.SITEMAP, *ARCHIVE_METHODS)
+DEFAULT_METHODS = (DiscoveryMethod.SITEMAP,)
 ATTEMPTS_PER_PAGE = 3  # pages tried per page wanted in a year's sample
 BATCH = 1000  # discovered URLs added to the index per transaction
 DEFAULT_MAX_CHILD_DATES = 2000  # child-dating tries (article lookups) per source
@@ -96,6 +113,7 @@ class Bucket(BaseModel):
     sampled_opinion: int = 0  # of which opinion-type
     sitemap_dated: int = 0  # URLs dated by the period their archive sitemap is named for
     child_dated: int = 0  # URLs dated by one article of their child sitemap (an estimate)
+    capture_dated: int = 0  # URLs dated by their earliest archive capture (an estimate)
 
 
 class SourceDepth(BaseModel):
@@ -110,6 +128,8 @@ class SourceDepth(BaseModel):
     sitemaps_read: int = 0
     years: dict[int, Bucket] = {}
     undated: Bucket = Bucket()
+    archives: dict[str, ArchiveStatus] = {}  # per archive method run: how it went
+    archive_urls: dict[str, int] = {}  # per archive method: distinct URLs it found
 
     @property
     def partial_paywall(self) -> bool:
@@ -126,6 +146,7 @@ class DepthReport(BaseModel):
     until: date
     sample_per_year: int
     max_sitemaps_per_year: int
+    cc_crawls_per_year: int | None = None  # set when Common Crawl was asked
     sources: list[SourceDepth]
 
     @property
@@ -216,9 +237,9 @@ class _UrlRules:
 
 
 # How a counted URL got its year: its own date (sitemap publication date or URL path), the
-# period its archive sitemap is named for, the one article fetched from its child sitemap, or
-# its page's own date (a page fetched now or in an earlier run).
-Basis = Literal["own", "sitemap", "sampled_child", "page"]
+# period its archive sitemap is named for, the one article fetched from its child sitemap, its
+# earliest archive capture, or its page's own date (a page fetched now or in an earlier run).
+Basis = Literal["own", "sitemap", "sampled_child", "first_capture", "page"]
 
 
 @dataclass(order=True)
@@ -264,6 +285,7 @@ class _Tally:
     opinion: float = 0.0
     sitemap_dated: float = 0.0
     child_dated: float = 0.0
+    capture_dated: float = 0.0
     weighted: bool = False
     moved_judged: int = 0  # pages moved in by their own date, with a verdict
     moved_opinion: int = 0
@@ -283,6 +305,8 @@ class _Tally:
             self.sitemap_dated += w
         elif item.basis == "sampled_child":
             self.child_dated += w
+        elif item.basis == "first_capture":
+            self.capture_dated += w
         self.weighted |= item.weight != 1.0
         if sign > 0 and pool:
             self.pool_all.offer(item)
@@ -298,12 +322,14 @@ class _Judged:
 
 @dataclass(frozen=True)
 class _Move:
-    """A URL whose page date puts it in another bucket than its discovery date."""
+    """A URL whose page date (or, for an undated one, archive date) puts it in another bucket
+    than its discovery date."""
 
     item: _Seen
     old: int | None
     new: int | None | Literal[False]  # False: the page date is outside the window
     opinion: bool | None  # the page's verdict, if known
+    basis: Basis = "page"
 
 
 def _rank(canonical: str) -> int:
@@ -313,6 +339,23 @@ def _rank(canonical: str) -> int:
 def _trusted_date(found: DiscoveredUrl) -> date | None:
     """The discovery date if it is a publication date (not a lastmod)."""
     return found.date if found.date_kind in ("published", "url_path", "sitemap") else None
+
+
+def _better_found(a: DiscoveredUrl, b: DiscoveredUrl) -> bool:
+    """Is ``a``'s date better than ``b``'s (a better kind, or an earlier first capture)?"""
+    ra, rb = date_kind_rank(a.date_kind), date_kind_rank(b.date_kind)
+    if ra != rb:
+        return ra < rb
+    return a.date is not None and (b.date is None or a.date < b.date)
+
+
+@dataclass(frozen=True)
+class _ArchiveResult:
+    """What one archive method gave for one source."""
+
+    status: ArchiveStatus
+    urls: list[DiscoveredUrl] = field(default_factory=list)
+    requests: int = 0
 
 
 def _verdict(genre: str | None) -> bool | None:
@@ -329,6 +372,7 @@ class _Options:
     refresh_sitemaps: bool
     date_children: bool
     max_child_dates: int
+    cc_crawls_per_year: int = DEFAULT_CRAWLS_PER_YEAR
 
 
 class _SourceRun:
@@ -347,6 +391,7 @@ class _SourceRun:
         adapter: SourceAdapter | None,
         indexed: IndexedFetcher,
         opts: _Options,
+        archives: Mapping[DiscoveryMethod, "Future[_ArchiveResult]"] | None = None,
     ) -> None:
         assert src.crawl is not None
         self.src = src
@@ -363,6 +408,10 @@ class _SourceRun:
         self.child_dates = 0  # child sitemaps dated by one article
         self.child_tries = 0  # dating tries, failed ones too (capped by max_child_dates)
         self.child_requests = 0  # requests that dating took
+        self.archives = dict(archives or {})
+        self.archive_status: dict[str, ArchiveStatus] = {}
+        self.archive_urls: dict[str, int] = {}
+        self.undated_items: dict[int, _Seen] = {}  # undated URLs counted: an archive may date them
 
     def tally(self, year: int | None) -> _Tally:
         if year not in self.tallies:
@@ -378,44 +427,90 @@ class _SourceRun:
     def note_move(
         self, item: _Seen, old: int | None, page_date: date, opinion: bool | None
     ) -> None:
+        """A page's own date moves its URL; it overrides a move by archive date."""
         new = self.bucket_of(page_date)
-        if new != old:
-            self.moves.setdefault(item.canonical, _Move(item, old, new, opinion))
+        held = self.moves.get(item.canonical)
+        if held is not None and held.basis != "page":
+            del self.moves[item.canonical]
+            held = None
+        if held is None and new != old:
+            self.moves[item.canonical] = _Move(item, old, new, opinion)
 
     # -- discovery
 
-    def discoveries(self) -> Iterator[tuple[DiscoveryMethod, SitemapDiscovery]]:
-        for method in self.opts.methods:
-            if method is DiscoveryMethod.SITEMAP:
-                yield (
-                    method,
-                    SitemapDiscovery(
-                        refresh=self.opts.refresh_sitemaps,
-                        max_per_year=self.opts.max_sitemaps_per_year,
-                    ),
-                )
-            else:
-                raise ValueError(f"depth does not support discovery method {method}")
-
     def discover(self) -> None:
+        if DiscoveryMethod.SITEMAP in self.opts.methods:
+            self.discover_sitemaps()
+        archived: list[DiscoveredUrl] = []
+        for method, future in self.archives.items():
+            result = future.result()  # waits for the archive worker to reach this source
+            self.archive_status[str(method)] = result.status
+            self.archive_urls[str(method)] = len(result.urls)
+            archived += result.urls
+            log.info("%s: %s gave %d URLs (%s, %d requests)", self.src.id, method,
+                     len(result.urls), result.status, result.requests)  # fmt: skip
+        self.take_archive(archived)
+
+    def discover_sitemaps(self) -> None:
         # include narrows to opinion URLs; depth counts all URLs, so it applies include itself
         config = self.config.model_copy(update={"include": []})
-        for _, discovery in self.discoveries():
-            child: list[DiscoveredUrl] = []
-            found = discovery.discover(
-                self.src, config, self.indexed.fetcher, self.opts.since, self.opts.until
+        discovery = SitemapDiscovery(
+            refresh=self.opts.refresh_sitemaps, max_per_year=self.opts.max_sitemaps_per_year
+        )
+        child: list[DiscoveredUrl] = []
+        found = discovery.discover(
+            self.src, config, self.indexed.fetcher, self.opts.since, self.opts.until
+        )
+        for item in found:  # one sitemap's URLs come together: counted per child sitemap
+            if child and item.sitemap != child[-1].sitemap:
+                self.take_child(child)
+                child = []
+            child.append(item)
+        self.take_child(child)
+        self.sitemaps_read += discovery.sitemaps_read
+        log.info(
+            "%s: discovery done: %d sitemaps read, %d URLs (%d distinct)",
+            self.src.id, discovery.sitemaps_read, discovery.urls_found, len(self.seen),
+        )  # fmt: skip
+
+    def take_archive(self, items: list[DiscoveredUrl]) -> None:
+        """Index every URL the archive methods found; count those no sitemap gave.
+
+        Archive URLs come after the sitemaps', so a sitemap's date (any kind) is kept; an
+        undated sitemap URL takes its archive date (a move, overridden by a page's own date).
+        """
+        if not items:
+            return
+        known: dict[str, tuple[date | None, str | None]] = {}
+        for i in range(0, len(items), BATCH):
+            known |= self.index.add_many(
+                (d.url, self.src.id, d.method, d.date, d.date_kind) for d in items[i : i + BATCH]
             )
-            for item in found:  # one sitemap's URLs come together: counted per child sitemap
-                if child and item.sitemap != child[-1].sitemap:
-                    self.take_child(child)
-                    child = []
-                child.append(item)
-            self.take_child(child)
-            self.sitemaps_read += discovery.sitemaps_read
-            log.info(
-                "%s: discovery done: %d sitemaps read, %d URLs (%d distinct)",
-                self.src.id, discovery.sitemaps_read, discovery.urls_found, len(self.seen),
-            )  # fmt: skip
+        best: dict[str, DiscoveredUrl] = {}
+        for d in items:  # one URL, found by both methods: the better date
+            canonical = canonical_url(d.url)
+            if canonical not in best or _better_found(d, best[canonical]):
+                best[canonical] = d
+        for canonical, d in sorted(best.items()):
+            rank = _rank(canonical)
+            basis: Basis = "own" if d.date_kind == "url_path" else "first_capture"
+            if rank in self.seen:
+                undated = self.undated_items.pop(rank, None)
+                if undated is not None and d.date is not None:
+                    move = _Move(undated, None, self.bucket_of(d.date), None, basis)
+                    self.moves.setdefault(canonical, move)
+                continue
+            self.seen.add(rank)
+            year = self.bucket_of(d.date)
+            if year is False:
+                continue
+            candidate, opinion = self.rules.classify(d.url)
+            item = _Seen(rank, canonical, d.url, d.weight, candidate, opinion, basis)
+            self.tally(year).add(item)
+            page_date, genre = known.get(canonical, (None, None))
+            if page_date is not None:
+                self.note_move(item, year, page_date, _verdict(genre))
+        log.info("%s: %d distinct URLs with the archives", self.src.id, len(self.seen))
 
     def take_child(self, items: list[DiscoveredUrl]) -> None:
         """Index and count the URLs one sitemap listed."""
@@ -424,7 +519,8 @@ class _SourceRun:
         known: dict[str, tuple[date | None, str | None]] = {}
         for i in range(0, len(items), BATCH):
             known |= self.index.add_many(
-                (d.url, self.src.id, d.method, _trusted_date(d)) for d in items[i : i + BATCH]
+                (d.url, self.src.id, d.method, _trusted_date(d), d.date_kind)
+                for d in items[i : i + BATCH]
             )
         # Dating pages are taken only among URLs this child counts (not yet seen elsewhere), so
         # a page dates the child it is counted in, on every run.
@@ -450,6 +546,8 @@ class _SourceRun:
             candidate, opinion = self.rules.classify(d.url)
             item = _Seen(rank, canonical, d.url, d.weight, candidate, opinion, basis)
             self.tally(year).add(item)
+            if year is None:
+                self.undated_items[rank] = item
             page_date, genre = known.get(canonical, (None, None))
             if page_date is not None:
                 self.note_move(item, year, page_date, _verdict(genre))
@@ -551,13 +649,15 @@ class _SourceRun:
             self.tallies[move.old].add(move.item, sign=-1)
             if move.new is not False:
                 target = self.tally(move.new)
-                target.add(replace(move.item, basis="page"), pool=False)
+                target.add(replace(move.item, basis=move.basis), pool=False)
                 if move.opinion is not None:
                     target.moved_judged += 1
                     target.moved_opinion += move.opinion
         buckets: dict[int | None, Bucket] = {}
         for year, tally in self.tallies.items():
-            estimate = tally.weighted or round(tally.child_dated) > 0
+            estimate = (
+                tally.weighted or round(tally.child_dated) > 0 or round(tally.capture_dated) > 0
+            )
             bucket = Bucket(
                 urls=round(tally.urls),
                 urls_estimate=estimate,
@@ -565,6 +665,7 @@ class _SourceRun:
                 opinion_estimate=estimate,
                 sitemap_dated=round(tally.sitemap_dated),
                 child_dated=round(tally.child_dated),
+                capture_dated=round(tally.capture_dated),
             )
             if year in samples:
                 judged, opinion = samples[year]
@@ -585,8 +686,11 @@ class _SourceRun:
                 self.src.id, self.child_dates, self.child_requests,
             )  # fmt: skip
         undated = buckets.pop(None, Bucket())
-        status: Status = "ok" if self.sitemaps_read else "no sitemap"
-        return _source_depth(self.src, status, self.sitemaps_read, buckets, undated)
+        found = self.sitemaps_read or any(self.archive_urls.values())
+        status: Status = "ok" if found else "no sitemap"
+        result = _source_depth(self.src, status, self.sitemaps_read, buckets, undated)
+        result.archives, result.archive_urls = self.archive_status, self.archive_urls
+        return result
 
 
 def _source_depth(
@@ -610,14 +714,20 @@ def _source_depth(
 
 
 def _measure(
-    src: Source, adapter: SourceAdapter | None, indexed: IndexedFetcher, opts: _Options
+    src: Source,
+    adapter: SourceAdapter | None,
+    indexed: IndexedFetcher,
+    opts: _Options,
+    archives: Mapping[DiscoveryMethod, "Future[_ArchiveResult]"] | None = None,
 ) -> SourceDepth:
     if src.crawl is None:
         log.info("%s: no crawl block: no sitemap", src.id)
-        return _source_depth(src, "no sitemap")
+        result = _source_depth(src, "no sitemap")
+        result.archives = {str(m): "n/a" for m in archives or {}}
+        return result
     log.info("%s: depth started", src.id)
     try:
-        result = _SourceRun(src, adapter, indexed, opts).run()
+        result = _SourceRun(src, adapter, indexed, opts, archives).run()
     except Exception:  # one source's failure must not stop the other workers
         log.exception("%s: depth failed", src.id)
         return _source_depth(src, "error")
@@ -633,41 +743,89 @@ def run_depth(
     *,
     index: UrlIndex,
     fetcher_factory: Callable[[HostGate], PoliteFetcher],
-    methods: Sequence[DiscoveryMethod] = SUPPORTED_METHODS,
+    methods: Sequence[DiscoveryMethod] = DEFAULT_METHODS,
     sample_per_year: int = 5,
     max_sitemaps_per_year: int = 24,
     refresh_sitemaps: bool = False,
     date_children: bool = True,
     max_child_dates: int = DEFAULT_MAX_CHILD_DATES,
+    cc_crawls_per_year: int = DEFAULT_CRAWLS_PER_YEAR,
     countries: Sequence[str] | None = None,
     generated: date | None = None,
 ) -> DepthReport:
     """Measure ``sources``: one worker thread per host group, each with its own fetcher.
 
     ``fetcher_factory`` gets the run's ``HostGate``: fetchers made with it never request one
-    host at once, even a host no source names (a robots ``Sitemap:`` host, a CDN).
+    host at once, even a host no source names (a robots ``Sitemap:`` host, a CDN). Each archive
+    method in ``methods`` gets one more worker (see the module docstring).
     """
     unsupported = [m for m in methods if m not in SUPPORTED_METHODS]
     if unsupported:
         raise ValueError(f"depth does not support discovery methods {unsupported}")
+    methods = list(dict.fromkeys(methods))
     opts = _Options(
         since, until, tuple(methods), sample_per_year, max_sitemaps_per_year, refresh_sitemaps,
-        date_children, max_child_dates,
+        date_children, max_child_dates, cc_crawls_per_year,
     )  # fmt: skip
     gate = HostGate()
     results: dict[str, SourceDepth] = {}
+    archive_methods = [m for m in methods if m in ARCHIVE_METHODS]
+    futures: dict[str, dict[DiscoveryMethod, Future[_ArchiveResult]]] = {
+        s.id: {m: Future() for m in archive_methods} for s in sources
+    }
+
+    asked = [s for s in sources if s.crawl is not None and s.crawl.archive_prefixes]
+    for src in sources:  # resolved now: such a source never waits behind the others
+        if src not in asked:
+            for future in futures[src.id].values():
+                future.set_result(_ArchiveResult("n/a"))
+
+    def archive_work(method: DiscoveryMethod) -> None:
+        """Ask one archive for every source with archive prefixes in turn; hand each its
+        result."""
+        discovery = _archive_discovery(method, opts)
+        requests = 0
+        try:
+            fetcher = fetcher_factory(gate)
+            for src in asked:
+                assert src.crawl is not None
+                future = futures[src.id][method]
+                try:
+                    urls = list(discovery.discover(src, src.crawl, fetcher, since, until))
+                    future.set_result(_ArchiveResult(discovery.status, urls, discovery.requests))
+                except Exception:  # one source's failure must not stop the others
+                    log.exception("%s: %s failed", src.id, method)
+                    future.set_result(_ArchiveResult("error"))
+                requests += discovery.requests
+        except Exception:  # the worker itself failed: its sources are reported as errors
+            log.exception("%s: archive worker failed", method)
+        finally:
+            for per_source in futures.values():  # never leave a source worker waiting
+                if not per_source[method].done():
+                    per_source[method].set_result(_ArchiveResult("error"))
+            log.info("%s: done, %d requests", method, requests)
 
     def work(group: list[Source]) -> None:
         fetcher = fetcher_factory(gate)
         apply_politeness(fetcher, group)
         indexed = IndexedFetcher(fetcher, index)
         for src in group:
-            results[src.id] = _measure(src, adapters.get(src.id), indexed, opts)
+            results[src.id] = _measure(src, adapters.get(src.id), indexed, opts, futures[src.id])
 
     groups = host_groups(sources)
-    with ThreadPoolExecutor(max_workers=max(1, len(groups)), thread_name_prefix="depth") as pool:
+    # Two pools: source workers wait on archive results, so they must not hold the threads
+    # the archive workers need.
+    with (
+        ThreadPoolExecutor(
+            max_workers=max(1, len(archive_methods)), thread_name_prefix="archive"
+        ) as archive_pool,
+        ThreadPoolExecutor(max_workers=max(1, len(groups)), thread_name_prefix="depth") as pool,
+    ):
+        archive_jobs = [archive_pool.submit(archive_work, m) for m in archive_methods]
         for future in [pool.submit(work, g) for g in groups]:
             future.result()
+        for job in archive_jobs:
+            job.result()
     return DepthReport(
         generated=generated or date.today(),
         methods=[str(m) for m in methods],
@@ -678,8 +836,21 @@ def run_depth(
         until=until,
         sample_per_year=sample_per_year,
         max_sitemaps_per_year=max_sitemaps_per_year,
+        cc_crawls_per_year=(
+            cc_crawls_per_year if DiscoveryMethod.COMMONCRAWL in archive_methods else None
+        ),
         sources=[results[s.id] for s in sources],
     )
+
+
+def _archive_discovery(method: DiscoveryMethod, opts: _Options) -> ArchiveIndexDiscovery:
+    if method is DiscoveryMethod.WAYBACK:
+        return WaybackDiscovery(refresh=opts.refresh_sitemaps)
+    if method is DiscoveryMethod.COMMONCRAWL:
+        return CommonCrawlDiscovery(
+            refresh=opts.refresh_sitemaps, crawls_per_year=opts.cc_crawls_per_year
+        )
+    raise ValueError(f"not an archive method: {method}")
 
 
 # -- the report -------------------------------------------------------------------------------
@@ -739,10 +910,25 @@ def _markers(s: SourceDepth) -> str:
     return ", ".join(marks)
 
 
+def _archives_cell(s: SourceDepth) -> str:
+    """Per archive method: the URLs it found, or why it found none."""
+    cells = []
+    for method, status in s.archives.items():
+        if status == "ok":
+            cells.append(f"{method} {s.archive_urls.get(method, 0):,}")
+        elif status == "n/a":
+            cells.append(f"{method} n/a")
+        else:
+            cells.append(f"{method} **{status}**")
+    return "; ".join(cells)
+
+
 def _sources_table(report: DepthReport) -> list[str]:
+    archives = any(m in report.methods for m in map(str, ARCHIVE_METHODS))
     lines = [
-        "| Source | Country | Access | Adapter | Status | Sitemaps read | Opinion URLs | All URLs |",
-        "|---|---|---|---|---|---|---|---|",
+        "| Source | Country | Access | Adapter | Status | Sitemaps read | Opinion URLs | All URLs |"
+        + (" Archive URLs |" if archives else ""),
+        "|---|---|---|---|---|---|---|---|" + ("---|" if archives else ""),
     ]
     for s in report.sources:
         buckets = [*s.years.values(), s.undated]
@@ -753,6 +939,7 @@ def _sources_table(report: DepthReport) -> list[str]:
         lines.append(
             f"| [{s.id}](#{s.id}) | {s.country} | {access} | {s.adapter} | {status} "
             f"| {s.sitemaps_read:,} | {opinion} | {urls} |"
+            + (f" {_archives_cell(s)} |" if archives else "")
         )
     return lines
 
@@ -778,6 +965,8 @@ def _source_section(s: SourceDepth) -> list[str]:
             basis.append(f"{b.sitemap_dated:,} sitemap")
         if b.child_dated:
             basis.append(f"~{b.child_dated:,} child sample")
+        if b.capture_dated:
+            basis.append(f"~{b.capture_dated:,} first capture")
         lines.append(
             f"| {label} | {_cell(b.urls, b.urls_estimate)} "
             f"| {_cell(b.opinion, b.opinion_estimate)} | {sampled} | {'; '.join(basis)} |"
@@ -797,6 +986,8 @@ How to read the numbers:
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
 - **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
+- **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
+- **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
@@ -814,6 +1005,7 @@ def render_depth_md(report: DepthReport, json_path: Path | None = None) -> str:
             json_path=Path(json_path or DEFAULT_DEPTH_DIR / report.file_name).as_posix(),
             max_sitemaps=report.max_sitemaps_per_year,
             sample=report.sample_per_year,
+            cc_crawls=report.cc_crawls_per_year or "no",
         ),
         "## Totals by country and year",
         "",
