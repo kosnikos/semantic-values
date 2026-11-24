@@ -4,18 +4,23 @@ import json
 from datetime import date
 from pathlib import Path
 
-from conftest import make_source
+import pytest
+
+from conftest import bare, make_source
 from semval.cli import main
 from semval.sampling.adapters import adapters_for
 from semval.sampling.depth import (
+    THIN_THRESHOLD,
     Bucket,
     DepthReport,
+    LossRate,
     SourceDepth,
     depth_sources,
     host_groups,
     load_depth,
     render_depth_md,
     run_depth,
+    thin_years,
     write_depth,
 )
 from semval.sampling.fetch import HostGate, PoliteFetcher, Response
@@ -106,7 +111,7 @@ def test_counts_per_source_year(tmp_path: Path) -> None:
 
     (src,) = report.sources
     assert src.status == "ok"
-    assert src.years == {
+    assert bare(src.years) == {
         2023: Bucket(urls=3, opinion=1),
         2024: Bucket(urls=3, opinion=2),
     }
@@ -134,8 +139,8 @@ def test_undated_page_not_counted(tmp_path: Path) -> None:
     transport = CountingTransport({"https://a.test/s.xml": Response(200, body)})
     (src,) = measure(tmp_path, transport, [source(crawl=crawl)], date_children=False).sources
 
-    assert src.years == {2023: Bucket(urls=1, opinion=1), 2024: Bucket(urls=1, opinion=1)}
-    assert src.undated == Bucket(urls=2, opinion=2)
+    assert bare(src.years) == {2023: Bucket(urls=1, opinion=1), 2024: Bucket(urls=1, opinion=1)}
+    assert bare(src.undated) == Bucket(urls=2, opinion=2)
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         assert index.row("https://a.test/opinion/a").date is None  # lastmod is not stored
 
@@ -178,7 +183,7 @@ def test_year_with_no_url_classified_is_sampled(tmp_path: Path) -> None:
     transport = CountingTransport(pages)
     (src,) = measure(tmp_path, transport, [source(crawl=crawl)], sample_per_year=2).sources
 
-    assert src.years[2024] == Bucket(
+    assert bare(src.years[2024]) == Bucket(
         urls=3, opinion=3, opinion_estimate=True, sampled=2, sampled_opinion=2
     )
 
@@ -195,7 +200,9 @@ def test_capped_sitemaps_scale_counts_and_mark_estimate(tmp_path: Path) -> None:
     report = measure(tmp_path, transport, [source(crawl=crawl)], max_sitemaps_per_year=2)
 
     (src,) = report.sources
-    assert src.years[2024] == Bucket(urls=12, urls_estimate=True, opinion=12, opinion_estimate=True)
+    assert bare(src.years[2024]) == Bucket(
+        urls=12, urls_estimate=True, opinion=12, opinion_estimate=True
+    )
     assert src.sitemaps_read == 3  # the index and two of the four days
     assert "~12" in render_depth_md(report)
 
@@ -319,7 +326,7 @@ def test_urls_dated_by_their_sitemap_counted_in_its_year(tmp_path: Path) -> None
     }  # fmt: skip
     crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
     (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
-    assert src.years == {2023: Bucket(urls=1, opinion=1, sitemap_dated=1)}
+    assert bare(src.years) == {2023: Bucket(urls=1, opinion=1, sitemap_dated=1)}
     assert src.undated == Bucket()
 
 
@@ -373,7 +380,7 @@ def test_children_dated_by_one_article(tmp_path: Path) -> None:
     assert len([u for u in pages_calls(transport) if "/opinion/" in u]) == 3  # rerun: none
     assert second.model_dump_json() == first.model_dump_json()
     (src,) = first.sources
-    assert src.years == {
+    assert bare(src.years) == {
         2023: Bucket(urls=3, urls_estimate=True, opinion=3, opinion_estimate=True, child_dated=3),
         2024: Bucket(urls=3, urls_estimate=True, opinion=3, opinion_estimate=True, child_dated=3),
     }
@@ -427,3 +434,178 @@ def test_failed_child_dating_counts_toward_the_cap(tmp_path: Path) -> None:
     (src,) = measure(tmp_path, transport, [source(crawl=crawl)], max_child_dates=2).sources
     assert "https://a.test/opinion/b0" not in pages_calls(transport)
     assert src.undated.urls == 3
+
+
+# -- method comparison and thin years ---------------------------------------------------------
+
+
+def methods_report() -> DepthReport:
+    def src(sid: str, access: str, years: dict, loss: LossRate) -> SourceDepth:
+        return SourceDepth(
+            id=sid, name=sid, country="GB", access=access, adapter="generic", status="ok",
+            sitemaps_read=1, years=years, loss=loss,
+        )  # fmt: skip
+
+    def split(sitemap: int, archive: int, both: int) -> dict[str, int]:
+        return {"sitemap": sitemap, "archive": archive, "both": both}
+
+    return DepthReport(
+        generated=date(2026, 11, 24), methods=["sitemap", "wayback"], countries=["GB"],
+        since=SINCE, until=UNTIL, sample_per_year=5, max_sitemaps_per_year=24,
+        sources=[
+            src("gb-a", "free", {
+                2023: Bucket(urls=200, opinion=100, by_methods=split(60, 30, 10)),
+                2024: Bucket(urls=9, opinion=0, by_methods=split(0, 0, 0)),
+            }, LossRate(rate=0.5, basis="own", fetched=10, ok=5)),
+            src("gb-b", "free", {
+                2023: Bucket(urls=80, opinion=40, opinion_estimate=True,
+                             by_methods=split(40, 0, 0)),
+            }, LossRate(rate=0.2, basis="country median")),
+            src("gb-pp", "partial_paywall", {
+                2023: Bucket(urls=300, opinion=50, by_methods=split(50, 0, 0)),
+                2024: Bucket(urls=300, opinion=80, by_methods=split(80, 0, 0)),
+            }, LossRate(rate=0.3, basis="assumed")),
+        ],
+    )  # fmt: skip
+
+
+def test_method_gain_table() -> None:
+    md = render_depth_md(methods_report())
+    section = md[md.index("## Method comparison") : md.index("## Thin country-years")]
+    # 2023: sitemap only 60+40+50, archive only 30, both 10; the sitemaps found 150+10 = 160
+    assert "| 2023 | ~150 | ~30 | ~10 | +~30 (~19%) |" in section  # one estimate: all marked
+    assert "| 2024 | 80 | 0 | 0 | +0 (0%) |" in section
+    # no URL found by sitemap: no percentage
+    report = methods_report()
+    report.sources[0].years[2024] = Bucket(
+        urls=5, opinion=5, by_methods={"sitemap": 0, "archive": 5, "both": 0}
+    )
+    report.sources[2].years.pop(2024)
+    assert "| 2024 | 0 | 5 | 0 | +5 (n/a) |" in render_depth_md(report)
+    assert "archive only" in md  # the legend explains the columns
+
+
+def test_by_methods_come_from_the_index_and_scale(tmp_path: Path) -> None:
+    days = [f"https://a.test/sitemap-2024-03-{d:02d}.xml" for d in range(1, 5)]
+    pages = {"https://a.test/index.xml": Response(200, sitemapindex(*days))}
+    for d, loc in enumerate(days, start=1):
+        pages[loc] = Response(200, locs(*(
+            f"https://a.test/opinion/2024/03/{d:02d}/{i}" for i in range(3)
+        )))  # fmt: skip
+    crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:  # URLs an archive found earlier
+        for d in range(1, 5):
+            index.add(
+                f"https://a.test/opinion/2024/03/{d:02d}/0", "gb-test", DiscoveryMethod.WAYBACK
+            )
+    report = measure(
+        tmp_path, CountingTransport(pages), [source(crawl=crawl)], max_sitemaps_per_year=2
+    )
+    bucket = report.sources[0].years[2024]
+    assert bucket.opinion == 12 and bucket.opinion_estimate
+    assert bucket.by_methods is not None
+    assert sum(bucket.by_methods.values()) == 12  # scaled with the bucket
+    assert bucket.by_methods["archive"] == 0 and bucket.by_methods["both"] > 0
+
+
+def test_by_methods_sitemap_only_run(tmp_path: Path) -> None:
+    pages = {"https://a.test/s.xml": Response(200, locs(
+        "https://a.test/opinion/2023/01/05/a", "https://a.test/news/2023/01/06/b",
+    ))}  # fmt: skip
+    crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
+    (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
+    assert src.years[2023].by_methods == {"sitemap": 1, "archive": 0, "both": 0}
+
+
+def seed_fetched(tmp_path: Path, ok: int, lost: int) -> None:
+    """Pages of ``gb-test`` already fetched: ``ok`` opinion pages, ``lost`` gone ones."""
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for i in range(ok + lost):
+            c = index.add(f"https://a.test/opinion/seed/{i}", "gb-test", DiscoveryMethod.LISTING)
+            if i < ok:
+                index.record(c, FetchStatus.OK, page_date=date(2022, 2, 2), genre="opinion")
+            else:
+                index.record(c, FetchStatus.GONE)
+        c = index.add("https://a.test/opinion/seed/t", "gb-test", DiscoveryMethod.LISTING)
+        index.record(c, FetchStatus.TRANSIENT)  # not a loss
+        c = index.add("https://a.test/news/seed/n", "gb-test", DiscoveryMethod.LISTING)
+        index.record(c, FetchStatus.GONE)  # the URL rules call it news: not counted
+
+
+def test_thin_years_listed_with_expected_losses(tmp_path: Path) -> None:
+    seed_fetched(tmp_path, ok=7, lost=3)
+    body = locs(*(f"https://a.test/opinion/2023/03/01/p{i}" for i in range(60)))
+    crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
+    transport = CountingTransport({"https://a.test/s.xml": Response(200, body)})
+    report = measure(tmp_path, transport, [source(crawl=crawl)], date_children=False)
+
+    (src,) = report.sources
+    assert src.loss is not None and src.loss.rate == pytest.approx(0.3)
+    assert (src.loss.basis, src.loss.fetched, src.loss.ok) == ("own", 10, 7)
+    thin = {(t.country, t.year): t for t in thin_years(report)}
+    t2023 = thin[("GB", 2023)]
+    assert t2023.expected == pytest.approx(42) and t2023.shortfall == pytest.approx(8)
+    assert [s.id for s in t2023.sources] == ["gb-test"]
+    assert thin[("GB", 2024)].expected == 0
+    assert [t.year for t in thin_years(report)] == [2024, 2023]  # biggest shortfall first
+    md = render_depth_md(report)
+    assert "## Thin country-years" in md and "GB 2023" in md and "30%" in md
+
+
+def test_loss_rate_assumed_when_too_few_pages(tmp_path: Path) -> None:
+    seed_fetched(tmp_path, ok=2, lost=2)  # four fetched opinion pages: too few
+    crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
+    pages = {"https://a.test/s.xml": Response(200, locs("https://a.test/opinion/2023/03/01/p"))}
+    (src,) = measure(
+        tmp_path, CountingTransport(pages), [source(crawl=crawl)], date_children=False
+    ).sources
+    assert src.loss is not None and src.loss.basis == "assumed" and src.loss.rate == 0.3
+
+
+def test_loss_rate_country_median(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for sid, host, ok in (("gb-one", "a.test", 9), ("gb-two", "b.test", 5)):
+            for i in range(10):
+                c = index.add(f"https://{host}/opinion/seed/{i}", sid, DiscoveryMethod.LISTING)
+                if i < ok:
+                    index.record(c, FetchStatus.OK, page_date=date(2022, 2, 2), genre="opinion")
+                else:
+                    index.record(c, FetchStatus.NOT_FREE)
+    sources = [
+        source(sid, host, crawl={"sitemaps": [f"https://{host}/s.xml"], **OPINION_RULES})
+        for sid, host in (("gb-one", "a.test"), ("gb-two", "b.test"), ("gb-three", "c.test"))
+    ]
+    pages = {f"https://{h}.test/s.xml": Response(200, locs("https://x.test/a")) for h in "abc"}
+    report = measure(tmp_path, CountingTransport(pages), sources, date_children=False)
+    one, two, three = (s.loss for s in report.sources)
+    assert one is not None and two is not None and three is not None
+    assert (one.basis, one.rate) == ("own", pytest.approx(0.1))
+    assert (two.basis, two.rate) == ("own", pytest.approx(0.5))
+    assert (three.basis, three.rate) == ("country median", pytest.approx(0.3))
+
+
+def test_old_json_without_by_methods_renders(tmp_path: Path) -> None:
+    data = json.loads(sample_report().model_dump_json())
+    for s in data["sources"]:
+        s.pop("loss", None)
+        for b in [*s["years"].values(), s["undated"]]:
+            b.pop("by_methods", None)
+    path = tmp_path / "old.json"
+    path.write_text(json.dumps(data), encoding="utf-8")
+    md = render_depth_md(load_depth(path))
+    assert "## Method comparison" in md
+    assert "| 2023 | – | – | – | – |" in md
+    assert "## Thin country-years" in md
+
+
+def test_partial_paywall_excluded_from_main_thin_figure() -> None:
+    thin = {(t.country, t.year): t for t in thin_years(methods_report())}
+    # 2023: gb-a 100 x 0.5 + gb-b 40 x 0.8 = 82, not thin
+    assert ("GB", 2023) not in thin
+    t2024 = thin[("GB", 2024)]  # only the partial-paywall source has opinion URLs: 80 x 0.7
+    assert t2024.expected == 0 and t2024.with_partial_paywall == pytest.approx(56)
+    assert t2024.closes_gap and [s.id for s in t2024.partial_paywall_sources] == ["gb-pp"]
+    assert all(s.id != "gb-pp" for t in thin.values() for s in t.sources)
+    assert THIN_THRESHOLD == 50
+    md = render_depth_md(methods_report())
+    assert "with partial-paywall" in md.lower()

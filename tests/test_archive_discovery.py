@@ -14,7 +14,7 @@ from urllib.parse import parse_qs, urlsplit
 
 import pytest
 
-from conftest import make_source
+from conftest import bare, make_source
 from semval.sampling.adapters import adapters_for
 from semval.sampling.crawl_config import CrawlConfig
 from semval.sampling.depth import Bucket, render_depth_md, run_depth
@@ -640,7 +640,7 @@ def test_methods_merge_with_sitemap_in_index(tmp_path: Path) -> None:
             )  # fmt: skip
 
     first = measure([SM])
-    assert first.sources[0].undated == Bucket(urls=1, opinion=1)  # b: no date of its own
+    assert bare(first.sources[0].undated) == Bucket(urls=1, opinion=1)  # b: no date of its own
     report = measure([SM, WB, CC])
     assert transport.pages().count("https://a.test/s.xml") == 1  # sitemap work is cached
 
@@ -659,7 +659,7 @@ def test_methods_merge_with_sitemap_in_index(tmp_path: Path) -> None:
 
     measured, other = report.sources
     assert measured.status == "ok"
-    assert measured.years == {
+    assert bare(measured.years) == {
         2023: Bucket(urls=2, urls_estimate=True, opinion=2, opinion_estimate=True,
                      capture_dated=1),
         2024: Bucket(urls=2, urls_estimate=True, opinion=2, opinion_estimate=True,

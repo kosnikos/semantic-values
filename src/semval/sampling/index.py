@@ -27,7 +27,7 @@ import logging
 import sqlite3
 import threading
 from collections import Counter, defaultdict
-from collections.abc import Callable, Iterable
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
 from enum import StrEnum
@@ -457,6 +457,30 @@ class UrlIndex:
         for canonical, methods in found.items():
             out[years[canonical]][frozenset(methods)] += 1
         return dict(out)
+
+    @_locked
+    def methods_of(self, canonicals: Sequence[str]) -> dict[str, frozenset[DiscoveryMethod]]:
+        """Every discovery method that found each of the given URLs (those with none omitted)."""
+        found: dict[str, set[DiscoveryMethod]] = defaultdict(set)
+        for i in range(0, len(canonicals), 500):
+            chunk = canonicals[i : i + 500]
+            marks = ",".join("?" * len(chunk))
+            for canonical, method in self._db.execute(
+                f"SELECT canonical, method FROM methods WHERE canonical IN ({marks})", chunk
+            ):
+                found[canonical].add(DiscoveryMethod(method))
+        return {c: frozenset(m) for c, m in found.items()}
+
+    @_locked
+    def fetched_pages(self, source_id: str) -> list[tuple[str, FetchStatus, str | None]]:
+        """``(url, status, genre)`` of the source's pages that have been fetched for good:
+        not pending, not transient; aliases left out."""
+        rows = self._db.execute(
+            "SELECT url, status, genre FROM urls WHERE source_id = ? AND alias_of IS NULL"
+            " AND status NOT IN (?, ?)",
+            (source_id, FetchStatus.PENDING.value, FetchStatus.TRANSIENT.value),
+        ).fetchall()
+        return [(url, FetchStatus(status), genre) for url, status, genre in rows]
 
 
 def _better_date(day: date, kind: str | None, old_day: date | None, old_kind: str | None) -> bool:

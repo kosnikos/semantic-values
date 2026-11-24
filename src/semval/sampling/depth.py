@@ -31,7 +31,9 @@ Markdown report rendered from it alone.
 import hashlib
 import heapq
 import logging
+import math
 import re
+import statistics
 from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
@@ -67,14 +69,18 @@ __all__ = [
     "DEFAULT_DEPTH_DIR",
     "DEFAULT_REPORT",
     "DEPTH_ACCESS",
+    "THIN_THRESHOLD",
     "Bucket",
     "DepthReport",
+    "LossRate",
     "SourceDepth",
+    "ThinYear",
     "depth_sources",
     "host_groups",
     "load_depth",
     "render_depth_md",
     "run_depth",
+    "thin_years",
     "write_depth",
 ]
 
@@ -93,6 +99,17 @@ ATTEMPTS_PER_PAGE = 3  # pages tried per page wanted in a year's sample
 BATCH = 1000  # discovered URLs added to the index per transaction
 DEFAULT_MAX_CHILD_DATES = 2000  # child-dating tries (article lookups) per source
 _GENRES = frozenset(str(g) for g in Genre)
+THIN_THRESHOLD = 50  # a country-year with fewer expected fetchable opinion articles is thin
+MIN_LOSS_PAGES = 5  # fetched opinion pages a source needs for its own loss rate
+ASSUMED_LOSS = 0.3  # the loss rate of a source (and country) with no fetched page to go by
+# Statuses of a fetched opinion page that never reach the pool (TRANSIENT is not a loss:
+# the page is simply retried later; OUT_OF_SCOPE is not a verdict on the URL rules).
+LOSS_STATUSES = frozenset({
+    FetchStatus.NOT_FREE, FetchStatus.GONE, FetchStatus.CHALLENGE, FetchStatus.ROBOTS,
+    FetchStatus.PARSE_ERROR, FetchStatus.TOO_SHORT, FetchStatus.WRONG_GENRE,
+    FetchStatus.DUPLICATE_TEXT,
+})  # fmt: skip
+METHOD_KEYS = ("sitemap", "archive", "both")  # the sets of methods that found an opinion URL
 
 Status = Literal["ok", "no sitemap", "error"]
 
@@ -114,6 +131,20 @@ class Bucket(BaseModel):
     sitemap_dated: int = 0  # URLs dated by the period their archive sitemap is named for
     child_dated: int = 0  # URLs dated by one article of their child sitemap (an estimate)
     capture_dated: int = 0  # URLs dated by their earliest archive capture (an estimate)
+    # Opinion URLs by the methods that found them (sums to ``opinion``): "sitemap" only,
+    # "archive" only (wayback and/or commoncrawl), "both". None: a run before this was kept.
+    by_methods: dict[str, int] | None = None
+
+
+class LossRate(BaseModel):
+    """The share of a source's fetched opinion-URL pages that never reach the pool."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    rate: float
+    basis: Literal["own", "country median", "assumed"]
+    fetched: int = 0  # fetched pages the URL rules call opinion (the source's own)
+    ok: int = 0  # of which a usable opinion page
 
 
 class SourceDepth(BaseModel):
@@ -130,6 +161,7 @@ class SourceDepth(BaseModel):
     undated: Bucket = Bucket()
     archives: dict[str, ArchiveStatus] = {}  # per archive method run: how it went
     archive_urls: dict[str, int] = {}  # per archive method: distinct URLs it found
+    loss: LossRate | None = None
 
     @property
     def partial_paywall(self) -> bool:
@@ -291,6 +323,8 @@ class _Tally:
     moved_opinion: int = 0
     pool_all: _Pool = field(init=False)
     pool_candidates: _Pool = field(init=False)
+    # canonical URL -> net weight as [any, candidate, opinion]: split by method at the end
+    members: dict[str, list[float]] = field(default_factory=dict)
 
     def __post_init__(self) -> None:
         self.pool_all = _Pool(self.pool_size)
@@ -308,6 +342,10 @@ class _Tally:
         elif item.basis == "first_capture":
             self.capture_dated += w
         self.weighted |= item.weight != 1.0
+        held = self.members.setdefault(item.canonical, [0.0, 0.0, 0.0])
+        held[0] += w
+        held[1] += w * item.candidate
+        held[2] += w * bool(item.opinion)
         if sign > 0 and pool:
             self.pool_all.offer(item)
             if item.candidate:
@@ -356,6 +394,28 @@ class _ArchiveResult:
     status: ArchiveStatus
     urls: list[DiscoveredUrl] = field(default_factory=list)
     requests: int = 0
+
+
+def _method_class(methods: frozenset[DiscoveryMethod]) -> str:
+    """ "sitemap", "archive" (wayback and/or commoncrawl) or "both" for a URL's methods."""
+    archive = bool(methods & set(ARCHIVE_METHODS))
+    if archive and DiscoveryMethod.SITEMAP in methods:
+        return "both"
+    return "archive" if archive else "sitemap"
+
+
+def _scale_counts(weights: Mapping[str, float], total: int) -> dict[str, int]:
+    """Whole numbers in the proportions of ``weights`` that sum to ``total`` (largest
+    remainder)."""
+    weight_sum = sum(weights.values())
+    if weight_sum <= 0 or total <= 0:
+        return dict.fromkeys(weights, 0)
+    exact = {k: total * w / weight_sum for k, w in weights.items()}
+    counts = {k: int(v) for k, v in exact.items()}
+    by_remainder = sorted(exact, key=lambda k: exact[k] - counts[k], reverse=True)
+    for k in by_remainder[: total - sum(counts.values())]:
+        counts[k] += 1
+    return counts
 
 
 def _verdict(genre: str | None) -> bool | None:
@@ -638,6 +698,18 @@ class _SourceRun:
 
     # -- the result
 
+    def split_methods(self, tally: _Tally, which: int, total: int | None) -> dict[str, int] | None:
+        """``total`` opinion URLs split by the methods that found them (the index knows every
+        method of a URL), scaled like the bucket: ``which`` picks the weights counted."""
+        if total is None:
+            return None
+        live = {c: w[which] for c, w in tally.members.items() if w[which] > 1e-9}
+        found = self.index.methods_of(list(live))
+        weights = dict.fromkeys(METHOD_KEYS, 0.0)
+        for canonical, weight in live.items():
+            weights[_method_class(found.get(canonical, frozenset()))] += weight
+        return _scale_counts(weights, total)
+
     def run(self) -> SourceDepth:
         self.discover()
         samples = {
@@ -678,6 +750,10 @@ class _SourceRun:
                 bucket.opinion = round(base * opinion / judged) if judged else None
                 bucket.opinion_estimate = True
                 bucket.sampled, bucket.sampled_opinion = judged, opinion
+            # the opinion count is over the sample's base (candidates, or all URLs) if sampled
+            bucket.by_methods = self.split_methods(
+                tally, (1 if self.config.opaque_urls else 0) if judged >= 0 else 2, bucket.opinion
+            )
             if bucket.urls or bucket.sampled:
                 buckets[year] = bucket
         if self.child_dates:
@@ -828,6 +904,7 @@ def run_depth(
             future.result()
         for job in archive_jobs:
             job.result()
+    _set_loss_rates(sources, [results[s.id] for s in sources], index)
     return DepthReport(
         generated=generated or date.today(),
         methods=[str(m) for m in methods],
@@ -843,6 +920,47 @@ def run_depth(
         ),
         sources=[results[s.id] for s in sources],
     )
+
+
+def _own_loss(src: Source, index: UrlIndex) -> tuple[int, int]:
+    """``(fetched, ok)``: pages of ``src`` the URL rules call opinion that were fetched for
+    good, and those that gave a usable opinion page."""
+    if src.crawl is None:
+        return 0, 0
+    rules = _UrlRules(src.crawl)
+    fetched = ok = 0
+    for url, status, genre in index.fetched_pages(src.id):
+        if status is not FetchStatus.OK and status not in LOSS_STATUSES:
+            continue
+        if rules.classify(url)[1] is not True:
+            continue
+        fetched += 1
+        ok += status is FetchStatus.OK and genre in _GENRES
+    return fetched, ok
+
+
+def _set_loss_rates(
+    sources: Sequence[Source], results: Sequence[SourceDepth], index: UrlIndex
+) -> None:
+    """Each source's expected loss rate: its own where it has pages to go by, else its
+    country's median, else the assumed rate."""
+    own = {src.id: _own_loss(src, index) for src in sources}
+    rates: dict[str, list[float]] = {}
+    for res in results:
+        fetched, ok = own[res.id]
+        if fetched >= MIN_LOSS_PAGES:
+            rates.setdefault(res.country, []).append(1 - ok / fetched)
+    for res in results:
+        fetched, ok = own[res.id]
+        if fetched >= MIN_LOSS_PAGES:
+            res.loss = LossRate(rate=1 - ok / fetched, basis="own", fetched=fetched, ok=ok)
+        elif res.country in rates:
+            res.loss = LossRate(
+                rate=statistics.median(rates[res.country]), basis="country median",
+                fetched=fetched, ok=ok,
+            )  # fmt: skip
+        else:
+            res.loss = LossRate(rate=ASSUMED_LOSS, basis="assumed", fetched=fetched, ok=ok)
 
 
 def _archive_discovery(method: DiscoveryMethod, opts: _Options) -> ArchiveIndexDiscovery:
@@ -903,6 +1021,155 @@ def _country_table(report: DepthReport) -> list[str]:
     return lines
 
 
+_MISSING = "–"  # a figure an older depth file does not hold
+
+
+def _method_counts(buckets: list[Bucket]) -> tuple[dict[str, int], bool] | None:
+    """Summed opinion URLs by method, and whether any is an estimate; None if unknown."""
+    if not buckets or any(b.by_methods is None for b in buckets):
+        return None
+    total = dict.fromkeys(METHOD_KEYS, 0)
+    for b in buckets:
+        for key in METHOD_KEYS:
+            total[key] += (b.by_methods or {}).get(key, 0)
+    return total, any(b.opinion_estimate for b in buckets)
+
+
+def _gain(archive: int, found_by_sitemap: int, estimate: bool) -> str:
+    mark = "~" if estimate else ""
+    share = f"{mark}{100 * archive / found_by_sitemap:.0f}%" if found_by_sitemap else "n/a"
+    return f"+{mark}{archive:,} ({share})"
+
+
+def _method_cells(buckets: list[Bucket]) -> list[str]:
+    """Sitemap only, archive only, both, and the gain of the archives over the sitemaps."""
+    counts = _method_counts(buckets)
+    if counts is None:
+        return [_MISSING] * 4
+    n, estimate = counts
+    return [
+        *(_cell(n[key], estimate) for key in METHOD_KEYS),
+        _gain(n["archive"], n["sitemap"] + n["both"], estimate),
+    ]
+
+
+def _method_table(report: DepthReport) -> list[str]:
+    header = ["Year"]
+    for c in report.countries:
+        header += [f"{c} sitemap only", f"{c} archive only", f"{c} both", f"{c} archive gain"]
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    rows: list[tuple[str, Callable[[SourceDepth], list[Bucket]]]] = [
+        (str(y), lambda s, y=y: [b] if (b := s.years.get(y)) is not None else [])
+        for y in range(report.since.year, report.until.year + 1)
+    ]
+    rows.append(("all years", lambda s: list(s.years.values())))
+    for label, pick in rows:
+        cells = [label]
+        for c in report.countries:
+            srcs = [s for s in report.sources if s.country == c and s.status == "ok"]
+            cells += _method_cells([b for s in srcs for b in pick(s)])
+        lines.append("| " + " | ".join(cells) + " |")
+    return lines
+
+
+@dataclass(frozen=True)
+class Contribution:
+    """What one source adds to a country-year's expected fetchable opinion articles."""
+
+    id: str
+    opinion: int
+    loss: LossRate
+    estimate: bool
+
+    @property
+    def expected(self) -> float:
+        return self.opinion * (1 - self.loss.rate)
+
+
+@dataclass(frozen=True)
+class ThinYear:
+    country: str
+    year: int
+    sources: list[Contribution]  # free sources: they make up ``expected``
+    partial_paywall_sources: list[Contribution]  # listed, never counted in ``expected``
+
+    @property
+    def expected(self) -> float:
+        return sum(c.expected for c in self.sources)
+
+    @property
+    def with_partial_paywall(self) -> float:
+        return self.expected + sum(c.expected for c in self.partial_paywall_sources)
+
+    @property
+    def shortfall(self) -> float:
+        return THIN_THRESHOLD - self.expected
+
+    @property
+    def closes_gap(self) -> bool:
+        return self.with_partial_paywall >= THIN_THRESHOLD
+
+
+def thin_years(report: DepthReport) -> list[ThinYear]:
+    """Country-years whose expected fetchable opinion articles (opinion URLs of the open
+    sources, less their expected losses; estimates at face value; undated URLs never) are
+    under ``THIN_THRESHOLD``, biggest shortfall first. Partial-paywall sources are listed
+    apart and do not count toward the expected figure."""
+    thin = []
+    for country in report.countries:
+        for year in range(report.since.year, report.until.year + 1):
+            free: list[Contribution] = []
+            paywalled: list[Contribution] = []
+            for s in report.sources:
+                bucket = s.years.get(year)
+                if s.country != country or s.status != "ok" or not (bucket and bucket.opinion):
+                    continue
+                loss = s.loss or LossRate(rate=ASSUMED_LOSS, basis="assumed")
+                found = Contribution(s.id, bucket.opinion, loss, bucket.opinion_estimate)
+                (paywalled if s.partial_paywall else free).append(found)
+            entry = ThinYear(country, year, free, paywalled)
+            if entry.expected < THIN_THRESHOLD:
+                thin.append(entry)
+    return sorted(thin, key=lambda t: (-t.shortfall, t.country, t.year))
+
+
+def _contributions(items: list[Contribution]) -> str:
+    def one(c: Contribution) -> str:
+        why = "" if c.loss.basis == "own" else f", {c.loss.basis}"
+        return (
+            f"{c.id} {math.floor(c.expected):,} of {_cell(c.opinion, c.estimate)} "
+            f"({c.loss.rate:.0%} lost{why})"
+        )
+
+    return "; ".join(one(c) for c in items)
+
+
+def _thin_section(report: DepthReport) -> list[str]:
+    thin = thin_years(report)
+    if not thin:
+        return [f"No country-year is thin: each is expected to give {THIN_THRESHOLD} or more.", ""]
+    lines = [
+        (
+            f"{len(thin)} country-year(s) are expected to give fewer than {THIN_THRESHOLD} "
+            "fetchable opinion articles, biggest shortfall first."
+        ),
+        "",
+        (
+            "| Country-year | Expected fetchable | Shortfall | With partial-paywall sources "
+            "| Closes the gap? | Contributing sources | Partial-paywall sources (not counted) |"
+        ),
+        "|---|---|---|---|---|---|---|",
+    ]
+    for t in thin:
+        lines.append(
+            f"| {t.country} {t.year} | {math.floor(t.expected):,} | {math.ceil(t.shortfall):,} "
+            f"| {math.floor(t.with_partial_paywall):,} | {'yes' if t.closes_gap else 'no'} "
+            f"| {_contributions(t.sources)} | {_contributions(t.partial_paywall_sources)} |"
+        )
+    lines.append("")
+    return lines
+
+
 def _markers(s: SourceDepth) -> str:
     marks = []
     if s.partial_paywall:
@@ -925,12 +1192,20 @@ def _archives_cell(s: SourceDepth) -> str:
     return "; ".join(cells)
 
 
+def _loss_cell(s: SourceDepth) -> str:
+    if s.loss is None:
+        return _MISSING
+    basis = "" if s.loss.basis == "own" else f" ({s.loss.basis})"
+    return f"{s.loss.rate:.0%}{basis}"
+
+
 def _sources_table(report: DepthReport) -> list[str]:
     archives = any(m in report.methods for m in map(str, ARCHIVE_METHODS))
     lines = [
         "| Source | Country | Access | Adapter | Status | Sitemaps read | Opinion URLs | All URLs |"
-        + (" Archive URLs |" if archives else ""),
-        "|---|---|---|---|---|---|---|---|" + ("---|" if archives else ""),
+        + (" Archive URLs |" if archives else "")
+        + " Expected loss |",
+        "|---|---|---|---|---|---|---|---|" + ("---|" if archives else "") + "---|",
     ]
     for s in report.sources:
         buckets = [*s.years.values(), s.undated]
@@ -942,6 +1217,7 @@ def _sources_table(report: DepthReport) -> list[str]:
             f"| [{s.id}](#{s.id}) | {s.country} | {access} | {s.adapter} | {status} "
             f"| {s.sitemaps_read:,} | {opinion} | {urls} |"
             + (f" {_archives_cell(s)} |" if archives else "")
+            + f" {_loss_cell(s)} |"
         )
     return lines
 
@@ -956,8 +1232,11 @@ def _source_section(s: SourceDepth) -> list[str]:
         lines += ["Not measured: " + s.status + ".", ""]
         return lines
     lines += [
-        "| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by |",
-        "|---|---|---|---|---|",
+        (
+            "| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by "
+            "| Sitemap only | Archive only | Both |"
+        ),
+        "|---|---|---|---|---|---|---|---|",
     ]
     rows = [(str(y), b) for y, b in sorted(s.years.items())] + [("undated", s.undated)]
     for label, b in rows:
@@ -971,7 +1250,8 @@ def _source_section(s: SourceDepth) -> list[str]:
             basis.append(f"~{b.capture_dated:,} first capture")
         lines.append(
             f"| {label} | {_cell(b.urls, b.urls_estimate)} "
-            f"| {_cell(b.opinion, b.opinion_estimate)} | {sampled} | {'; '.join(basis)} |"
+            f"| {_cell(b.opinion, b.opinion_estimate)} | {sampled} | {'; '.join(basis)} "
+            f"| {' | '.join(_method_cells([b])[:3])} |"
         )
     lines.append("")
     return lines
@@ -993,6 +1273,9 @@ How to read the numbers:
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
+- **Method comparison**: opinion URLs found by the sitemaps only (*sitemap only*), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the sitemaps found (sitemap only + both); `n/a` when the sitemaps found none. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. The methods of a URL are all those the URL index has recorded, including earlier runs.
+- **Expected loss**: the share of a source's fetched opinion-URL pages that never reach the pool (not free, gone, challenge, robots, parse error, too short, wrong genre, duplicate text; transient failures are not counted). It comes from the pages already fetched (parse checks, samples, child dating). With fewer than {min_pages} such pages the country's median is used (*country median*); with no data at all, {assumed:.0%} (*assumed*).
+- **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under {threshold} is thin. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
 """
 
 
@@ -1008,11 +1291,24 @@ def render_depth_md(report: DepthReport, json_path: Path | None = None) -> str:
             max_sitemaps=report.max_sitemaps_per_year,
             sample=report.sample_per_year,
             cc_crawls=report.cc_crawls_per_year or "no",
+            missing=_MISSING,
+            min_pages=MIN_LOSS_PAGES,
+            assumed=ASSUMED_LOSS,
+            threshold=THIN_THRESHOLD,
         ),
         "## Totals by country and year",
         "",
         *_country_table(report),
         "",
+        "## Method comparison",
+        "",
+        "Opinion URLs by the methods that found them, all open and partial-paywall sources.",
+        "",
+        *_method_table(report),
+        "",
+        "## Thin country-years",
+        "",
+        *_thin_section(report),
         "## Sources",
         "",
         *_sources_table(report),

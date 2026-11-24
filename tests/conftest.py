@@ -65,3 +65,10 @@ def write_framework(
         doc["levels"] = levels
     path.write_text(yaml.safe_dump(doc), encoding="utf-8")
     return path
+
+
+def bare(counts):
+    """A depth Bucket (or a dict of them) without its method split, to compare counts alone."""
+    if isinstance(counts, dict):
+        return {k: bare(v) for k, v in counts.items()}
+    return counts.model_copy(update={"by_methods": None})
