@@ -260,3 +260,19 @@ def test_committed_samples_have_no_titles() -> None:
             assert "title" not in d, (path.name, d["id"])
             if d["country"] != NO_COUNTRY:  # news documents keep a title hash
                 assert Document(**d).title_sha256, (path.name, d["id"])
+
+
+def test_collect_applies_crawl_min_delay(tmp_path: Path) -> None:
+    sleeps: list[float] = []
+
+    class RecordingClock(NoClock):
+        def sleep(self, seconds: float) -> None:
+            sleeps.append(seconds)
+
+    crawl = {"min_delay_s": 30}
+    kw = setup(tmp_path, [make_source(id="gr-a", url="https://a.test/", crawl=crawl)])
+    kw["fetcher"].clock = RecordingClock()
+    adapters = {"gr-a": FakeAdapter("gr-a", "a.test", 2)}
+    collect_sample(["gr-a"], 1, SINCE, UNTIL, name="t", adapters=adapters, **kw)
+    assert sleeps
+    assert min(sleeps) >= 30  # every wait on a.test uses the raised delay, not the 5 s default

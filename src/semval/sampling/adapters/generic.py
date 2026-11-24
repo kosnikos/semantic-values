@@ -130,8 +130,20 @@ class DelayRaiser(Protocol):
     def raise_host_delay(self, host_url: str, seconds: float) -> None: ...
 
 
+def _hosts(source: Source, config: CrawlConfig) -> list[str]:
+    """``scheme://host`` of the source's home URL and of each sitemap, deduplicated, in order."""
+    out: list[str] = []
+    for url in [str(source.url), *(str(u) for u in config.sitemaps)]:
+        parts = urlsplit(url)
+        host = f"{parts.scheme}://{parts.netloc}"
+        if host not in out:
+            out.append(host)
+    return out
+
+
 def apply_politeness(fetcher: DelayRaiser, sources: Iterable[Source]) -> None:
-    """Apply each source's ``crawl.min_delay_s`` to its home host (spec section 5, R6)."""
+    """Apply each source's ``crawl.min_delay_s`` to its home and sitemap hosts (spec §5, R6)."""
     for src in sources:
         if src.crawl is not None and src.crawl.min_delay_s is not None:
-            fetcher.raise_host_delay(str(src.url), src.crawl.min_delay_s)
+            for host in _hosts(src, src.crawl):
+                fetcher.raise_host_delay(host, src.crawl.min_delay_s)

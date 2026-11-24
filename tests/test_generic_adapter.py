@@ -258,4 +258,25 @@ def test_apply_politeness_uses_source_host(tmp_path: Path) -> None:
     default = Source(**make_source(id="b-src", url="https://b.test/", crawl=CrawlConfig()))
     plain = Source(**make_source(id="c-src", url="https://c.test/"))
     apply_politeness(Spy(), [slow, default, plain])  # type: ignore[arg-type]
-    assert calls == [("https://a.test/", 12)]
+    assert calls == [("https://a.test", 12)]
+
+
+def test_apply_politeness_covers_sitemap_hosts() -> None:
+    calls: list[tuple[str, float]] = []
+
+    class Spy:
+        def raise_host_delay(self, host_url: str, seconds: float) -> None:
+            calls.append((host_url, seconds))
+
+    crawl = CrawlConfig(
+        min_delay_s=9,
+        sitemaps=[
+            "https://www.a.test/sitemap-1.xml",
+            "https://www.a.test/sitemap-2.xml",
+            "https://cdn.a.test/news.xml",
+            "https://a.test/other.xml",
+        ],
+    )
+    src = Source(**make_source(id="a-src", url="https://a.test/home", crawl=crawl))
+    apply_politeness(Spy(), [src])  # type: ignore[arg-type]
+    assert calls == [("https://a.test", 9), ("https://www.a.test", 9), ("https://cdn.a.test", 9)]

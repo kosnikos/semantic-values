@@ -17,7 +17,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict
 
-from semval.sampling.adapters import adapters_for
+from semval.sampling.adapters import adapters_for, apply_politeness
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
 from semval.sampling.article import MIN_TEXT_CHARS
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher, RequestBudgetExceeded
@@ -283,6 +283,7 @@ def collect_sample(
     adapters = adapters if adapters is not None else adapters_for(registry)
     sources = usable_sources(source_ids, registry, adapters)
     fetcher = fetcher or PoliteFetcher()
+    apply_politeness(fetcher, sources)  # per-source crawl.min_delay_s (never lowers a delay)
     indexed = IndexedFetcher(fetcher, index if index is not None else UrlIndex())
     by_country: dict[str, list[Source]] = defaultdict(list)
     for src in sources:
