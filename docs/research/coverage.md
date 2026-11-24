@@ -19,7 +19,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | GR | 1 | 1 | 3 | 7 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
-| GB | 0 | 0 | 4 | 11 |
+| GB | 0 | 0 | 9 | 23 |
 
 ## Usable and not opted out
 
@@ -38,7 +38,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | GR | 1 | 1 | 3 | 7 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
-| GB | 0 | 0 | 3 | 10 |
+| GB | 0 | 0 | 8 | 22 |
 
 ## Open questions
 
@@ -64,6 +64,26 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-mirror: per_text_publish_allowed
 - gb-manchester-evening-news: per_text_publish_allowed
 - gb-ok-magazine: per_text_publish_allowed
+- gb-huffpost-uk: llm_api_allowed, tdm_opt_out
+- gb-metro: per_text_publish_allowed
+- gb-express: per_text_publish_allowed
+- gb-irish-news: llm_api_allowed, tdm_opt_out
+- gb-big-issue: llm_api_allowed, per_text_publish_allowed
+- gb-capx: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-spiked: llm_api_allowed
+- gb-byline-times: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-labourlist: llm_api_allowed, per_text_publish_allowed
+- gb-walesonline: per_text_publish_allowed
+- gb-new-statesman: llm_api_allowed, tdm_opt_out
+- gb-spectator: llm_api_allowed, tdm_opt_out
+- gb-herald-scotland: llm_api_allowed, tdm_opt_out
+- gb-the-national-scot: llm_api_allowed, tdm_opt_out
+- gb-the-critic: llm_api_allowed, tdm_opt_out
+- gb-the-sun: tdm_opt_out
+- gb-morning-star: llm_api_allowed, per_text_publish_allowed
+- gb-tribune: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-conservativehome: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-daily-star: per_text_publish_allowed
 - gr-nlg-efimeris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kathimerini-historical-archive: llm_api_allowed, per_text_publish_allowed, restriction_scope
 - gr-kathimerini-website: llm_api_allowed, per_text_publish_allowed
