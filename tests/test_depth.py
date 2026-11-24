@@ -473,15 +473,15 @@ def test_method_gain_table() -> None:
     md = render_depth_md(methods_report())
     section = md[md.index("## Method comparison") : md.index("## Thin country-years")]
     # 2023: sitemap only 60+40+50, archive only 30, both 10; the sitemaps found 150+10 = 160
-    assert "| 2023 | ~150 | ~30 | ~10 | +~30 (~19%) |" in section  # one estimate: all marked
-    assert "| 2024 | 80 | 0 | 0 | +0 (0%) |" in section
+    assert "| 2023 | ~150 | ~30 | ~10 | ~190 | +~30 (~19%) |" in section  # one estimate: all marked
+    assert "| 2024 | 80 | 0 | 0 | 80 | +0 (0%) |" in section
     # no URL found by sitemap: no percentage
     report = methods_report()
     report.sources[0].years[2024] = Bucket(
         urls=5, opinion=5, by_methods={"sitemap": 0, "archive": 5, "both": 0}
     )
     report.sources[2].years.pop(2024)
-    assert "| 2024 | 0 | 5 | 0 | +5 (n/a) |" in render_depth_md(report)
+    assert "| 2024 | 0 | 5 | 0 | 5 | +5 (n/a) |" in render_depth_md(report)
     assert "archive only" in md  # the legend explains the columns
 
 
@@ -609,3 +609,51 @@ def test_partial_paywall_excluded_from_main_thin_figure() -> None:
     assert THIN_THRESHOLD == 50
     md = render_depth_md(methods_report())
     assert "with partial-paywall" in md.lower()
+
+
+def seed_opaque(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for i, status in enumerate(
+            [FetchStatus.OK] * 3
+            + [FetchStatus.GONE, FetchStatus.NOT_FREE]
+            + [FetchStatus.WRONG_GENRE] * 4  # judged not opinion: the share covers it
+            + [FetchStatus.TRANSIENT]
+        ):
+            c = index.add(f"https://a.test/p/{i}", "gb-test", DiscoveryMethod.LISTING)
+            index.record(c, status, genre="opinion" if status is FetchStatus.OK else None)
+
+
+def test_opaque_source_gets_a_measured_loss_rate(tmp_path: Path) -> None:
+    seed_opaque(tmp_path)
+    crawl = {"sitemaps": ["https://a.test/s.xml"], "opaque_urls": True}
+    pages = {"https://a.test/s.xml": Response(200, locs())}
+    (src,) = measure(
+        tmp_path, CountingTransport(pages), [source(crawl=crawl)], date_children=False
+    ).sources
+    assert src.loss is not None and src.loss.basis == "own"
+    assert (src.loss.fetched, src.loss.ok) == (5, 3)  # 3 ok of 5; wrong genre, transient out
+    assert src.loss.rate == pytest.approx(0.4)
+
+
+def test_non_opaque_loss_ignores_pages_the_rules_call_news(tmp_path: Path) -> None:
+    seed_fetched(tmp_path, ok=5, lost=0)  # five good opinion pages; plus a news GONE page
+    crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
+    pages = {"https://a.test/s.xml": Response(200, locs("https://a.test/opinion/2023/03/01/p"))}
+    (src,) = measure(
+        tmp_path, CountingTransport(pages), [source(crawl=crawl)], date_children=False
+    ).sources
+    assert src.loss is not None and src.loss.rate == 0 and src.loss.fetched == 5
+
+
+def test_method_split_keeps_a_bounded_sample(tmp_path: Path, monkeypatch) -> None:
+    from semval.sampling import depth
+
+    monkeypatch.setattr(depth, "MEMBERS_CAP", 3)
+    pages = {"https://a.test/s.xml": Response(200, locs(
+        *(f"https://a.test/opinion/2023/01/05/p{i}" for i in range(12)),
+        *(f"https://a.test/news/2023/01/05/n{i}" for i in range(20)),
+    ))}  # fmt: skip
+    crawl = {"sitemaps": ["https://a.test/s.xml"], **OPINION_RULES}
+    (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
+    assert src.years[2023].opinion == 12
+    assert src.years[2023].by_methods == {"sitemap": 12, "archive": 0, "both": 0}

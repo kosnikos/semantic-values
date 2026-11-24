@@ -287,6 +287,32 @@ class _Seen:
     basis: Basis = field(default="own", compare=False)
 
 
+MEMBERS_CAP = 5000  # URLs per bucket kept to split its count by method (lowest ranks)
+
+
+class _Members:
+    """Net weight of the ``cap`` URLs of lowest rank offered: a fixed, spread sample whose
+    method split stands for the whole bucket (exact while the bucket has at most ``cap``)."""
+
+    def __init__(self, cap: int) -> None:
+        self.cap = cap
+        self.weights: dict[str, float] = {}
+        self._heap: list[tuple[int, str]] = []  # (-rank, canonical) of the kept URLs
+
+    def add(self, item: "_Seen", w: float) -> None:
+        if item.canonical in self.weights:
+            self.weights[item.canonical] += w
+        elif w > 0 and self.cap > 0:
+            if len(self._heap) >= self.cap:
+                if item.rank >= -self._heap[0][0]:
+                    return
+                _, gone = heapq.heapreplace(self._heap, (-item.rank, item.canonical))
+                del self.weights[gone]
+            else:
+                heapq.heappush(self._heap, (-item.rank, item.canonical))
+            self.weights[item.canonical] = w
+
+
 class _Pool:
     """The ``size`` URLs of lowest rank seen (a bounded max-heap)."""
 
@@ -323,12 +349,18 @@ class _Tally:
     moved_opinion: int = 0
     pool_all: _Pool = field(init=False)
     pool_candidates: _Pool = field(init=False)
-    # canonical URL -> net weight as [any, candidate, opinion]: split by method at the end
-    members: dict[str, list[float]] = field(default_factory=dict)
+    # bounded samples of the URLs the method split reads: opinion URLs; candidate URLs (opaque
+    # sources); any URL (a year sampled for its opinion share)
+    members_opinion: _Members = field(init=False)
+    members_candidate: _Members = field(init=False)
+    members_all: _Members = field(init=False)
 
     def __post_init__(self) -> None:
         self.pool_all = _Pool(self.pool_size)
         self.pool_candidates = _Pool(self.pool_size)
+        self.members_opinion = _Members(MEMBERS_CAP)
+        self.members_candidate = _Members(MEMBERS_CAP)
+        self.members_all = _Members(MEMBERS_CAP)
 
     def add(self, item: _Seen, sign: int = 1, *, pool: bool = True) -> None:
         w = sign * item.weight
@@ -342,10 +374,11 @@ class _Tally:
         elif item.basis == "first_capture":
             self.capture_dated += w
         self.weighted |= item.weight != 1.0
-        held = self.members.setdefault(item.canonical, [0.0, 0.0, 0.0])
-        held[0] += w
-        held[1] += w * item.candidate
-        held[2] += w * bool(item.opinion)
+        self.members_all.add(item, w)
+        if item.candidate:
+            self.members_candidate.add(item, w)
+        if item.opinion:
+            self.members_opinion.add(item, w)
         if sign > 0 and pool:
             self.pool_all.offer(item)
             if item.candidate:
@@ -703,7 +736,8 @@ class _SourceRun:
         method of a URL), scaled like the bucket: ``which`` picks the weights counted."""
         if total is None:
             return None
-        live = {c: w[which] for c, w in tally.members.items() if w[which] > 1e-9}
+        kept = (tally.members_all, tally.members_candidate, tally.members_opinion)[which]
+        live = {c: w for c, w in kept.weights.items() if w > 1e-9}
         found = self.index.methods_of(list(live))
         weights = dict.fromkeys(METHOD_KEYS, 0.0)
         for canonical, weight in live.items():
@@ -923,19 +957,30 @@ def run_depth(
 
 
 def _own_loss(src: Source, index: UrlIndex) -> tuple[int, int]:
-    """``(fetched, ok)``: pages of ``src`` the URL rules call opinion that were fetched for
-    good, and those that gave a usable opinion page."""
+    """``(fetched, ok)``: pages of ``src`` that were fetched for good, and those that gave a
+    usable opinion page.
+
+    Only pages the URL rules call opinion count. A source with ``opaque_urls`` names no
+    section in its URLs, so every fetched page counts (its sampled pages and parse checks);
+    pages judged not opinion are left out, since the sampled opinion share already measures
+    them. For other sources, a sampled page the rules do not call opinion (a year with no
+    opinion URL, sampled for its share) is not counted either: its URL says news.
+    """
     if src.crawl is None:
         return 0, 0
+    opaque = src.crawl.opaque_urls
     rules = _UrlRules(src.crawl)
     fetched = ok = 0
     for url, status, genre in index.fetched_pages(src.id):
         if status is not FetchStatus.OK and status not in LOSS_STATUSES:
             continue
-        if rules.classify(url)[1] is not True:
+        if opaque:
+            if status is FetchStatus.WRONG_GENRE:
+                continue
+        elif rules.classify(url)[1] is not True:
             continue
         fetched += 1
-        ok += status is FetchStatus.OK and genre in _GENRES
+        ok += status is FetchStatus.OK and (opaque or genre in _GENRES)
     return fetched, ok
 
 
@@ -1042,13 +1087,15 @@ def _gain(archive: int, found_by_sitemap: int, estimate: bool) -> str:
 
 
 def _method_cells(buckets: list[Bucket]) -> list[str]:
-    """Sitemap only, archive only, both, and the gain of the archives over the sitemaps."""
+    """Sitemap only, archive only, both, their total, and the archives' gain over the
+    sitemaps."""
     counts = _method_counts(buckets)
     if counts is None:
-        return [_MISSING] * 4
+        return [_MISSING] * 5
     n, estimate = counts
     return [
         *(_cell(n[key], estimate) for key in METHOD_KEYS),
+        _cell(sum(n.values()), estimate),
         _gain(n["archive"], n["sitemap"] + n["both"], estimate),
     ]
 
@@ -1056,7 +1103,13 @@ def _method_cells(buckets: list[Bucket]) -> list[str]:
 def _method_table(report: DepthReport) -> list[str]:
     header = ["Year"]
     for c in report.countries:
-        header += [f"{c} sitemap only", f"{c} archive only", f"{c} both", f"{c} archive gain"]
+        header += [
+            f"{c} sitemap only",
+            f"{c} archive only",
+            f"{c} both",
+            f"{c} total",
+            f"{c} archive gain",
+        ]
     lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
     rows: list[tuple[str, Callable[[SourceDepth], list[Bucket]]]] = [
         (str(y), lambda s, y=y: [b] if (b := s.years.get(y)) is not None else [])
@@ -1275,7 +1328,7 @@ How to read the numbers:
 - **no sitemap**: no usable sitemap, so not measured by this method.
 - **Method comparison**: opinion URLs found by the sitemaps only (*sitemap only*), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the sitemaps found (sitemap only + both); `n/a` when the sitemaps found none. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. The methods of a URL are all those the URL index has recorded, including earlier runs.
 - **Expected loss**: the share of a source's fetched opinion-URL pages that never reach the pool (not free, gone, challenge, robots, parse error, too short, wrong genre, duplicate text; transient failures are not counted). It comes from the pages already fetched (parse checks, samples, child dating). With fewer than {min_pages} such pages the country's median is used (*country median*); with no data at all, {assumed:.0%} (*assumed*).
-- **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under {threshold} is thin. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
+- **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under {threshold} is thin. A country-year at the edge of a partial window, or in a country with no measured source, can look thin for that reason alone. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
 """
 
 
