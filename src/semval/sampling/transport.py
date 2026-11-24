@@ -4,10 +4,10 @@ Redirects are not followed here, so the fetcher can check each redirect target a
 robots.txt and the per-host delay before requesting it.
 """
 
-import gzip
 import logging
 import urllib.error
 import urllib.request
+import zlib
 from dataclasses import dataclass
 from email.message import Message
 from typing import Protocol
@@ -15,6 +15,7 @@ from typing import Protocol
 log = logging.getLogger(__name__)
 
 TIMEOUT_S = 30.0
+MAX_DECOMPRESSED_BYTES = 64 * 1024 * 1024
 GZIP_MAGIC = bytes([0x1F, 0x8B])
 REDIRECT_STATUSES = frozenset({301, 302, 303, 307, 308})
 
@@ -49,8 +50,12 @@ def decode_body(raw: bytes, charset: str | None) -> str:
     """Decode a response body; a body that starts with the gzip magic bytes is gunzipped first."""
     if raw[:2] == GZIP_MAGIC:
         try:
-            raw = gzip.decompress(raw)
-        except (OSError, EOFError):
+            inflater = zlib.decompressobj(16 + zlib.MAX_WBITS)
+            raw = inflater.decompress(raw, MAX_DECOMPRESSED_BYTES + 1)
+            if len(raw) > MAX_DECOMPRESSED_BYTES:
+                log.warning("gzip body larger than %d bytes dropped", MAX_DECOMPRESSED_BYTES)
+                return ""
+        except zlib.error:
             log.warning("body looks like gzip but did not decompress")
     try:
         return raw.decode(charset or "utf-8", errors="replace")

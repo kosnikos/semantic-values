@@ -68,6 +68,13 @@ def test_decode_body_gunzips_real_gzip_bytes() -> None:
     assert decode_body(b"plain", "utf-8") == "plain"
 
 
+def test_gzip_size_cap(monkeypatch: pytest.MonkeyPatch) -> None:
+    raw = gzip.compress(b"x" * 1000)
+    assert decode_body(raw, None) == "x" * 1000
+    monkeypatch.setattr("semval.sampling.transport.MAX_DECOMPRESSED_BYTES", 100)
+    assert decode_body(raw, None) == ""
+
+
 def test_sitemap_gzip_and_index(tmp_path: Path) -> None:
     gz = decode_body((FIXTURES / "sitemap-2024-03.xml.gz").read_bytes(), None)
     pages = {
@@ -166,6 +173,32 @@ def test_url_path_date_parsed(tmp_path: Path) -> None:
     )
     found, _, _ = run(pages, tmp_path / "2", cfg)
     assert {d.url: d.date for d in found}["https://a.test/d/11.10.2024/w"] == date(2024, 10, 11)
+
+
+def test_extension_elements_do_not_hijack_loc_or_date(tmp_path: Path) -> None:
+    ext = (
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" '
+        'xmlns:image="http://www.google.com/schemas/sitemap-image/1.1" '
+        'xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" '
+        'xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">'
+        "<url><image:image><image:loc>https://a.test/img.jpg</image:loc></image:image>"
+        "<video:video><video:publication_date>2020-01-01</video:publication_date></video:video>"
+        "<loc>https://a.test/page-1</loc><lastmod>2024-05-05</lastmod></url>"
+        "<url><image:image><image:loc>https://a.test/img2.jpg</image:loc></image:image>"
+        "<video:video><video:publication_date>2020-01-01</video:publication_date></video:video>"
+        "<loc>https://a.test/page-2</loc><lastmod>2024-05-05</lastmod>"
+        "<news:news><news:publication_date>2024-04-04</news:publication_date></news:news></url>"
+        "</urlset>"
+    )
+    found, _, _ = run(
+        {"https://a.test/s.xml": Response(200, ext)},
+        tmp_path,
+        CrawlConfig(sitemaps=["https://a.test/s.xml"]),
+    )
+    assert [(d.url, d.date, d.date_kind) for d in found] == [
+        ("https://a.test/page-1", date(2024, 5, 5), "modified"),
+        ("https://a.test/page-2", date(2024, 4, 4), "published"),
+    ]
 
 
 def test_malformed_sitemap_skipped(tmp_path: Path) -> None:

@@ -36,6 +36,14 @@ _NAME_PERIOD = re.compile(
 )
 
 
+_SITEMAP_NS = ("http://www.sitemaps.org/schemas/sitemap/0.9", "")
+_NEWS_NS = "http://www.google.com/schemas/sitemap-news/0.9"
+
+
+def _namespace(tag: str) -> str:
+    return tag[1:].split("}", 1)[0] if tag.startswith("{") else ""
+
+
 def _local(tag: str) -> str:
     return tag.rsplit("}", 1)[-1]
 
@@ -58,10 +66,16 @@ def _iter_entries(body: str) -> Iterator[tuple[str, dict[str, str]]]:
         if kind not in ("url", "sitemap"):
             continue
         fields: dict[str, str] = {}
-        for node in elem.iter():
-            name = _local(node.tag)
-            if name in ("loc", "lastmod", "publication_date") and node.text:
-                fields.setdefault(name, node.text.strip())
+        for child in elem:  # direct children only: image/video extensions also have loc
+            name = _local(child.tag)
+            if name in ("loc", "lastmod") and _namespace(child.tag) in _SITEMAP_NS:
+                if child.text and name not in fields:
+                    fields[name] = child.text.strip()
+            elif name == "news" and _namespace(child.tag) == _NEWS_NS:
+                for sub in child:
+                    is_date = _local(sub.tag) == "publication_date"
+                    if is_date and _namespace(sub.tag) == _NEWS_NS and sub.text:
+                        fields.setdefault("publication_date", sub.text.strip())
         elem.clear()
         yield kind, fields
 
