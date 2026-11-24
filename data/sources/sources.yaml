@@ -909,7 +909,7 @@
   source_type: newspaper_archive
   url: https://www.manchestereveningnews.co.uk/news/greater-manchester-news/
   access: free
-  year_start: 2000
+  year_start: 2019
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
@@ -947,7 +947,9 @@
     2020). 2026-11-24 (Task 4a): robots.txt unchanged (Crawl-delay 10, monthly map_art
     sitemaps from 2000-05); no tdmrep.json. No crawl config: no opinion or letters section
     found. year_start changed 2019 -> 2000 on 2026-11-24: the oldest monthly article sitemap
-    is map_art_2000-05-01 (observed from its name; content not checked).
+    is map_art_2000-05-01 (observed from its name; content not checked). Fix round 1:
+    year_start reverted to 2019 (oldest page seen); the map_art_2000-05-01 sitemap name
+    alone is not evidence of content.
 
 - id: gb-ok-magazine
   name: OK! magazine (ok.co.uk)
@@ -1039,7 +1041,7 @@
   source_type: newspaper_archive
   url: https://metro.co.uk/opinion/
   access: free
-  year_start: 2020
+  year_start: 2026
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
@@ -1076,14 +1078,16 @@
     dates and full text (2,900-8,200 chars); the one Opinion-section piece got genre opinion
     via its section, the rest (Gaming, Lifestyle, TV ...) other. The generic adapter parses
     Metro, but finding opinion needs the section check (opaque_urls), so most fetches are
-    spent on news. Parse check passed on 1 opinion page (budget spent).
+    spent on news. Parse check passed on 1 opinion page (budget spent). Fix round 1:
+    year_start 2026 = oldest page seen; the yearly sitemap names back to 2020 in robots.txt
+    are not evidence of content.
   crawl:
     sitemaps:
       - https://metro.co.uk/news-sitemap.xml
       - https://metro.co.uk/sitemap.xml
     include: ['^/20\d\d/\d\d/\d\d/']
     genre_rules:
-      - {pattern: '(?i)letters', genre: letters}
+      - {pattern: '(?i)^(/opinion/letters/|letters$)', genre: letters}
       - {pattern: '(?i)^(opinion|comment)$', genre: opinion}
     opaque_urls: true
     language: en
@@ -1094,8 +1098,8 @@
   source_type: newspaper_archive
   url: https://www.express.co.uk/comment
   access: partial_paywall
-  year_start: 2000
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1124,7 +1128,8 @@
     "-comment". year_start not established (article ids from the 2000s; sitemap index not
     walked). Parse check 2026-11-24: 6 comment candidates from the monthly section sitemaps
     (/news/202611.xml etc.): 2 parsed (opinion, 1,760-2,750 chars), 4 were
-    isAccessibleForFree false (Premium), hence partial_paywall.
+    isAccessibleForFree false (Premium), hence partial_paywall. year_start 2026 = oldest
+    page seen (parse check); archive depth not established.
   crawl:
     sitemaps:
       - https://www.express.co.uk/googlenews.xml
@@ -1144,8 +1149,8 @@
   source_type: newspaper_archive
   url: https://www.irishnews.com/opinion
   access: partial_paywall
-  year_start: 2023
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1174,7 +1179,8 @@
     Arc site URLs are recent; older archive not checked). Parse check 2026-11-24: 6/6
     /opinion/ pages from the Arc news sitemaps (incl. an Irish News view leader) were
     isAccessibleForFree false, so the opinion section is effectively paywalled. No crawl
-    config.
+    config. year_start 2026 = oldest page seen (Arc news sitemap, Nov 2026); older archive
+    not checked.
 
 - id: gb-big-issue
   name: The Big Issue (bigissue.com, incl. Opinion and Letters)
@@ -1182,8 +1188,8 @@
   source_type: magazine
   url: https://www.bigissue.com/category/opinion/
   access: partial_paywall
-  year_start: 2016
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1213,6 +1219,8 @@
     series is excluded. Social-justice weekly sold by homeless vendors. Parse check
     2026-11-24: 6/6 opinion and letters pages (from news-sitemap.xml and post-sitemap.xml)
     were isAccessibleForFree false, so access is partial_paywall, not free. No crawl config.
+    year_start 2026 = oldest dated sitemap entry checked (news sitemap); the website's start
+    was not established.
 
 - id: gb-capx
   name: CapX (capx.co, Centre for Policy Studies)
@@ -1246,13 +1254,33 @@
     for "*" and "Crawl-delay: 10", so min_delay_s 10. No tdmrep.json (404). Founded by the
     Centre for Policy Studies on 21 June 2014 (Wikipedia). Centre-right commentary site:
     every post is an opinion piece, so all post URLs map to opinion. Parse check 2026-11-24:
-    3/3 posts from news-sitemap.xml parsed (opinion, 4,300-5,700 chars, free).
+    3/3 posts from news-sitemap.xml parsed (opinion, 4,300-5,700 chars, free). Fix round 1:
+    sitemaps limited to news-sitemap.xml and post-sitemap.xml ... post-sitemap12.xml (Yoast
+    post type only; page, category, tag, author and podcast sitemaps dropped). The post
+    sitemaps also hold /blog, a spam slug (/buy-...) and audio posts
+    (despatch-/the-capitalist- with a speaker emoji), now excluded. New post-sitemapN files
+    must be added as the archive grows (the news sitemap covers recent posts).
   crawl:
     sitemaps:
       - https://capx.co/news-sitemap.xml
-      - https://capx.co/sitemap_index.xml
+      - https://capx.co/post-sitemap12.xml
+      - https://capx.co/post-sitemap11.xml
+      - https://capx.co/post-sitemap10.xml
+      - https://capx.co/post-sitemap9.xml
+      - https://capx.co/post-sitemap8.xml
+      - https://capx.co/post-sitemap7.xml
+      - https://capx.co/post-sitemap6.xml
+      - https://capx.co/post-sitemap5.xml
+      - https://capx.co/post-sitemap4.xml
+      - https://capx.co/post-sitemap3.xml
+      - https://capx.co/post-sitemap2.xml
+      - https://capx.co/post-sitemap.xml
     include: ['^/[a-z0-9-]+/?$']
-    exclude: ['^/(about|privacy-policy|privacy-statement-uk|contact|newsletter|subscribe)/?$']
+    exclude:
+      - '^/(blog|about|contact|newsletter|newsletters|subscribe|donate|privacy-policy|privacy-statement-uk|terms|podcasts?)/?$'
+      - '^/buy-'
+      - '(?i)%f0%9f%94%8a'
+      - '^/(despatch|the-capitalist)-'
     genre_rules:
       - {pattern: '^/[a-z0-9-]+/?$', genre: opinion}
     language: en
@@ -1387,8 +1415,8 @@
   source_type: newspaper_archive
   url: https://www.walesonline.co.uk/news/news-opinion/
   access: free
-  year_start: 2000
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1415,7 +1443,8 @@
     letters-to-the-editor topic page. year_start not established (Reach monthly article
     sitemaps; not walked). Wales's largest news site (Media Wales). Parse check 2026-11-24:
     3/3 /news/news-opinion/ pages from the Nov 2026 monthly article sitemap parsed (opinion,
-    3,300-3,900 chars, none flagged not free).
+    3,300-3,900 chars, none flagged not free). year_start 2026 = oldest page seen (parse
+    check, Nov 2026); monthly sitemaps were not walked back, archive depth not established.
   crawl:
     sitemaps:
       - https://www.walesonline.co.uk/map_news.xml
@@ -1432,7 +1461,7 @@
   source_type: magazine
   url: https://www.newstatesman.com/comment
   access: partial_paywall
-  year_start: 1980
+  year_start: 2026
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
@@ -1462,7 +1491,8 @@
     the oldest post sitemap was not checked). URLs are /section/sub/YYYY/MM/slug, with a
     /comment/ section. Parse check 2026-11-24: 4/4 dated posts from the news and Nov 2026
     post sitemaps were isAccessibleForFree false (metered/subscriber), so no crawl config:
-    no free part found.
+    no free part found. Fix round 1: year_start 2026 = oldest post seen (parse check);
+    sitemap names reaching 1980-09 are not evidence of content.
 
 - id: gb-spectator
   name: The Spectator (spectator.com, formerly spectator.co.uk)
@@ -1470,7 +1500,7 @@
   source_type: magazine
   url: https://spectator.com/
   access: partial_paywall
-  year_start: 1828
+  year_start: 2026
   year_start_basis: unknown
   year_end: null
   year_end_basis: observed
@@ -1497,9 +1527,11 @@
     www.spectator.co.uk now 301-redirects to spectator.com; robots.txt there has no rules
     for our UA; /.well-known/tdmrep.json answers 200 with an empty body (no reservation
     stated). The sitemap index (/sitemap_index.xml) gave no response (network error) and
-    probing stopped at the request budget. Subscription magazine (paywalled weekly; the
-    old archive.spectator.co.uk served a bot challenge in the 2026-11-18 sweep), hence
+    probing stopped at the request budget. Subscription magazine (paywalled weekly; the old
+    archive.spectator.co.uk served a bot challenge in the 2026-11-18 sweep), hence
     partial_paywall, not usable. No crawl config: sitemap not reachable, paywall untested.
+    Fix round 1: year_start 2026 is a conservative placeholder for this website route (no
+    page fetched); the 1828-2008 archive is a separate site that challenged our client.
 
 - id: gb-herald-scotland
   name: The Herald (heraldscotland.com, Glasgow)
@@ -1507,8 +1539,8 @@
   source_type: newspaper_archive
   url: https://www.heraldscotland.com/opinion/
   access: paywall
-  year_start: 2000
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1530,14 +1562,15 @@
     - https://www.heraldscotland.com/opinion/26738773.named-person-law-wouldnt-helped-family-c-scandal/
   notes: >-
     Newsquest terms (version toa_2025.09.29): "We provide Material on the Site solely for
-    your personal use"; "you will not otherwise copy, store, distribute ... create a database
-    ... without our written permission". The Newsquest AI notice is about Newsquest's own
-    use of AI, not a reservation. copyright_boilerplate (open). Excluded: the Task 5e sweep
-    found two opinion pages serving only ~80 words of body in the HTML (no free part).
-    robots.txt blocks AI crawlers by name only; the sitemap (/sitemap.xml/) lists 74 section
-    pages, no articles, so the generic adapter could not discover articles anyway (would
-    need a hand-written adapter). Sections: /opinion/columnists/, /opinion/herald_view/
-    (leaders), /opinion/letters/.
+    your personal use"; "you will not otherwise copy, store, distribute ... create a
+    database ... without our written permission". The Newsquest AI notice is about
+    Newsquest's own use of AI, not a reservation. copyright_boilerplate (open). Excluded:
+    the Task 5e sweep found two opinion pages serving only ~80 words of body in the HTML (no
+    free part). robots.txt blocks AI crawlers by name only; the sitemap (/sitemap.xml/)
+    lists 74 section pages, no articles, so the generic adapter could not discover articles
+    anyway (would need a hand-written adapter). Sections: /opinion/columnists/,
+    /opinion/herald_view/ (leaders), /opinion/letters/. year_start 2026 = oldest page seen
+    (Task 5e samples); archive depth not established.
 
 - id: gb-the-national-scot
   name: The National (thenational.scot, Glasgow)
@@ -1546,7 +1579,7 @@
   url: https://www.thenational.scot/comment/
   access: partial_paywall
   year_start: 2014
-  year_start_basis: unknown
+  year_start_basis: verified
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1561,6 +1594,7 @@
   volume_estimate: unknown
   verified_on: 2026-11-24
   evidence_urls:
+    - https://en.wikipedia.org/wiki/The_National_(Scotland)
     - https://www.newsquest.co.uk/legal/terms-conditions/
     - https://www.thenational.scot/robots.txt
     - https://www.thenational.scot/sitemap.xml/
@@ -1571,7 +1605,8 @@
     51 section pages and no articles: needs hand-written adapter: no article sitemap
     (listing pages would be needed). Access assumed partial_paywall from the sister title
     The Herald (same platform, truncated bodies), not sampled here. Pro-independence daily
-    launched in 2014 (year not separately verified).
+    launched in 2014 (year not separately verified). year_start 2014: first published 24
+    November 2014 (https://en.wikipedia.org/wiki/The_National_(Scotland)).
 
 - id: gb-scotsman
   name: The Scotsman (scotsman.com)
@@ -1579,7 +1614,7 @@
   source_type: newspaper_archive
   url: https://www.scotsman.com/
   access: partial_paywall
-  year_start: 2000
+  year_start: 2026
   year_start_basis: unknown
   year_end: null
   year_end_basis: observed
@@ -1601,10 +1636,12 @@
     Excluded: bot challenge. 2026-11-24, our UA: robots.txt (200) says "Use of this site's
     content for AI training, dataset creation, or bulk extraction is NOT permitted without
     written agreement and payment of £650 per page viewed" and "Automated access constitutes
-    acceptance of the contract published at https://mediaconcierge.co.uk/ai-usage-contract-v1";
-    the next request (/.well-known/tdmrep.json) got a 403 bot challenge, so probing stopped.
-    all_reuse (open in GB under s.29A(5) on terms alone), but the challenge excludes it. The
-    Task 5e sweep also found the contract bans any "AI Use". Paywall not tested.
+    acceptance of the contract published at
+    https://mediaconcierge.co.uk/ai-usage-contract-v1"; the next request
+    (/.well-known/tdmrep.json) got a 403 bot challenge, so probing stopped. all_reuse (open
+    in GB under s.29A(5) on terms alone), but the challenge excludes it. The Task 5e sweep
+    also found the contract bans any "AI Use". Paywall not tested. year_start 2026 is a
+    conservative placeholder: no article was fetched.
 
 - id: gb-belfast-telegraph
   name: Belfast Telegraph (belfasttelegraph.co.uk)
@@ -1612,7 +1649,7 @@
   source_type: newspaper_archive
   url: https://www.belfasttelegraph.co.uk/
   access: partial_paywall
-  year_start: 2000
+  year_start: 2026
   year_start_basis: unknown
   year_end: null
   year_end_basis: observed
@@ -1633,10 +1670,11 @@
     Excluded: bot challenge. robots.txt (200) states that all content "is not to be used for
     the purposes of text and data mining, extraction, scraping and/or the use of p[rograms]
     for automatic data collection and/or extraction of digital data, whether for machine
-    learning or artificial intelligence purposes or otherwise" (tdm_all, which would be
-    open in GB under s.29A); the "*" group allows article paths. The home page then
-    returned a 403 bot challenge to our UA (2026-11-24), so probing stopped and terms were
-    not read. Mediahuis UK title with a subscription tier (partial_paywall, desk).
+    learning or artificial intelligence purposes or otherwise" (tdm_all, which would be open
+    in GB under s.29A); the "*" group allows article paths. The home page then returned a
+    403 bot challenge to our UA (2026-11-24), so probing stopped and terms were not read.
+    Mediahuis UK title with a subscription tier (partial_paywall, desk). year_start 2026 is
+    a conservative placeholder: no article was fetched.
 
 - id: gb-the-critic
   name: The Critic (thecritic.co.uk)
@@ -1645,7 +1683,7 @@
   url: https://thecritic.co.uk/
   access: partial_paywall
   year_start: 2019
-  year_start_basis: unknown
+  year_start_basis: verified
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1660,6 +1698,7 @@
   volume_estimate: unknown
   verified_on: 2026-11-24
   evidence_urls:
+    - https://en.wikipedia.org/wiki/The_Critic_(British_magazine)
     - https://thecritic.co.uk/terms-and-conditions/
     - https://thecritic.co.uk/
     - https://thecritic.co.uk/against-the-porn-ban/
@@ -1668,24 +1707,25 @@
     copyright_boilerplate (open). Excluded: two sampled articles served ~250 words
     (truncated), so no free part was found. 2026-11-24: robots.txt is 404 (no rules), no
     sitemap in robots, no tdmrep.json. Has a /category/column/ section. Right-of-centre
-    monthly launched 2019 (year not separately verified).
+    monthly launched 2019 (year not separately verified). year_start 2019: founded November
+    2019 (https://en.wikipedia.org/wiki/The_Critic_(British_magazine)).
 
 - id: gb-the-sun
   name: The Sun (thesun.co.uk)
   country: GB
   source_type: newspaper_archive
   url: https://www.thesun.co.uk/
-  access: free
-  year_start: 2000
+  access: restricted
+  year_start: 2026
   year_start_basis: unknown
   year_end: null
   year_end_basis: observed
   languages: [en]
   genres: [opinion, columns, news]
   access_method: scrape
-  licence: News UK (robots.txt - no unlicensed use for large language models)
-  tdm_opt_out: "unknown"
-  restriction_scope: crawler_block_only
+  licence: News UK robots.txt reservation (no unlicensed use for large language models; our UA disallowed)
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
   llm_api_allowed: "no"
   per_text_publish_allowed: "no"
   text_quality: born_digital
@@ -1697,8 +1737,13 @@
     Excluded: robots.txt disallows our crawler. The "*" group (which applies to
     semval-research) disallows "/", and the header says "The Sun does not permit the
     unlicensed use of our content for large language models. Contact
-    enquiries@newslicensing.co.uk". Terms were not read (robots decides). Largest UK
-    tabloid by readership; a licence would be needed.
+    enquiries@newslicensing.co.uk". Terms were not read (robots decides). Largest UK tabloid
+    by readership; a licence would be needed. Fix round 1: tdm_opt_out yes and
+    restriction_scope tdm_all record the robots.txt LLM reservation. In GB tdm_all is open
+    under s.29A, and no scope value closes a GB scraped source, so access is set to
+    restricted (not usable: our crawler may not fetch any page) to keep it out of both
+    coverage tables. The site itself is free to human readers. year_start 2026 is a
+    conservative placeholder: no page could be fetched.
 
 - id: gb-morning-star
   name: Morning Star (morningstaronline.co.uk)
@@ -1706,8 +1751,8 @@
   source_type: newspaper_archive
   url: https://morningstaronline.co.uk/category/editorial
   access: free
-  year_start: 2008
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1727,12 +1772,13 @@
     - https://morningstaronline.co.uk/
   notes: >-
     Terms: "Reproduction is prohibited other than in accordance with the copyright notice";
-    "The content of the pages of this website is for your general information and use
-    only". No TDM, scraping or AI clause, so copyright_boilerplate. robots.txt (57 rules,
+    "The content of the pages of this website is for your general information and use only".
+    No TDM, scraping or AI clause, so copyright_boilerplate. robots.txt (57 rules,
     Drupal-style paths) has no Sitemap line and /sitemap.xml is 404, so needs hand-written
     adapter: no sitemap (discovery would need the /category/editorial and opinion listing
     pages). Article URLs (/index.php/article/slug) do not show the section. Free access
-    observed on the home page only; year_start not established. Socialist daily.
+    observed on the home page only; year_start not established. Socialist daily. year_start
+    2026 = oldest page seen (home page); archive depth not established.
 
 - id: gb-tribune
   name: Tribune (tribunemag.co.uk)
@@ -1741,7 +1787,7 @@
   url: https://tribunemag.co.uk/
   access: free
   year_start: 2018
-  year_start_basis: unknown
+  year_start_basis: verified
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1756,16 +1802,19 @@
   volume_estimate: unknown
   verified_on: 2026-11-24
   evidence_urls:
+    - https://en.wikipedia.org/wiki/Tribune_(magazine)
     - https://tribunemag.co.uk/robots.txt
     - https://tribunemag.co.uk/
   notes: >-
     robots.txt: "Content-Signal: search=yes,ai-train=no,use=reference"; its preamble says a
     use with no signal is neither granted nor restricted, and ai-input is not signalled.
-    Only AI training is refused, so ai_training_only. The "*" group allows article paths.
-    No terms page found (footer: About, Privacy). No Sitemap line, /sitemap.xml is 404 and
-    no tdmrep.json: needs hand-written adapter: no sitemap. Article URLs are
-    /YYYY/MM/slug. Left-wing magazine relaunched online in 2018 (year not separately
-    verified; print since 1937).
+    Only AI training is refused, so ai_training_only. The "*" group allows article paths. No
+    terms page found (footer: About, Privacy). No Sitemap line, /sitemap.xml is 404 and no
+    tdmrep.json: needs hand-written adapter: no sitemap. Article URLs are /YYYY/MM/slug.
+    Left-wing magazine relaunched online in 2018 (year not separately verified; print since
+    1937). year_start 2018: relaunched September 2018 under Jacobin
+    (https://en.wikipedia.org/wiki/Tribune_(magazine)); earlier print issues are not online
+    here.
 
 - id: gb-conservativehome
   name: ConservativeHome (conservativehome.com)
@@ -1806,8 +1855,8 @@
   source_type: newspaper_archive
   url: https://www.dailystar.co.uk/
   access: free
-  year_start: 2000
-  year_start_basis: unknown
+  year_start: 2026
+  year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [en]
@@ -1825,11 +1874,13 @@
     - https://www.dailystar.co.uk/robots.txt
     - https://www.dailystar.co.uk/map_news.xml
   notes: >-
-    Reach title (footer links the same Reach terms as gb-mirror and gb-walesonline; all_reuse,
-    open in GB under s.29A(5)). robots.txt "*" allows article paths, "Crawl-delay: 10.0"; no
-    tdmrep.json. No opinion, comment or letters section is linked from the home page and no
-    such path appears in the news sitemap (news, TV, showbiz, real-life, lifestyle), so no
-    crawl config: low fit for the opinion genres. Popular tabloid.
+    Reach title (footer links the same Reach terms as gb-mirror and gb-walesonline;
+    all_reuse, open in GB under s.29A(5)). robots.txt "*" allows article paths,
+    "Crawl-delay: 10.0"; no tdmrep.json. No opinion, comment or letters section is linked
+    from the home page and no such path appears in the news sitemap (news, TV, showbiz,
+    real-life, lifestyle), so no crawl config: low fit for the opinion genres. Popular
+    tabloid. year_start 2026 = oldest page seen (news sitemap, Nov 2026); archive depth not
+    established.
 
 # ---------------------------------------------------------------- GR
 

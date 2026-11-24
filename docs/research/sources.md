@@ -246,8 +246,9 @@ Letters pages were not checked title by title in this sweep. The s.29A condition
 
 ### Source expansion (2026-11-24)
 
-Task 4a re-checked the existing open GB newspaper and magazine rows that had no crawler and
-assessed 22 new candidates (all now registry rows; excluded ones carry the reason in
+Task 4a re-checked eight existing GB newspaper and magazine rows that had no crawler (listed
+first in the table; the rows it skipped, and why, follow the table) and assessed 22 new
+candidates (all now registry rows; excluded ones carry the reason in
 `notes`). For each host, robots.txt for our user-agent (`semval-research/0.1`),
 `/.well-known/tdmrep.json`, the home page (for a `tdm-reservation` meta tag or header) and
 the sitemaps were read through `PoliteFetcher` (5 s floor, Crawl-delay obeyed, cached);
@@ -272,34 +273,46 @@ excluded); **opinion sections** and how URLs mark them; **earliest year** with i
 | `gb-daily-mail` (existing) | excluded | home page gave a 403 bot challenge to our UA | `/debate/` | 1994 (observed) | no | not run (challenge) |
 | `gb-prospect` (existing) | excluded | sitemap gave a 403 bot challenge | section paths | 1995 (observed) | no | not run (challenge) |
 | `gb-opendemocracy` (existing) | open, no crawl | posts Members-only (Ghost) | n/a | 2004 (observed) | no | not run (paywall) |
-| `gb-manchester-evening-news` (existing) | open, no crawl | no opinion or letters section | none | 2000 (observed, sitemap name) | no | not run |
+| `gb-manchester-evening-news` (existing) | open, no crawl | no opinion or letters section | none | 2019 (observed) | no | not run |
 | `gb-huffpost-uk` | open, no crawl | no opinion section found; 6/6 sampled pages were news | none found (opaque `/entry/` URLs) | 2011 (verified) | no | 0/6 (pages parsed; all news) |
-| `gb-metro` | crawl | `tdm_all` (open, s.29A); free | `/opinion/`, `/opinion/letters/` listings; article URLs opaque (section in page metadata) | 2020 (observed) | yes (`opaque_urls`) | 1/10 (all 10 parsed; 1 Opinion-section page, rest news) |
-| `gb-express` | crawl | `all_reuse` (open, s.29A(5)); 4/6 comment pieces Premium | `/comment/…`, news URLs ending `-comment` | 2000 (unknown) | yes (min_delay 10) | 2/6 ok, 4 not free |
-| `gb-capx` | crawl | no terms page found (`unknown`); free | all posts (single-segment slugs) | 2014 (verified) | yes (min_delay 10) | 3/3 ok |
+| `gb-metro` | crawl | `tdm_all` (open, s.29A); free | `/opinion/`, `/opinion/letters/` listings; article URLs opaque (section in page metadata) | 2026 (observed) | yes (`opaque_urls`) | 1/10 (all 10 parsed; 1 Opinion-section page, rest news) |
+| `gb-express` | crawl | `all_reuse` (open, s.29A(5)); 4/6 comment pieces Premium | `/comment/…`, news URLs ending `-comment` | 2026 (observed) | yes (min_delay 10) | 2/6 ok, 4 not free |
+| `gb-capx` | crawl | no terms page found (`unknown`); free | all posts (single-segment slugs; `/blog`, spam and audio slugs excluded) | 2014 (verified) | yes (news + post sitemaps only; min_delay 10) | 3/3 ok |
 | `gb-spiked` | crawl | `copyright_boilerplate`; free | all posts (`/YYYY/MM/DD/slug/`) | 2001 (verified) | yes | 3/3 ok |
-| `gb-walesonline` | crawl | `all_reuse` (open, s.29A(5)); free | `/news/news-opinion/` | 2000 (unknown) | yes (min_delay 10) | 3/3 ok |
-| `gb-irish-news` | open, no crawl | 6/6 opinion pages `isAccessibleForFree` false | `/opinion/` | 2023 (unknown) | no | 0/6, all not free |
-| `gb-big-issue` | open, no crawl | 6/6 opinion and letters pages not free | `/opinion/`, `/life/letters/` | 2016 (unknown) | no | 0/6, all not free |
-| `gb-new-statesman` | open, no crawl | 4/4 posts not free (metered) | `/comment/`; other sections mixed | 1980 (observed, sitemap name) | no | 0/4, all not free |
+| `gb-walesonline` | crawl | `all_reuse` (open, s.29A(5)); free | `/news/news-opinion/` | 2026 (observed) | yes (min_delay 10) | 3/3 ok |
+| `gb-irish-news` | open, no crawl | 6/6 opinion pages `isAccessibleForFree` false | `/opinion/` | 2026 (observed) | no | 0/6, all not free |
+| `gb-big-issue` | open, no crawl | 6/6 opinion and letters pages not free | `/opinion/`, `/life/letters/` | 2026 (observed) | no | 0/6, all not free |
+| `gb-new-statesman` | open, no crawl | 4/4 posts not free (metered) | `/comment/`; other sections mixed | 2026 (observed) | no | 0/4, all not free |
 | `gb-byline-times` | open, no crawl | genre not derivable: `articleSection` holds topic tags only | column hubs `/columns/…`; posts opaque | 2019 (verified) | no | 0/4 (pages parsed; no genre marker) — needs hand-written adapter |
 | `gb-labourlist` | open, no crawl | no section in URL or page metadata; sitemap URLs lack a day, so no date window | categories `comment-and-analysis`, `letters-to-the-editor` (listings only) | 2009 (verified) | no | 0/6 (2009 pages parsed; no genre marker) — needs hand-written adapter |
-| `gb-morning-star` | open, no crawl | no sitemap (robots has none; `/sitemap.xml` 404) | `/category/editorial`; article URLs opaque | 2008 (unknown) | no | not run — needs hand-written adapter: no sitemap |
-| `gb-tribune` | open, no crawl | no sitemap; Content-Signal `ai-train=no` only (`ai_training_only`) | `/YYYY/MM/slug` | 2018 (unknown) | no | not run — needs hand-written adapter: no sitemap |
+| `gb-morning-star` | open, no crawl | no sitemap (robots has none; `/sitemap.xml` 404) | `/category/editorial`; article URLs opaque | 2026 (observed) | no | not run — needs hand-written adapter: no sitemap |
+| `gb-tribune` | open, no crawl | no sitemap; Content-Signal `ai-train=no` only (`ai_training_only`) | `/YYYY/MM/slug` | 2018 (verified) | no | not run — needs hand-written adapter: no sitemap |
 | `gb-conservativehome` | open, no crawl | sitemap redirect chain not resolved within the probe budget | posts | 2005 (verified) | no | not run (follow-up) |
-| `gb-the-national-scot` | open, no crawl | sitemap lists section pages only; paywall assumed from The Herald | `/comment/`, `/comment/columnists/`, `/community/letters/` | 2014 (unknown) | no | not run — needs hand-written adapter: no article sitemap |
-| `gb-daily-star` | open, no crawl | no opinion section found | none | 2000 (unknown) | no | not run |
-| `gb-spectator` | excluded | subscription weekly; sitemap index gave no response | n/a | 1828 (unknown) | no | not run |
-| `gb-herald-scotland` | excluded | paywall (~80-word bodies, Task 5e); section-only sitemap | `/opinion/columnists/`, `/opinion/herald_view/`, `/opinion/letters/` | 2000 (unknown) | no | not run (paywall) |
-| `gb-the-critic` | excluded | truncated bodies (Task 5e) | `/category/column/` | 2019 (unknown) | no | not run (paywall) |
-| `gb-scotsman` | excluded | 403 bot challenge; robots asks £650/page for AI use | n/a | 2000 (unknown) | no | not run (challenge) |
-| `gb-belfast-telegraph` | excluded | 403 bot challenge on the home page | n/a | 2000 (unknown) | no | not run (challenge) |
-| `gb-the-sun` | excluded | robots.txt `User-agent: *` disallows `/` | n/a | 2000 (unknown) | no | not run (robots) |
+| `gb-the-national-scot` | open, no crawl | sitemap lists section pages only; paywall assumed from The Herald | `/comment/`, `/comment/columnists/`, `/community/letters/` | 2014 (verified) | no | not run — needs hand-written adapter: no article sitemap |
+| `gb-daily-star` | open, no crawl | no opinion section found | none | 2026 (observed) | no | not run |
+| `gb-spectator` | excluded | subscription weekly; sitemap index gave no response | n/a | 2026 (unknown) | no | not run |
+| `gb-herald-scotland` | excluded | paywall (~80-word bodies, Task 5e); section-only sitemap | `/opinion/columnists/`, `/opinion/herald_view/`, `/opinion/letters/` | 2026 (observed) | no | not run (paywall) |
+| `gb-the-critic` | excluded | truncated bodies (Task 5e) | `/category/column/` | 2019 (verified) | no | not run (paywall) |
+| `gb-scotsman` | excluded | 403 bot challenge; robots asks £650/page for AI use | n/a | 2026 (unknown) | no | not run (challenge) |
+| `gb-belfast-telegraph` | excluded | 403 bot challenge on the home page | n/a | 2026 (unknown) | no | not run (challenge) |
+| `gb-the-sun` | excluded | robots.txt `User-agent: *` disallows `/`; LLM-use reservation (`tdm_all`, access `restricted` so it is not counted) | n/a | 2026 (unknown) | no | not run (robots) |
+
+Existing GB rows not re-checked in this task, and why:
+
+| Source | Why skipped |
+|---|---|
+| `gb-guardian-website`, `gb-evening-standard`, `gb-conversation-uk` | have hand-written adapters (no `crawl:` block by rule) |
+| `gb-guardian-open-platform` | contract-bound API: closed in GB (no s.29A override for `api`) |
+| `gb-bbc-news` | mostly straight news, no opinion section; robots.txt bans scraping and TDM |
+| `gb-hello`, `gb-ok-magazine` | celebrity weeklies with no opinion section (popular-magazine stream) |
+| `gb-good-housekeeping-uk`, `gb-woman-and-home` | home, health and beauty service journalism with no opinion section |
+| `gb-reddit-unitedkingdom`, `gb-reddit-askuk`, `gb-mumsnet` | forums: out of scope for crawl configs |
+| `gb-uk-web-archive`, `gb-common-crawl-news`, `gb-gdelt-url-index`, `gb-british-newspaper-archive` | web archives, URL indexes and a paid archive: out of scope for crawl configs |
 
 Totals: 30 assessed (8 existing rows re-checked, 22 new). Usable (free access) and open among
 the new rows: 11 (`gb-metro`, `gb-capx`, `gb-spiked`, `gb-walesonline`, `gb-huffpost-uk`,
 `gb-labourlist`, `gb-byline-times`, `gb-morning-star`, `gb-tribune`, `gb-conservativehome`,
-`gb-daily-star`; `gb-the-sun` is free but robots-blocked). Crawl configs: 8 (4 on `free`
+`gb-daily-star`; `gb-the-sun` is robots-blocked, so its access is `restricted`). Crawl configs: 8 (4 on `free`
 rows: Metro, CapX, spiked, WalesOnline; 4 on `partial_paywall` rows: Independent, i, UnHerd,
 Express, whose free pages pass the `isAccessibleForFree` check). Parse checks passing with 3
 opinion pages: i, UnHerd, CapX, spiked, WalesOnline; Express (2), Independent (1) and Metro (1)
