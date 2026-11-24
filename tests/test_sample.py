@@ -194,16 +194,22 @@ def test_cli_sample_selects_sources_by_country(tmp_path: Path, monkeypatch) -> N
     argv = ["sample", "--countries", "GR", "--per-country", "4", "--since", "2024-01-01",
             "--until", "2024-12-31", "--name", "t", "--max-requests", "9"]  # fmt: skip
     assert main(argv) == 0
-    # The three hand-written GR adapters first, in order; then every GR registry row with a
-    # generic crawl config that is usable and open, in registry order.
+    # The three hand-written GR adapters first, in order; then every other GR registry row
+    # with a generic crawl config that is usable and open, in registry order. (The
+    # hand-written sources' own crawl: blocks are for depth discovery; they stay hand-written.)
     from semval.cli import DEFAULT_SOURCES
+    from semval.sampling.adapters import ADAPTERS
     from semval.sources import USABLE_ACCESS, is_open, load_sources
 
     hand_written = ["gr-tovima-website", "gr-tanea-website", "gr-efsyn-website"]
     generic = [
         s.id
         for s in load_sources(DEFAULT_SOURCES)
-        if s.country == "GR" and s.crawl is not None and s.access in USABLE_ACCESS and is_open(s)
+        if s.country == "GR"
+        and s.crawl is not None
+        and s.id not in ADAPTERS
+        and s.access in USABLE_ACCESS
+        and is_open(s)
     ]
     assert calls["source_ids"][:3] == hand_written
     assert calls["source_ids"][3:] == generic

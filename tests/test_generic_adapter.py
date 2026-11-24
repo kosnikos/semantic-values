@@ -171,6 +171,14 @@ def test_existing_registry_still_loads() -> None:
     assert set(ADAPTERS) <= set(adapters_for(sources))
 
 
+def test_registry_crawl_blocks_on_handwritten_sources_keep_their_adapters() -> None:
+    sources = load_sources(REGISTRY)
+    with_crawl = {s.id for s in sources if s.crawl is not None} & set(ADAPTERS)
+    assert with_crawl  # discovery-only crawl: blocks (Task 5, R11)
+    out = adapters_for(sources)
+    assert all(out[sid] is ADAPTERS[sid] for sid in ADAPTERS)
+
+
 def test_discover_and_list_candidates(tmp_path: Path) -> None:
     sitemap = (
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
