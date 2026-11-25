@@ -1,0 +1,80 @@
+"""The UK magazine adapters (Task 8e) against synthetic fixture pages, with crawl configs
+written here (the registry rows are checked in ``test_uk_magazine_sources``). No network."""
+
+from datetime import date
+
+from conftest import make_source
+from semval.sampling.adapters import CONFIGURED, GenericAdapter
+from semval.sampling.adapters.newhumanist import NewHumanist, article_types
+from semval.sampling.article import NOT_SAMPLED, Genre
+from semval.sampling.crawl_config import CrawlConfig, GenreRule
+from semval.sampling.parsing import soup
+from semval.sources import Source
+from test_adapters import page
+
+
+def source(sid: str, url: str) -> Source:
+    return Source(**make_source(id=sid, country="GB", url=url, languages=["en"]))
+
+
+def rules(*pairs: tuple[str, Genre | str]) -> list[GenreRule]:
+    return [GenreRule(pattern=p, genre=g) for p, g in pairs]  # type: ignore[arg-type]
+
+
+# -- New Humanist -----------------------------------------------------------------------------
+
+NH_RULES = rules(
+    (r"^article_type-(book|film|art-review|tv-review|theatre-review|podcast)$", NOT_SAMPLED),
+    (r"^/articles/(book|film|tv|theatre|art)-review-", NOT_SAMPLED),
+    (r"^article_type-qanda$", Genre.INTERVIEW),
+    (r"^/(articles|\d{4}/\d\d/\d\d)/", Genre.OPINION),
+)
+
+
+def new_humanist() -> NewHumanist:
+    config = CrawlConfig(genre_rules=NH_RULES, opaque_urls=True)
+    return NewHumanist(source("gb-new-humanist", "https://newhumanist.org.uk/"), config)
+
+
+def typed(article_type: str | None) -> str:
+    """The fixture page with the piece's article_type class set (or none)."""
+    extra = f" article_type-{article_type}" if article_type else ""
+    return page("newhumanist_article.html").replace("subject-culture", f"subject-culture{extra}")
+
+
+def test_new_humanist_is_configured() -> None:
+    assert CONFIGURED["gb-new-humanist"] is NewHumanist
+    assert isinstance(new_humanist(), GenericAdapter)
+
+
+def test_new_humanist_parse() -> None:
+    url = "https://newhumanist.org.uk/articles/an-invented-essay/"
+    art = new_humanist().parse(url, page("newhumanist_article.html"))
+    assert art.title == "An invented essay"
+    assert art.date == date(2007, 5, 31)
+    assert art.genre == Genre.OPINION  # no type: a feature or essay
+    assert "Invented paragraph number 1" in art.text
+    assert "Invented paragraph number 8" in art.text
+    assert "All content invented" not in art.text  # the footer
+
+
+def test_new_humanist_genre_from_the_article_type() -> None:
+    nh = new_humanist()
+    url = "https://newhumanist.org.uk/articles/an-invented-piece/"
+    cases = {
+        None: Genre.OPINION,
+        "opinion": Genre.OPINION,
+        "qanda": Genre.INTERVIEW,
+        "book": NOT_SAMPLED,
+        "film": NOT_SAMPLED,
+        "theatre-review": NOT_SAMPLED,
+        "podcast": NOT_SAMPLED,
+    }
+    for kind, genre in cases.items():
+        assert nh.parse(url, typed(kind)).genre == genre, kind
+    assert article_types(soup(typed("qanda"))) == ["article_type-qanda"]
+    blog = "https://newhumanist.org.uk/2013/04/04/an-invented-post/"
+    assert nh.parse(blog, typed(None)).genre == Genre.OPINION
+    old_review = "https://newhumanist.org.uk/articles/book-review-an-invented-book/"
+    assert nh.parse(old_review, typed(None)).genre == NOT_SAMPLED  # untyped, named a review
+    assert nh.parse("https://newhumanist.org.uk/about/", typed(None)).genre == NOT_SAMPLED

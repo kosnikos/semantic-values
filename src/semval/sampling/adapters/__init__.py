@@ -6,6 +6,7 @@ from semval.sampling.adapters.efsyn import Efsyn
 from semval.sampling.adapters.generic import GenericAdapter, apply_politeness
 from semval.sampling.adapters.guardian import Guardian
 from semval.sampling.adapters.lifo import LiFO
+from semval.sampling.adapters.newhumanist import NewHumanist
 from semval.sampling.adapters.protagon import Protagon
 from semval.sampling.adapters.rizospastis import Rizospastis
 from semval.sampling.adapters.slugger import SluggerOToole
@@ -30,7 +31,7 @@ ADAPTERS: dict[str, SourceAdapter] = {
 
 # Hand-written adapters that keep GenericAdapter discovery: built from the source's crawl:.
 CONFIGURED: dict[str, type[GenericAdapter]] = {
-    a.source_id: a for a in (SluggerOToole, LiFO, Protagon)
+    a.source_id: a for a in (SluggerOToole, LiFO, Protagon, NewHumanist)
 }
 
 
