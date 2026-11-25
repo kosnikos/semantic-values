@@ -9,6 +9,7 @@ from conftest import make_source
 from semval.sampling.adapters import CONFIGURED, GenericAdapter
 from semval.sampling.adapters.ekklesia import Ekklesia
 from semval.sampling.adapters.newhumanist import NewHumanist, article_types
+from semval.sampling.adapters.premier import PremierChristianity, rfc822_date
 from semval.sampling.article import NOT_SAMPLED, Genre, ParseError
 from semval.sampling.crawl_config import CrawlConfig, GenreRule
 from semval.sampling.parsing import soup
@@ -132,3 +133,66 @@ def test_ekklesia_genre_from_path_or_section() -> None:
     assert ek.parse(post, with_section("Ekklesia Commentary")).genre == Genre.OPINION
     assert ek.parse(post, with_section("Briefing")).genre == NOT_SAMPLED
     assert ek.parse(post, with_section("Stories")).genre == NOT_SAMPLED
+
+
+# -- Premier Christianity ---------------------------------------------------------------------
+
+PC_RULES = rules(
+    (r"^/opinion/", Genre.OPINION),
+    (r"^/columnists/", Genre.COLUMNS),
+    (r"^/interviews/", Genre.INTERVIEW),
+    (r"^/magazine-editorial/", Genre.EDITORIAL),
+)
+
+
+def premier() -> PremierChristianity:
+    config = CrawlConfig(genre_rules=PC_RULES)
+    return PremierChristianity(
+        source("gb-premier-christianity", "https://www.premierchristianity.com/"), config
+    )
+
+
+def test_premier_is_configured() -> None:
+    assert CONFIGURED["gb-premier-christianity"] is PremierChristianity
+    assert isinstance(premier(), GenericAdapter)
+
+
+def test_premier_parse() -> None:
+    url = "https://www.premierchristianity.com/opinion/an-invented-opinion-piece/19377.article"
+    html = page("premier_story.html")
+    art = premier().parse(url, html)
+    assert art.title == "An invented opinion piece"
+    assert art.date == date(2025, 5, 15)
+    assert art.genre == Genre.OPINION
+    assert art.text.split("\n\n") == [
+        "First invented paragraph of the piece.",
+        "An invented scripture quotation.",
+        "Second invented paragraph.",
+        "A quoted invented paragraph.",
+        "Third invented paragraph.",
+    ]  # caption, empty paragraph, subheading, script and related stories left out
+    with pytest.raises(ParseError):
+        premier().parse(url, html.replace('name="pubdate"', 'name="other"'))
+
+
+def test_premier_genre_from_the_path() -> None:
+    html = page("premier_story.html")
+    base = "https://www.premierchristianity.com"
+    cases = {
+        "/opinion/x/1.article": Genre.OPINION,
+        "/columnists/x/2.article": Genre.COLUMNS,
+        "/interviews/x/3.article": Genre.INTERVIEW,
+        "/magazine-editorial/x/4.article": Genre.EDITORIAL,
+        "/reviews/x/5.article": NOT_SAMPLED,
+        "/home/x/6.article": NOT_SAMPLED,  # pre-2021 stories: no section
+        "/news-analysis/x/7.article": NOT_SAMPLED,
+    }
+    for path, genre in cases.items():
+        assert premier().parse(base + path, html).genre == genre, path
+
+
+def test_rfc822_date() -> None:
+    assert rfc822_date("Wed, 15 Aug 2012 00:00 GMT") == date(2012, 8, 15)
+    assert rfc822_date("Thu, 15 May 2025 10:19:05 GMT") == date(2025, 5, 15)
+    assert rfc822_date("not a date") is None
+    assert rfc822_date(None) is None
