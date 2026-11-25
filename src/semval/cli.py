@@ -191,7 +191,7 @@ def _index_backfill(args: argparse.Namespace) -> int:
     return 0
 
 
-_DEPTH_METHODS = ("sitemap", "listing", "wayback", "commoncrawl")
+_DEPTH_METHODS = ("sitemap", "listing", "paged", "wayback", "commoncrawl")
 
 
 def _depth_methods(text: str) -> list[str]:
@@ -246,6 +246,7 @@ def _depth(args: argparse.Namespace) -> int:
                 max_child_dates=args.max_child_dates,
                 cc_crawls_per_year=args.cc_crawls_per_year,
                 listing_days_per_year=args.listing_days_per_year,
+                paged_pages_per_year=args.paged_pages_per_year,
                 countries=args.countries,
             )
         json_path = write_depth(report, args.out_dir)
@@ -665,11 +666,12 @@ def build_parser() -> argparse.ArgumentParser:
 
     from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_MAX_CHILD_DATES, DEFAULT_REPORT
     from semval.sampling.discovery.listing import DEFAULT_DAYS_PER_YEAR as DEFAULT_LISTING_DAYS
+    from semval.sampling.discovery.paged import DEFAULT_PAGES_PER_YEAR as DEFAULT_PAGED_PAGES
 
     dp = sub.add_parser(
         "depth",
         help="archive depth: opinion-type URLs per source and year (counts only)",
-        description="Discovers article URLs (sitemaps, day listings, archive indexes), adds them "
+        description="Discovers article URLs (sitemaps, day and paged listings, archive indexes), adds them "
         "to the URL index and counts them per source and year; opaque sources get a small fetched sample "
         "per year. Writes "
         "data/depth/<date>-<methods>.json and the Markdown report. Resumable: a rerun reuses "
@@ -685,13 +687,21 @@ def build_parser() -> argparse.ArgumentParser:
         default=[["sitemap"]],
         metavar="METHOD",
         help="discovery methods, any of sitemap, listing (day listings of hand-written "
-        "adapters), wayback, commoncrawl (spaces or commas)",
+        "adapters), paged (paginated section listings of hand-written adapters), wayback, "
+        "commoncrawl (spaces or commas)",
     )
     dp.add_argument(
         "--listing-days-per-year",
         type=_positive_int,
         default=DEFAULT_LISTING_DAYS,
         help="day listing pages read per source and year, evenly spread; counts scaled (~)",
+    )
+    dp.add_argument(
+        "--paged-pages-per-year",
+        type=_positive_int,
+        default=DEFAULT_PAGED_PAGES,
+        help="paginated listing pages read per source and year, evenly spread over the "
+        "year's pages; counts scaled (~)",
     )
     dp.add_argument(
         "--cc-crawls-per-year",

@@ -1,7 +1,7 @@
 """Archive depth: how many opinion-type article URLs each source has per year. Source-agnostic.
 
-Discovery (method 2: sitemaps, and the day listings of adapters that are a ``DatedListing``;
-method 3: the Wayback and Common Crawl capture indexes) finds every article URL a source lists
+Discovery (method 2: sitemaps, the day listings of adapters that are a ``DatedListing`` and
+the paginated listings of those that are a ``PagedListing``; method 3: the Wayback and Common Crawl capture indexes) finds every article URL a source lists
 in the window; each is added to the URL index with its method and date, and counted once per
 source (by canonical URL) in the year of its date. A date is the page's own (from an earlier
 fetch), else the sitemap's publication date, a date in the URL path, the day listing it was on,
@@ -9,7 +9,7 @@ or the period its archive sitemap is named for. A sitemap ``lastmod`` is when an
 changed, not when it was published, so a URL with nothing better is counted as undated. A URL
 only an archive gives a date for (its earliest capture) is counted in that year as an estimate;
 a sitemap or listing date always wins over it. Listing counts are scaled from the days read
-(see ``discovery.listing``).
+(see ``discovery.listing``), paged-listing counts from the pages read (``discovery.paged``).
 
 Opinion URLs are told from the URL path by the source's ``include`` and ``genre_rules``. For
 sources whose URLs do not name the section (``opaque_urls``), and for a year where the rules
@@ -61,6 +61,7 @@ from semval.sampling.discovery.listing import (
     ListingDiscovery,
     ListingStatus,
 )
+from semval.sampling.discovery.paged import DEFAULT_PAGES_PER_YEAR, PagedDiscovery
 from semval.sampling.discovery.sitemaps import SitemapDiscovery
 from semval.sampling.discovery.wayback import WaybackDiscovery
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher
@@ -71,7 +72,7 @@ from semval.sampling.index import (
     UrlIndex,
     date_kind_rank,
 )
-from semval.sampling.listing import DatedListing
+from semval.sampling.listing import DatedListing, PagedListing
 from semval.sampling.urls import canonical_url
 from semval.sources import EXCLUDED_SOURCE_TYPES, USABLE_ACCESS, AccessLevel, Source, is_open
 
@@ -106,7 +107,8 @@ PARTIAL_PAYWALL: AccessLevel = "partial_paywall"
 DEPTH_ACCESS: frozenset[AccessLevel] = USABLE_ACCESS | {PARTIAL_PAYWALL}
 ARCHIVE_METHODS = (DiscoveryMethod.WAYBACK, DiscoveryMethod.COMMONCRAWL)
 _ARCHIVE_NAMES = tuple(map(str, ARCHIVE_METHODS))
-SITE_METHODS = (DiscoveryMethod.SITEMAP, DiscoveryMethod.LISTING)  # the site's own index
+# the site's own index: sitemaps, day listings, paginated listings
+SITE_METHODS = (DiscoveryMethod.SITEMAP, DiscoveryMethod.LISTING, DiscoveryMethod.PAGED)
 SUPPORTED_METHODS = (*SITE_METHODS, *ARCHIVE_METHODS)
 DEFAULT_METHODS = (DiscoveryMethod.SITEMAP,)
 ATTEMPTS_PER_PAGE = 3  # pages tried per page wanted in a year's sample
@@ -124,7 +126,7 @@ LOSS_STATUSES = frozenset({
     FetchStatus.DUPLICATE_TEXT,
 })  # fmt: skip
 # The sets of methods that found an opinion URL. "sitemap" is the site's own index: its
-# sitemaps or its day listings (the key predates listing discovery).
+# sitemaps, day listings or paginated listings (the key predates listing discovery).
 METHOD_KEYS = ("sitemap", "archive", "both")
 
 Status = Literal["ok", "no sitemap", "error"]
@@ -185,6 +187,11 @@ class SourceDepth(BaseModel):
     listing_urls: int = 0  # distinct URLs on the day listing pages read
     listing_days: int = 0  # day listing pages read (404s included)
     listing_cut_year: int | None = None  # the year the listing stopped in: counted unscaled
+    paged: ListingStatus | None = None  # None: the paged method was not run
+    paged_urls: int = 0  # distinct URLs on the paginated listing pages read
+    paged_pages: int = 0  # paginated listing pages read (searches included)
+    paged_undated: int = 0  # of the URLs, those with no date at all (not counted in a year)
+    paged_cut_year: int | None = None  # the year the paged listing stopped in: unscaled
     loss: LossRate | None = None
 
     @property
@@ -204,6 +211,7 @@ class DepthReport(BaseModel):
     max_sitemaps_per_year: int
     cc_crawls_per_year: int | None = None  # set when Common Crawl was asked
     listing_days_per_year: int | None = None  # set when the listing method was asked
+    paged_pages_per_year: int | None = None  # set when the paged method was asked
     sources: list[SourceDepth]
 
     @property
@@ -497,6 +505,7 @@ class _Options:
     max_child_dates: int
     cc_crawls_per_year: int = DEFAULT_CRAWLS_PER_YEAR
     listing_days_per_year: int = DEFAULT_DAYS_PER_YEAR
+    paged_pages_per_year: int = DEFAULT_PAGES_PER_YEAR
 
 
 class _SourceRun:
@@ -539,6 +548,9 @@ class _SourceRun:
         self.listing: ListingStatus | None = None
         self.listing_urls = self.listing_days = 0
         self.listing_cut_year: int | None = None
+        self.paged: ListingStatus | None = None
+        self.paged_urls = self.paged_pages = self.paged_undated = 0
+        self.paged_cut_year: int | None = None
         self.undated_items: dict[int, _Seen] = {}  # undated URLs counted: an archive may date them
 
     def tally(self, year: int | None) -> _Tally:
@@ -571,6 +583,8 @@ class _SourceRun:
             self.discover_sitemaps()
         if DiscoveryMethod.LISTING in self.opts.methods:
             self.discover_listing()
+        if DiscoveryMethod.PAGED in self.opts.methods:
+            self.discover_paged()
         archived: list[DiscoveredUrl] = []
         for method, future in self.archives.items():
             result = future.result()  # waits for the archive worker to reach this source
@@ -625,6 +639,30 @@ class _SourceRun:
             "%s: listing gave %d URLs from %d days (%s, %d requests)",
             self.src.id, discovery.urls_found, discovery.days_read, discovery.status,
             discovery.requests,
+        )  # fmt: skip
+        self.take_found(found)
+
+    def discover_paged(self) -> None:
+        """The URLs of the source's paginated listing, if its adapter has one."""
+        if not isinstance(self.adapter, PagedListing):
+            self.paged = "n/a"
+            return
+        # as for sitemaps: depth counts all URLs, so it applies include itself
+        config = self.config.model_copy(update={"include": []})
+        discovery = PagedDiscovery(self.adapter, pages_per_year=self.opts.paged_pages_per_year)
+        found = list(
+            discovery.discover(
+                self.src, config, self.indexed.fetcher, self.opts.since, self.opts.until
+            )
+        )
+        self.paged = discovery.status
+        self.paged_urls, self.paged_pages = discovery.urls_found, discovery.pages_read
+        self.paged_undated, self.paged_cut_year = discovery.undated, discovery.cut_year
+        log.info(
+            "%s: paged listing gave %d URLs (%d undated) from %d pages, last page %d "
+            "(%s, %d requests)",
+            self.src.id, discovery.urls_found, discovery.undated, discovery.pages_read,
+            discovery.last_page, discovery.status, discovery.requests,
         )  # fmt: skip
         self.take_found(found)
 
@@ -861,13 +899,21 @@ class _SourceRun:
                 self.src.id, self.child_dates, self.child_requests,
             )  # fmt: skip
         undated = buckets.pop(None, Bucket())
-        found = self.sitemaps_read or self.listing_urls or any(self.archive_urls.values())
+        found = (
+            self.sitemaps_read
+            or self.listing_urls
+            or self.paged_urls
+            or any(self.archive_urls.values())
+        )
         status: Status = "ok" if found else "no sitemap"
         result = _source_depth(self.src, status, self.sitemaps_read, buckets, undated)
         result.archives, result.archive_urls = self.archive_status, self.archive_urls
         result.archive_errors = self.archive_errors
         result.listing, result.listing_urls = self.listing, self.listing_urls
         result.listing_days, result.listing_cut_year = self.listing_days, self.listing_cut_year
+        result.paged, result.paged_urls = self.paged, self.paged_urls
+        result.paged_pages, result.paged_undated = self.paged_pages, self.paged_undated
+        result.paged_cut_year = self.paged_cut_year
         return result
 
 
@@ -904,6 +950,8 @@ def _measure(
         result.archives = {str(m): "n/a" for m in archives or {}}
         if DiscoveryMethod.LISTING in opts.methods:  # the listing's URL rules are in crawl:
             result.listing = "n/a"
+        if DiscoveryMethod.PAGED in opts.methods:
+            result.paged = "n/a"
         return result
     log.info("%s: depth started", src.id)
     try:
@@ -931,6 +979,7 @@ def run_depth(
     max_child_dates: int = DEFAULT_MAX_CHILD_DATES,
     cc_crawls_per_year: int = DEFAULT_CRAWLS_PER_YEAR,
     listing_days_per_year: int = DEFAULT_DAYS_PER_YEAR,
+    paged_pages_per_year: int = DEFAULT_PAGES_PER_YEAR,
     countries: Sequence[str] | None = None,
     generated: date | None = None,
 ) -> DepthReport:
@@ -947,10 +996,13 @@ def run_depth(
         raise ValueError("cc_crawls_per_year must be at least 1")
     if listing_days_per_year < 1:
         raise ValueError("listing_days_per_year must be at least 1")
+    if paged_pages_per_year < 1:
+        raise ValueError("paged_pages_per_year must be at least 1")
     methods = list(dict.fromkeys(methods))
     opts = _Options(
         since, until, tuple(methods), sample_per_year, max_sitemaps_per_year, refresh_sitemaps,
         date_children, max_child_dates, cc_crawls_per_year, listing_days_per_year,
+        paged_pages_per_year,
     )  # fmt: skip
     gate = HostGate()
     results: dict[str, SourceDepth] = {}
@@ -1030,6 +1082,7 @@ def run_depth(
         listing_days_per_year=(
             listing_days_per_year if DiscoveryMethod.LISTING in methods else None
         ),
+        paged_pages_per_year=(paged_pages_per_year if DiscoveryMethod.PAGED in methods else None),
         sources=[results[s.id] for s in sources],
     )
 
@@ -1386,6 +1439,20 @@ def _listing_cell(s: SourceDepth) -> str:
     return f"{found} **{s.listing}**{cut}"
 
 
+def _paged_cell(s: SourceDepth) -> str:
+    """The URLs the paginated listing gave and the pages read, or why there are none."""
+    if s.paged is None:
+        return _MISSING
+    if s.paged == "n/a":
+        return "n/a"
+    undated = f", {s.paged_undated:,} undated" if s.paged_undated else ""
+    found = f"{s.paged_urls:,} URLs ({s.paged_pages:,} pages{undated})"
+    if s.paged == "ok":
+        return f"ok {found}"
+    cut = f", {s.paged_cut_year} unscaled" if s.paged_cut_year is not None else ""
+    return f"{found} **{s.paged}**{cut}"
+
+
 def _loss_cell(s: SourceDepth) -> str:
     if s.loss is None:
         return _MISSING
@@ -1396,13 +1463,16 @@ def _loss_cell(s: SourceDepth) -> str:
 def _sources_table(report: DepthReport) -> list[str]:
     archives = any(m in report.methods for m in _ARCHIVE_NAMES)
     listing = str(DiscoveryMethod.LISTING) in report.methods
+    paged = str(DiscoveryMethod.PAGED) in report.methods
     lines = [
         "| Source | Country | Access | Adapter | Status | Sitemaps read | Opinion URLs | All URLs |"
         + (" Listing |" if listing else "")
+        + (" Paged listing |" if paged else "")
         + (" Archive URLs |" if archives else "")
         + " Expected loss |",
         "|---|---|---|---|---|---|---|---|"
         + ("---|" if listing else "")
+        + ("---|" if paged else "")
         + ("---|" if archives else "")
         + "---|",
     ]
@@ -1416,6 +1486,7 @@ def _sources_table(report: DepthReport) -> list[str]:
             f"| [{s.id}](#{s.id}) | {s.country} | {access} | {s.adapter} | {status} "
             f"| {s.sitemaps_read:,} | {opinion} | {urls} |"
             + (f" {_listing_cell(s)} |" if listing else "")
+            + (f" {_paged_cell(s)} |" if paged else "")
             + (f" {_archives_cell(s)} |" if archives else "")
             + f" {_loss_cell(s)} |"
         )
@@ -1463,23 +1534,27 @@ Opinion-type article URLs per year, found by discovery method(s) {methods}, from
 
 How to read the numbers:
 
-- **All URLs**: distinct article URLs (by canonical URL) the source's sitemaps (and day listings, archives) list with a date in that year. News URLs are counted here, never fetched for the pool.
+- **All URLs**: distinct article URLs (by canonical URL) the source's sitemaps (and day listings, paginated listings, archives) list with a date in that year. News URLs are counted here, never fetched for the pool.
 - **Opinion URLs**: those whose URL path passes the source's `include` and `genre_rules`.
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
-{listing}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
+{listing}{paged}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
 - **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes; **error** means some of its queries failed (or Common Crawl's crawl list could not be read), so the count is incomplete. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
-- **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, a day listing, the URL path or the page itself always wins over it.
+- **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, a day or paged listing, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
-- **Method comparison**: opinion URLs found by the site's own index only (*site index only*: its sitemaps and/or day listings; the JSON key is `sitemap`), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the site index found (site index only + both); `n/a` when the site index found none. It is over the sources an archive method answered (status ok for at least one archive method): **not measured** when it answered none of a country's sources, **partly measured (k of n sources)** when it answered some, the gain then being over those k only. The note under the table names why the others were not answered. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. A split scaled from a sample of more than a few thousand URLs is marked `~` too, even where the count itself is exact. The methods of a URL are all those the URL index has recorded, including earlier runs.
+- **Method comparison**: opinion URLs found by the site's own index only (*site index only*: its sitemaps, day listings and/or paginated listings; the JSON key is `sitemap`), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the site index found (site index only + both); `n/a` when the site index found none. It is over the sources an archive method answered (status ok for at least one archive method): **not measured** when it answered none of a country's sources, **partly measured (k of n sources)** when it answered some, the gain then being over those k only. The note under the table names why the others were not answered. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `{missing}` means the JSON predates the comparison. A split scaled from a sample of more than a few thousand URLs is marked `~` too, even where the count itself is exact. The methods of a URL are all those the URL index has recorded, including earlier runs.
 - **Expected loss**: the share of a source's fetched opinion-URL pages that never reach the pool (not free, gone, challenge, robots, parse error, too short, wrong genre, duplicate text; transient failures are not counted). It comes from the pages already fetched (parse checks, samples, child dating). With fewer than {min_pages} such pages the country's median is used (*country median*); with no data at all, {assumed:.0%} (*assumed*).
 - **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under {threshold} is thin. A country-year at the edge of a partial window, or in a country with no measured source, can look thin for that reason alone. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
 """
 
 
 _LISTING_LEGEND = """- **Listing**: for a source whose hand-written adapter has a day listing (one page per day), {days} day pages per year, evenly spread, are read; each URL on them is dated by the date in its URL path if it has one, else by its listing day (date kind `listing`, below a date in the URL path, above a sitemap's period); a page whose URLs are all dated more than a day away from the day asked for is another day's listing (a redirect) and counts 0. The year's counts are scaled by the days in the year (up to the end of the window) over the days read, marked `~` when fewer days were read. A day with no listing (404) counts 0; three failed day pages in a row stop the source's listing (**error**); the year it stopped in is then not scaled (*YYYY unscaled* in the cell): its listing URLs count once each, a floor rather than an estimate of the year, and later years are not read. The cell gives the distinct URLs found and the days read; `n/a`: the adapter has no day listing. A URL found by a sitemap and a listing counts once.
+"""
+
+
+_PAGED_LEGEND = """- **Paged listing**: for a source whose hand-written adapter has a paginated section listing (page 1 newest, the last page oldest), the last page is found (pages 1, 2, 4, 8, ... then bisection; or the first page wholly older than the window), then the pages holding each year by binary search on page dates (a page's date is the median date of its items); {pages} pages per year, evenly spread over the year's range, are read. Each URL on them is dated by the date in its URL path if it has one, else by the date the listing shows (date kind `listing`). The year's counts are scaled by the pages in the year's range over the pages read, marked `~` when fewer were read. A URL with no date at all is counted undated (*N undated* in the cell). Three failed pages in a row stop the source's paged listing (**error**); a year cut short is not scaled (*YYYY unscaled*), a floor rather than an estimate. The cell gives the distinct URLs found and the pages read (searches included); `n/a`: the adapter has no paginated listing. A URL found by several methods counts once.
 """
 
 
@@ -1498,6 +1573,11 @@ def render_depth_md(report: DepthReport, json_path: Path | None = None) -> str:
             listing=(
                 _LISTING_LEGEND.format(days=report.listing_days_per_year)
                 if report.listing_days_per_year
+                else ""
+            ),
+            paged=(
+                _PAGED_LEGEND.format(pages=report.paged_pages_per_year)
+                if report.paged_pages_per_year
                 else ""
             ),
             missing=_MISSING,

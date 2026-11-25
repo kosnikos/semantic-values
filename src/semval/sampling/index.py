@@ -90,7 +90,8 @@ def date_kind_rank(kind: str | None) -> int:
 
 
 class DiscoveryMethod(StrEnum):
-    LISTING = "listing"
+    LISTING = "listing"  # day listings (DatedListing)
+    PAGED = "paged"  # paginated section listings (PagedListing)
     SITEMAP = "sitemap"
     WAYBACK = "wayback"
     COMMONCRAWL = "commoncrawl"

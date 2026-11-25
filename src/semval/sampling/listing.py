@@ -25,7 +25,14 @@ from bs4 import BeautifulSoup
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher
 from semval.sampling.parsing import soup
 
-__all__ = ["DatedListing", "dated_spread", "fetch_soup", "paged_spread", "spaced_dates"]
+__all__ = [
+    "DatedListing",
+    "PagedListing",
+    "dated_spread",
+    "fetch_soup",
+    "paged_spread",
+    "spaced_dates",
+]
 
 Item = tuple[str, date | None]
 PageItems = Callable[[BeautifulSoup], list[Item]]
@@ -46,6 +53,24 @@ class DatedListing(Protocol):
 
     def day_items(self, page: BeautifulSoup) -> list[str]:
         """The article URLs (absolute) on a listing page."""
+        ...
+
+
+@runtime_checkable
+class PagedListing(Protocol):
+    """A source with a newest-first paginated listing (page 1 newest, the last page oldest).
+
+    ``semval depth --methods paged`` reads such pages for any source whose adapter has these
+    two methods; nothing else is asked of it. ``paged_spread`` takes the same two.
+    """
+
+    def page_url(self, n: int) -> str:
+        """Listing page ``n`` (1 = newest)."""
+        ...
+
+    def page_items(self, page: BeautifulSoup) -> list[Item]:
+        """The article URLs (absolute) on a listing page, newest first, each with the date the
+        listing shows for it (or the date in its URL path), else None."""
         ...
 
 
