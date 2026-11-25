@@ -10,7 +10,6 @@ carries no date or section, so the genre is read from the story page's page and 
 """
 
 import re
-import unicodedata
 from collections.abc import Iterator
 from datetime import date
 from urllib.parse import urljoin
@@ -20,19 +19,14 @@ from bs4 import BeautifulSoup
 from semval.sampling.article import NOT_SAMPLED, Genre, NotSampled, ParsedArticle, ParseError
 from semval.sampling.fetch import PoliteFetcher
 from semval.sampling.listing import dated_spread
-from semval.sampling.parsing import clean, paragraphs, soup, text_of
+from semval.sampling.parsing import clean, greek_date, paragraphs, soup, text_of
+from semval.sampling.parsing import greek_key as _key
 
 BASE = "https://www.rizospastis.gr"
 COMMENTARY_COLUMN = 161  # "Από μέρα σε μέρα", the same id from 2005 to 2011 at least
 N_DAYS = 10
 PERMALINK = "Μόνιμος σύνδεσμος δημοσιεύματος"  # aria-label of a story's permalink anchor
 _STORY = re.compile(r"^story\.do\?id=\d+$")
-
-
-def _key(text: str) -> str:
-    """Upper case without accents or diaeresis: "Η άποψή μας" -> "Η ΑΠΟΨΗ ΜΑΣ"."""
-    decomposed = unicodedata.normalize("NFD", clean(text))
-    return "".join(c for c in decomposed if not unicodedata.combining(c)).upper()
 
 
 COMMENTARY_PAGE = _key("Από μέρα σε μέρα")
@@ -42,40 +36,6 @@ _LABELS = (
     (_key("Επωνύμως"), Genre.COLUMNS),
     (COMMENTARY_PAGE, Genre.OPINION),
 )
-_MONTHS = {
-    _key(name): n
-    for n, names in enumerate(
-        (
-            ("Γενάρη", "Ιανουαρίου"),
-            ("Φλεβάρη", "Φεβρουαρίου"),
-            ("Μάρτη", "Μαρτίου"),
-            ("Απρίλη", "Απριλίου"),
-            ("Μάη", "Μαΐου"),
-            ("Ιούνη", "Ιουνίου"),
-            ("Ιούλη", "Ιουλίου"),
-            ("Αυγούστου", "Αύγουστου"),
-            ("Σεπτέμβρη", "Σεπτεμβρίου"),
-            ("Οκτώβρη", "Οκτωβρίου"),
-            ("Νοέμβρη", "Νοεμβρίου"),
-            ("Δεκέμβρη", "Δεκεμβρίου"),
-        ),
-        start=1,
-    )
-    for name in names
-}
-_GREEK_DATE = re.compile(r"(\d{1,2})\s+(\S+)\s+(\d{4})")
-
-
-def greek_date(text: str | None) -> date | None:
-    """The date in a header such as "Σάββατο 15 Μάρτη 2008", or None."""
-    m = _GREEK_DATE.search(text or "")
-    month = _MONTHS.get(_key(m.group(2))) if m else None
-    if m is None or month is None:
-        return None
-    try:
-        return date(int(m.group(3)), month, int(m.group(1)))
-    except ValueError:
-        return None
 
 
 def day_url(day: date) -> str:

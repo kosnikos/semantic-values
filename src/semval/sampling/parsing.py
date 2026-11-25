@@ -1,6 +1,7 @@
 """Shared, source-agnostic helpers for reading article pages."""
 
 import re
+import unicodedata
 from datetime import date, datetime
 
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -95,3 +96,46 @@ def url_date(url: str) -> date | None:
 def text_of(page: BeautifulSoup, selector: str) -> str | None:
     el = page.select_one(selector)
     return clean(el.get_text(" ")) if el else None
+
+
+def greek_key(text: str) -> str:
+    """Upper case without accents or diaeresis: "Η άποψή μας" -> "Η ΑΠΟΨΗ ΜΑΣ"."""
+    decomposed = unicodedata.normalize("NFD", clean(text))
+    return "".join(c for c in decomposed if not unicodedata.combining(c)).upper()
+
+
+_GREEK_MONTHS = {
+    greek_key(name): n
+    for n, names in enumerate(
+        (
+            ("Γενάρη", "Ιανουαρίου"),
+            ("Φλεβάρη", "Φεβρουαρίου"),
+            ("Μάρτη", "Μαρτίου"),
+            ("Απρίλη", "Απριλίου"),
+            ("Μάη", "Μαΐου"),
+            ("Ιούνη", "Ιουνίου"),
+            ("Ιούλη", "Ιουλίου"),
+            ("Αυγούστου", "Αύγουστου"),
+            ("Σεπτέμβρη", "Σεπτεμβρίου"),
+            ("Οκτώβρη", "Οκτωβρίου"),
+            ("Νοέμβρη", "Νοεμβρίου"),
+            ("Δεκέμβρη", "Δεκεμβρίου"),
+        ),
+        start=1,
+    )
+    for name in names
+}
+_GREEK_DATE = re.compile(r"(\d{1,2})\s+(\S+)\s+(\d{4})")
+
+
+def greek_date(text: str | None) -> date | None:
+    """The first date written out in Greek ("Σάββατο 15 Μάρτη 2008", "16 Νοεμβρίου 2026,
+    13:15"), or None."""
+    m = _GREEK_DATE.search(text or "")
+    month = _GREEK_MONTHS.get(greek_key(m.group(2))) if m else None
+    if m is None or month is None:
+        return None
+    try:
+        return date(int(m.group(3)), month, int(m.group(1)))
+    except ValueError:
+        return None
