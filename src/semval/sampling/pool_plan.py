@@ -54,7 +54,7 @@ DEFAULT_POOL_DIR = Path("data/pool")
 DEFAULT_PLAN = DEFAULT_POOL_DIR / "plan.json"
 POOL_NAME = "pool-v0"
 MONTHS = tuple(range(1, 13))
-OPINION_GENRES = frozenset(str(g) for g in Genre)
+OPINION_GENRES = frozenset(str(g) for g in Genre)  # the pool's genres: all of Genre
 ARCHIVE_SHARE = 0.1  # pages assumed gone and fetched from the archive (the hours margin)
 ARCHIVE_REQUESTS = 2  # an archived fallback: one lookup, one capture, on the archive host
 

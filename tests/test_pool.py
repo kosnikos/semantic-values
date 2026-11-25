@@ -355,6 +355,38 @@ def test_collect_records_wrong_genre_in_index(tmp_path: Path) -> None:
     assert manifest.stats["gb-a:2023"]["got"] == 12  # January's share came from another month
 
 
+def test_collect_accepts_interviews(tmp_path: Path) -> None:
+    from semval.sampling.article import Genre
+    from semval.sampling.pool_plan import OPINION_GENRES
+
+    assert str(Genre.INTERVIEW) in OPINION_GENRES  # the pool's genres are all of Genre
+    sources, p = two_hosts(tmp_path)
+    talks = {opinion_url("a.test", 1, 0), opinion_url("a.test", 1, 1)}  # all of a's January
+
+    class InterviewsInJanuary(SiteTransport):
+        def __call__(self, url: str, headers: dict[str, str]) -> Response:
+            if url in talks:
+                self.calls.append(url)
+                html = article_html(url).replace(
+                    '"OpinionNewsArticle"', '"NewsArticle", "articleSection": "Interview"'
+                )
+                return Response(200, html)
+            return super().__call__(url, headers)
+
+    rules = [{"pattern": "^Interview$", "genre": "interview"}]  # the page's section decides
+    sources = [source(s.id, str(s.url).split("/")[2], genre_rules=rules) for s in sources]
+    manifest = collect(tmp_path, p, sources, InterviewsInJanuary())
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        rows = [index.row(canonical_url(url)) for url in talks]
+        fetched = [r for r in rows if r is not None and r.status is not FetchStatus.PENDING]
+        assert len(fetched) == 1  # one slot for January: the first interview filled it
+        assert fetched[0].status is FetchStatus.OK
+        assert fetched[0].genre == "interview" and fetched[0].doc_id is not None
+    genres = Counter(d.genre for d in manifest.documents if d.source_id == "gb-a")
+    assert genres["interview"] == 1  # January's one pool slot went to an interview
+    assert manifest.stats["gb-a:2023"].get("wrong_genre", 0) == 0
+
+
 def test_pool_manifest_has_no_titles_or_text(tmp_path: Path) -> None:
     sources, p = two_hosts(tmp_path)
     collect(tmp_path, p, sources, SiteTransport())

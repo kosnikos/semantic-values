@@ -103,7 +103,9 @@ class Source(BaseModel):
     year_end: int | None
     year_end_basis: YearBasis
     languages: list[str]
-    genres: list[Literal["opinion", "letters", "columns", "news", "forum", "books", "other"]]
+    genres: list[
+        Literal["opinion", "letters", "columns", "interview", "news", "forum", "books", "other"]
+    ]
     access_method: AccessMethod
     licence: str
     tdm_opt_out: Tri
