@@ -103,6 +103,34 @@ def test_missing_date_is_parse_error() -> None:
         adapter().parse("https://gazette.test/comment/n", page("no_date.html"))
 
 
+def test_date_fallbacks_in_order() -> None:
+    """``date_fallbacks``: the WebPage datePublished, then the page's first ``<time>``; only
+    when the generic places give no date, and only for a source that asks for them."""
+    url = "https://gazette.test/comment/n"
+    html = page("no_date.html")
+    webpage = (
+        '<script type="application/ld+json">{"@type": "WebPage", '
+        '"datePublished": "2011-06-01T10:00:00+00:00", "dateModified": "2017-10-04"}</script>'
+    )
+    outside = '<div class="byline"><time datetime="2014-03-11T09:00:00-04:00">x</time></div>'
+    with_webpage = html.replace("</head>", webpage + "</head>")
+    with_time = html.replace("<main>", outside + "<main>")
+    both = with_webpage.replace("<main>", outside + "<main>")
+    with pytest.raises(ParseError, match="date"):
+        adapter().parse(url, both)  # no fallbacks asked for
+    assert adapter(date_fallbacks=["webpage"]).parse(url, with_webpage).date == date(2011, 6, 1)
+    assert adapter(date_fallbacks=["time"]).parse(url, with_time).date == date(2014, 3, 11)
+    assert adapter(date_fallbacks=["webpage", "time"]).parse(url, both).date == date(2011, 6, 1)
+    assert adapter(date_fallbacks=["time", "webpage"]).parse(url, both).date == date(2014, 3, 11)
+    with pytest.raises(ParseError, match="date"):
+        adapter(date_fallbacks=["webpage"]).parse(url, with_time)
+    meta = '<meta property="article:published_time" content="2020-02-02T00:00:00Z">'
+    dated = both.replace("</head>", meta + "</head>")
+    assert adapter(date_fallbacks=["webpage", "time"]).parse(url, dated).date == date(2020, 2, 2)
+    with pytest.raises(ValueError):
+        CrawlConfig(date_fallbacks=["sitemap"])  # type: ignore[list-item]
+
+
 def test_empty_body_is_parse_error() -> None:
     html = (
         '<html><head><script type="application/ld+json">'

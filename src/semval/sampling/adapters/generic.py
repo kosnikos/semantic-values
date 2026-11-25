@@ -112,8 +112,18 @@ class GenericAdapter:
 
     def page_date(self, html: str, art: dict[str, Any], page: BeautifulSoup) -> date | None:
         """The publication date: the JSON-LD article's, else the date meta tags, else the
-        ``<time>`` in the page's ``<article>``. A source's adapter may add fallbacks."""
-        return _page_date(art, page)
+        ``<time>`` in the page's ``<article>``, else the source's ``date_fallbacks`` in order.
+        A source's adapter may add fallbacks."""
+        found = _page_date(art, page)
+        for fallback in self.config.date_fallbacks:
+            if found is not None:
+                break
+            if fallback == "webpage":
+                found = iso_date((find_typed(html, {"WebPage"}) or {}).get("datePublished"))
+            else:
+                stamp = page.find("time", attrs={"datetime": True})
+                found = iso_date(str(stamp["datetime"])) if isinstance(stamp, Tag) else None
+        return found
 
     def parse(self, url: str, html: str) -> ParsedArticle:
         page = soup(html)

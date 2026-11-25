@@ -1,19 +1,26 @@
 """Per-source crawl settings for generic discovery (sitemaps, include/exclude, dates, genres)."""
 
 import re
+from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator, model_validator
 
 from semval.sampling.article import Genre, NotSampled
 
-__all__ = ["CrawlConfig", "GenreRule", "SitemapRange"]
+__all__ = ["CrawlConfig", "DateFallback", "GenreRule", "SitemapRange"]
 
 _NUMBERED = "{n}"
 # A literal URL path prefix: starts with "/", no wildcard, query or fragment characters;
 # optionally after a host of its own ("archive.example.org/online/"). A "?" (a query prefix)
 # is allowed only when the source's rules match the query too (``match_query``).
 _PREFIX = re.compile(r"^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)+)?/[^*?#\s]*(?:\?[^*#\s]*)?$")
+
+
+# Where a page's date may be read when the article object, the date meta tags and the
+# ``<time>`` of its ``<article>`` give none: the JSON-LD ``WebPage`` ``datePublished`` (Yoast
+# emits it on posts that have no article object), or the page's first ``<time datetime>``.
+DateFallback = Literal["webpage", "time"]
 
 
 class GenreRule(BaseModel):
@@ -87,6 +94,10 @@ class CrawlConfig(BaseModel):
     # page decides, as for an opaque_urls source, while the source's other URLs keep their
     # genre_rules.
     genre_from_page: list[str] = []
+    # Extra places to read the publication date from, in order, for a page the generic parse
+    # finds no date on (see ``DateFallback``). Only for sources whose pages were checked to
+    # carry the publication date there.
+    date_fallbacks: list[DateFallback] = []
 
     @field_validator("archive_prefixes")
     @classmethod
