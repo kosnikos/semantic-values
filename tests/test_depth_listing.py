@@ -88,7 +88,7 @@ def test_depth_listing_counts_and_records_urls(tmp_path: Path) -> None:
     since, until = date(2024, 1, 1), date(2024, 1, 10)  # K=2 of 10 days: x5
     pages = {
         "https://l.test/list/2024-01-10": day_page(
-            "https://l.test/opinion/2024/01/10/a",
+            "https://l.test/opinion/a",  # no path date: dated by the listing day
             "https://l.test/opinion/2024/01/10/b",
             "https://l.test/news/2024/01/10/c",  # fails include: counted, not opinion
             "https://l.test/opinion/podcast/2024/d",  # genre rule "other": not opinion
@@ -112,10 +112,12 @@ def test_depth_listing_counts_and_records_urls(tmp_path: Path) -> None:
     assert sorted(listing_calls(transport)) == sorted(pages)  # day pages only, no article
     assert report.listing_days_per_year == 2
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
-        row = index.row("https://l.test/opinion/2024/01/10/a")
+        row = index.row("https://l.test/opinion/a")
         assert row is not None
         assert row.methods == {LISTING}
         assert (row.date, row.date_kind) == (date(2024, 1, 10), "listing")
+        row = index.row("https://l.test/opinion/2024/01/10/b")
+        assert row is not None and row.date_kind == "url_path"
         assert index.row("https://l.test/opinion/live/e") is None
         assert index.row("https://l.test/list/2024-01-10") is None  # not an article row
     md = render_depth_md(report)
@@ -326,3 +328,66 @@ def test_archive_errors_recorded_per_source(tmp_path: Path) -> None:
     assert (wayback.status, wayback.detail) == ("robots", "robots.txt disallows")
     assert list(wayback.discover(src, src.crawl, fetcher, since, until)) == []  # not asked
     assert (wayback.status, wayback.detail) == ("robots", "robots.txt disallows")
+
+
+def test_listing_prefers_the_url_path_date(tmp_path: Path) -> None:
+    # 2023 and 2024 each have a one-day window; the 2024-01-01 page lists a 2023-12-31 piece
+    since, until = date(2023, 12, 31), date(2024, 1, 1)
+    old, new = "https://l.test/opinion/2023/12/31/x", "https://l.test/opinion/2024/01/01/y"
+    transport = CountingTransport({"https://l.test/list/2024-01-01": day_page(old, new)})
+    report = measure(
+        tmp_path, transport, listing_source(), since, until,
+        methods=[LISTING], listing_days_per_year=2,
+    )  # fmt: skip
+    (src,) = report.sources
+    assert {y: b.urls for y, b in src.years.items()} == {2023: 1, 2024: 1}  # by the path date
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        row = index.row(old)
+        assert row is not None
+        assert (row.date, row.date_kind) == (date(2023, 12, 31), "url_path")
+
+
+def test_listing_page_of_another_day_counts_zero(tmp_path: Path) -> None:
+    since, until = date(2024, 1, 1), date(2024, 1, 10)  # K=10 of 10 days: every day, exact
+    far, near = "https://l.test/opinion/2024/01/01/far", "https://l.test/opinion/2024/01/02/near"
+    transport = CountingTransport({
+        "https://l.test/list/2024-01-05": day_page(far),  # redirected: 4 days away
+        "https://l.test/list/2024-01-03": day_page(near),  # one day away: this day's listing
+    })  # fmt: skip
+    report = measure(
+        tmp_path, transport, listing_source(), since, until,
+        methods=[LISTING], listing_days_per_year=10,
+    )  # fmt: skip
+    (src,) = report.sources
+    assert (src.listing, src.listing_days, src.listing_urls) == ("ok", 10, 1)
+    assert (src.years[2024].urls, src.years[2024].urls_estimate) == (1, False)
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        assert index.row(far) is None
+        assert index.row(near) is not None
+
+
+def test_listing_year_cut_short_is_not_scaled(tmp_path: Path) -> None:
+    from semval.sampling.discovery.listing import listing_days
+
+    since, until = date(2023, 1, 1), date(2024, 12, 31)
+    (_, _, days23), (_, _, days24) = listing_days(since, until, 4)
+    pages = {
+        f"https://l.test/list/{d.isoformat()}": day_page(f"https://l.test/opinion/p{i}")
+        for i, d in enumerate(days23)
+    }
+    pages[f"https://l.test/list/{days24[0].isoformat()}"] = day_page(
+        "https://l.test/opinion/q1", "https://l.test/opinion/q2"
+    )
+    for d in days24[1:]:
+        pages[f"https://l.test/list/{d.isoformat()}"] = Response(500, "")
+    report = measure(
+        tmp_path, CountingTransport(pages), listing_source(), since, until,
+        methods=[LISTING], listing_days_per_year=4,
+    )  # fmt: skip
+    (src,) = report.sources
+    assert (src.listing, src.listing_cut_year) == ("error", 2024)
+    assert (src.years[2023].urls, src.years[2023].urls_estimate) == (365, True)  # 4 x 365/4
+    assert (src.years[2024].urls, src.years[2024].urls_estimate) == (2, False)  # raw: a floor
+    md = render_depth_md(report)
+    assert "6 URLs (5 days) **error**, 2024 unscaled" in md
+    assert "*YYYY unscaled*" in md  # the legend explains it

@@ -184,6 +184,7 @@ class SourceDepth(BaseModel):
     listing: ListingStatus | None = None  # None: the listing method was not run
     listing_urls: int = 0  # distinct URLs on the day listing pages read
     listing_days: int = 0  # day listing pages read (404s included)
+    listing_cut_year: int | None = None  # the year the listing stopped in: counted unscaled
     loss: LossRate | None = None
 
     @property
@@ -537,6 +538,7 @@ class _SourceRun:
         self.archive_errors: dict[str, str] = {}
         self.listing: ListingStatus | None = None
         self.listing_urls = self.listing_days = 0
+        self.listing_cut_year: int | None = None
         self.undated_items: dict[int, _Seen] = {}  # undated URLs counted: an archive may date them
 
     def tally(self, year: int | None) -> _Tally:
@@ -618,6 +620,7 @@ class _SourceRun:
         )
         self.listing = discovery.status
         self.listing_urls, self.listing_days = discovery.urls_found, discovery.days_read
+        self.listing_cut_year = discovery.cut_year
         log.info(
             "%s: listing gave %d URLs from %d days (%s, %d requests)",
             self.src.id, discovery.urls_found, discovery.days_read, discovery.status,
@@ -864,7 +867,7 @@ class _SourceRun:
         result.archives, result.archive_urls = self.archive_status, self.archive_urls
         result.archive_errors = self.archive_errors
         result.listing, result.listing_urls = self.listing, self.listing_urls
-        result.listing_days = self.listing_days
+        result.listing_days, result.listing_cut_year = self.listing_days, self.listing_cut_year
         return result
 
 
@@ -1377,7 +1380,10 @@ def _listing_cell(s: SourceDepth) -> str:
     if s.listing == "n/a":
         return "n/a"
     found = f"{s.listing_urls:,} URLs ({s.listing_days:,} days)"
-    return f"ok {found}" if s.listing == "ok" else f"{found} **{s.listing}**"
+    if s.listing == "ok":
+        return f"ok {found}"
+    cut = f", {s.listing_cut_year} unscaled" if s.listing_cut_year is not None else ""
+    return f"{found} **{s.listing}**{cut}"
 
 
 def _loss_cell(s: SourceDepth) -> str:
@@ -1473,7 +1479,7 @@ How to read the numbers:
 """
 
 
-_LISTING_LEGEND = """- **Listing**: for a source whose hand-written adapter has a day listing (one page per day), {days} day pages per year, evenly spread, are read; each URL on them is dated by its listing day (date kind `listing`, below a date in the URL path, above a sitemap's period), and the year's counts are scaled by the days in the year (up to the end of the window) over the days read, marked `~` when fewer days were read. A day with no listing (404) counts 0; three failed day pages in a row stop the source's listing (**error**). The cell gives the distinct URLs found and the days read; `n/a`: the adapter has no day listing. A URL found by a sitemap and a listing counts once.
+_LISTING_LEGEND = """- **Listing**: for a source whose hand-written adapter has a day listing (one page per day), {days} day pages per year, evenly spread, are read; each URL on them is dated by the date in its URL path if it has one, else by its listing day (date kind `listing`, below a date in the URL path, above a sitemap's period); a page whose URLs are all dated more than a day away from the day asked for is another day's listing (a redirect) and counts 0. The year's counts are scaled by the days in the year (up to the end of the window) over the days read, marked `~` when fewer days were read. A day with no listing (404) counts 0; three failed day pages in a row stop the source's listing (**error**); the year it stopped in is then not scaled (*YYYY unscaled* in the cell): its listing URLs count once each, a floor rather than an estimate of the year, and later years are not read. The cell gives the distinct URLs found and the days read; `n/a`: the adapter has no day listing. A URL found by a sitemap and a listing counts once.
 """
 
 
