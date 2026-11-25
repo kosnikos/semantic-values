@@ -193,6 +193,16 @@ def test_standard_parse() -> None:
     ]
 
 
+def test_standard_sport_interviews() -> None:
+    adapter = ADAPTERS["gb-evening-standard"]
+    url = "https://www.standard.co.uk/sport/interviews/a-synthetic-interview-9245662.html"
+    assert adapter.parse(url, page("standard_article.html")).genre == Genre.INTERVIEW
+    assert standard.genre_of("https://standard.co.uk:443/sport/interviews/x-y-9245662.html", "") == Genre.INTERVIEW  # fmt: skip
+    # "interview" in a news or culture slug is not a section
+    news = "https://www.standard.co.uk/culture/music/x-interview-new-album-b1304345.html"
+    assert standard.genre_of(news, "") == NOT_SAMPLED
+
+
 def test_standard_day_listing() -> None:
     assert standard.day_url(date(2024, 1, 15)) == "https://www.standard.co.uk/archive/2024-01-15"
     assert standard.day_items(soup(page("standard_day.html"))) == [
