@@ -432,6 +432,61 @@ of Metro (yearly, 2011-2026, read with one request), Express (monthly section si
 2017) and the i (daily from 2016) were confirmed as full-history indexes; CapX already lists
 all its post sitemaps, with excludes for `/blog`, static, spam and audio slugs.
 
+### More sources for 2005-2012 (Task 8b, 2026-11-25)
+
+Before this task, spiked was the only free, open GB source with opinion URLs that depth
+could count in 2005-2012 (the Guardian adds 2006 on through its day listing). Task 8b followed
+up the unconfigured rows whose notes left work open and assessed 13 new candidates: political
+blogs that are publications, think-tank and campaign sites, and a regional daily. Method as in
+Task 4a: robots.txt for our user-agent, `tdmrep.json`, the home page's `tdm-reservation` meta,
+the sitemaps (through `PoliteFetcher`), terms pages (WebFetch, or `PoliteFetcher`), and a
+parse check of 3 article pages from 2005-2012 per configured source through `IndexedFetcher`,
+so those pages count toward the pool. Blogs whose every post is commentary map all post URLs
+to opinion (as spiked and CapX do).
+
+| Source | Decision | Reason | Earliest year (basis) | 2005-2012 opinion volume (rough) | Parse check |
+|---|---|---|---|---|---|
+| `gb-conservativehome` (existing) | crawl | sitemap redirect resolved: `/sitemap.xml` 301 to Yoast `/sitemap_index.xml` | 2005 (verified); oldest seen 2007 | 2007-2012: hundreds to 1,000+ a year | 3/3 (2010, 2011, 2012) |
+| `gb-labourlist` (existing) | crawl | `/YYYY/MM/slug/` dated by `url_date_regex`; all posts opinion, daily briefings excluded; Crawl-delay 10 | 2009 (verified) | 2009-2012: ~2,000-3,000 a year | 3/3 (2010) |
+| `gb-politicalbetting` | crawl | `ai_training_only` (Content-Signal); polling commentary blog | 2004 (observed, sitemap) | 2005-2007: ~520-590 a year; 2009: 586+, 2010: 1,247 | 3/3 (2005, 2006, 2007) |
+| `gb-slugger-otoole` | crawl + hand-written adapter | `all_reuse` (open, s.29A(5)); generic parse misdated old posts | 2003 (observed, sitemap) | ~4,000 posts in 2007 (1,000 in Jan-Mar); other years inferred | 2/4 (2 too short) |
+| `gb-left-foot-forward` | crawl | no terms page (`unknown`); `/YYYY/MM/slug/` | 2009 (observed) | 2010: ~2,000; 2011: ~2,000; 2009 and 2012 partly seen | 3/3 (2010, 2011, 2011) |
+| `gb-bella-caledonia` | crawl | no terms page (`unknown`) | 2007 (observed) | 2010: 142, 2011: 364, 2012: 409 (2009: 57) | 3/3 (2011, 2011, 2012) |
+| `gb-guido-fawkes` | open, no crawl | posts self-labelled `News` (JSON-LD `articleSection`); body not extractable | 2004 (observed) | ~2,000 posts a year, but news | 0/3 (empty body) |
+| `gb-new-internationalist` | open, no crawl | ~20 opinion-like URLs a year in 2005-2012 (mostly features) | 1973 (observed) | ~20 a year | not run |
+| `gb-adam-smith-institute` | open, no crawl | one 18,461-URL sitemap of undated slugs: depth cannot date by year | 2011 (observed, lastmod) | unknown | not run |
+| `gb-open-rights-group` | open, no crawl | CC BY-SA; one undated 2,702-URL sitemap, small blog | 2010 (observed, lastmod) | small | not run |
+| `gb-counterfire` | open, no crawl | opaque `/article/` URLs; genre only on `/types/` listings | 2009 (observed) | unknown | not run |
+| `gb-weekly-worker` | open, no crawl | no sitemap; archive by issue number (not a day listing) | 1993 (unknown) | ~10-15 pieces a week | not run |
+| `gb-huffpost-uk` (existing) | open, no crawl | monthly sitemaps from 2013 only; `/sitemaps/062012.xml` gave a 403 challenge | 2011 (verified) | n/a | not run (challenge) |
+| `gb-tribune` (existing) | open, no crawl | `/sitemap_index.xml`, `/wp-sitemap.xml` 404; starts 2018 | 2018 (verified) | n/a | not run |
+| `gb-morning-star` (existing) | open, no crawl | no sitemap, no day listing: depth cannot count it | 2026 (observed) | n/a | not run |
+| `gb-libdemvoice` | excluded | robots.txt behind a 403 bot challenge | 2006 (verified) | n/a | not run (challenge) |
+| `gb-socialist-worker` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
+| `gb-yorkshire-post` | excluded | robots.txt contract bars bulk extraction (£650/page); 403 bot challenge | unknown | n/a | not run (challenge) |
+
+`gb-byline-times` (2019) and `gb-opendemocracy` (Members-only) were left as they were. The
+three excluded rows have access `restricted`, as `gb-the-sun` does, so coverage does not count
+them as usable.
+
+Free, open GB sources with about 60 or more opinion URLs a year that depth can count
+(sitemaps or a day listing), 2005-2012, after this task (`*` = from sitemap samples, not yet
+measured by depth; `?` = inferred, not seen in the sitemaps read):
+
+| Year | Sources | Count |
+|---|---|---|
+| 2005 | spiked, PoliticalBetting*, Slugger?, (ConservativeHome?) | 3 |
+| 2006 | spiked, Guardian (listing), PoliticalBetting*, Slugger?, (ConservativeHome?) | 4 |
+| 2007 | spiked, Guardian, PoliticalBetting*, Slugger*, ConservativeHome* | 5 |
+| 2008 | spiked, Guardian, PoliticalBetting?, Slugger?, ConservativeHome* | 5 |
+| 2009 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Left Foot Forward? | 7 |
+| 2010 | as 2009, plus Bella Caledonia* | 8 |
+| 2011 | as 2010 | 8 |
+| 2012 | as 2010 | 8 |
+
+Sources in brackets are not counted. The 2005 count rests on Slugger, whose 2005 posts were not
+seen (its numbered sitemaps are not in date order); the next depth run settles it.
+
 ## FR
 
 **2005–now.** The big French dailies are closed to us. lefigaro.fr's robots.txt says any

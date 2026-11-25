@@ -1078,7 +1078,7 @@
   per_text_publish_allowed: "no"
   text_quality: born_digital
   volume_estimate: "Google News sitemap lists ~80 URLs over 2 days (Nov 2026)"
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://www.huffingtonpost.co.uk/static/user-agreement-uk
     - https://www.huffingtonpost.co.uk/robots.txt
@@ -1096,6 +1096,10 @@
     pages from the news sitemap parsed (dates, 1,600-3,500 chars) but all were news
     (sections Entertainment, Life, Politics), and no opinion section is linked from the home
     page. No crawl config: no opinion section found.
+    Task 8b (2026-11-25): robots.txt names a monthly-archive sitemap index; it lists
+    /sitemaps/MMYYYY.xml from 012013 on only. A probe of /sitemaps/062012.xml for the
+    2011-2012 contributor blogs (URLs with _b_) met a 403 bot challenge, so probing
+    stopped; no crawl config.
 
 - id: gb-metro
   name: Metro (metro.co.uk)
@@ -1459,7 +1463,7 @@
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: "Yoast sitemap index with 45 child sitemaps"
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://labourlist.org/legal-statement/
     - https://labourlist.org/robots.txt
@@ -1477,6 +1481,27 @@
     no articleSection or article:section, so genre fell to other. No crawl config: needs
     hand-written adapter: no section in URL or page metadata (categories only on listing
     pages), and no news sitemap for recent dates.
+    Task 8b (2026-11-25): configured after all: post URLs carry year and month
+    (/YYYY/MM/slug/), dated by url_date_regex to the 1st of the month, and all posts map
+    to opinion (in 2009-2012 the site was a comment group blog: the 2009-2010 posts read
+    are comment pieces); the daily briefings ("8 in the morning", "party lines") are
+    excluded. update-sitemap5.xml holds 1,000 posts of Aug-Dec 2010; update-sitemap2 to
+    10 have lastmods 2009-12 to 2012-12. The six January 2009 pages fetched in Task 4a
+    stay recorded as wrong genre (fetch once). Parse check 2026-11-25: 3/3 posts from
+    2010 parsed (opinion, 5,200-16,900 chars; one is a speech transcript). Later years
+    mix news with comment.
+  crawl:
+    sitemaps:
+      - https://labourlist.org/sitemap_index.xml
+    sitemap_exclude: ['/(page|event|event-category|event-type|library-type|location|topic|update-type|author)-sitemap\d*\.xml$']
+    include: ['^/20\d\d/\d\d/[a-z0-9-]+/?$']
+    exclude: ['-8-in-the-morning-', '^/20\d\d/\d\d/party-lines-']
+    url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/', genre: opinion}
+    language: en
+    min_delay_s: 10
+    archive_prefixes: ['/20']
 
 - id: gb-walesonline
   name: WalesOnline (walesonline.co.uk, incl. News Opinion)
@@ -1849,6 +1874,8 @@
     pages). Article URLs (/index.php/article/slug) do not show the section. Free access
     observed on the home page only; year_start not established. Socialist daily. year_start
     2026 = oldest page seen (home page); archive depth not established.
+    Task 8b (2026-11-25): not re-probed; with no sitemap and no day listing, depth
+    cannot count it (only paginated category listings), so no adapter was built.
 
 - id: gb-tribune
   name: Tribune (tribunemag.co.uk)
@@ -1870,7 +1897,7 @@
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: unknown
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://en.wikipedia.org/wiki/Tribune_(magazine)
     - https://tribunemag.co.uk/robots.txt
@@ -1885,6 +1912,8 @@
     1937). year_start 2018: relaunched September 2018 under Jacobin
     (https://en.wikipedia.org/wiki/Tribune_(magazine)); earlier print issues are not online
     here.
+    Task 8b (2026-11-25): /sitemap_index.xml and /wp-sitemap.xml are also 404; still no
+    sitemap, and the relaunch (2018) is outside 2005-2012, so no adapter was built.
 
 - id: gb-conservativehome
   name: ConservativeHome (conservativehome.com)
@@ -1906,7 +1935,7 @@
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: unknown
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://conservativehome.com/robots.txt
     - https://conservativehome.com/
@@ -1918,6 +1947,27 @@
     config yet (redirect chain to follow up). No tdmrep.json (404). No terms link in the
     home page HTML; restriction_scope unknown (open until checked). Founded 2005 by Tim
     Montgomerie (Wikipedia). Conservative grassroots commentary; one side of the spectrum.
+    Task 8b (2026-11-25): resolved: https://conservativehome.com/sitemap.xml
+    301-redirects to /sitemap_index.xml (Yoast, 87 children: 63 post sitemaps plus page,
+    podcast, category, tag, series and author sitemaps). post-sitemap.xml holds
+    2008-2012 posts, post-sitemap2 to 19 (lastmod July-November 2013) the migrated older
+    archive (post-sitemap5: 2007-2013, post-sitemap14: 2009-2013). URLs are
+    /YYYY/MM/DD/slug/. /terms-and-conditions/ exists but has no body text, so
+    restriction_scope stays unknown. All posts map to opinion (commentary site; daily
+    "Newslinks" digests excluded). The pages' rel=canonical points at a staging host
+    (conservativehome.mystagingwebsite.com) and is ignored. Parse check 2026-11-25: 3/3
+    posts (2010, 2011, 2012) parsed (opinion, 2,800-3,700 chars). Oldest post seen 2007;
+    2005-2006 posts not seen in the three sitemaps read.
+  crawl:
+    sitemaps:
+      - https://conservativehome.com/sitemap_index.xml
+    sitemap_exclude: ['/(page|give_forms|podcast|category|post_tag|series|author)-sitemap\d*\.xml$']
+    include: ['^/20\d\d/\d\d/\d\d/']
+    exclude: ['/newslinks-']
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/\d\d/', genre: opinion}
+    language: en
+    archive_prefixes: ['/20']
 
 - id: gb-daily-star
   name: Daily Star (dailystar.co.uk)
@@ -1951,6 +2001,502 @@
     real-life, lifestyle), so no crawl config: low fit for the opinion genres. Popular
     tabloid. year_start 2026 = oldest page seen (news sitemap, Nov 2026); archive depth not
     established.
+
+- id: gb-guido-fawkes
+  name: Guido Fawkes (order-order.com)
+  country: GB
+  source_type: magazine
+  url: https://order-order.com/
+  access: free
+  year_start: 2004
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: no terms page found (no terms link in the home page HTML; /terms-and-conditions/ is 404)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast sitemap index with 59 post sitemaps of ~1,000 posts each (2004-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://order-order.com/robots.txt
+    - https://order-order.com/sitemap_index.xml
+    - https://order-order.com/post-sitemap.xml
+    - https://order-order.com/post-sitemap8.xml
+  notes: >-
+    robots.txt has no rules and no Crawl-delay; Sitemap lines name a news sitemap and a
+    Yoast index (59 post sitemaps, ~1,000 posts each, ~2-3 per year 2006-2012); no
+    tdmrep.json (404), no tdm meta on the home page. No terms page found, so
+    restriction_scope unknown (open until checked). Post URLs are /YYYY/MM/DD/slug/;
+    post-sitemap.xml holds 2004-2006 posts (212 from 2004, 717 from 2005) and
+    post-sitemap8.xml 2010. Political gossip blog (2004, observed from the sitemap).
+    Parse check 2026-11-25 (Task 8b): 3 posts (2005, 2010, 2010) fetched; all failed
+    with an empty body (no articleBody, trafilatura extracts nothing), and the JSON-LD
+    articleSection of every post is "News": the site labels its own posts as news. No
+    crawl config: self-labelled news, and the body is not extractable by the generic
+    adapter.
+
+- id: gb-politicalbetting
+  name: PoliticalBetting.com (politicalbetting.com)
+  country: GB
+  source_type: magazine
+  url: https://www.politicalbetting.com/
+  access: free
+  year_start: 2004
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: no terms page found; robots.txt Content-Signal search=yes, ai-train=no, use=reference
+  tdm_opt_out: "unknown"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "WordPress core sitemap with 11 post sitemaps of 2,000 posts each (2004-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.politicalbetting.com/robots.txt
+    - https://www.politicalbetting.com/wp-sitemap.xml
+    - https://www.politicalbetting.com/wp-sitemap-posts-post-1.xml
+    - https://www.politicalbetting.com/wp-sitemap-posts-post-5.xml
+  notes: >-
+    robots.txt "*" allows posts, no Crawl-delay; its "Content-Signal:
+    search=yes,ai-train=no,use=reference" refuses AI training only (its preamble: no
+    signal means neither granted nor refused), so ai_training_only. No tdmrep.json
+    (404), no tdm meta on the home page; no terms or legal link on the home page
+    (footer: "(c) 2026 | Proudly Powered By WordPress"). Mike Smithson's polling and
+    election-betting commentary blog; every post is commentary, so all post URLs
+    (/index.php/archives/YYYY/MM/DD/slug/) map to opinion. WordPress core sitemap:
+    wp-sitemap-posts-post-1.xml holds 2004-2007 (323, 589, 571, 517 posts), -3 holds
+    2009-2011 (586, 1,247, 167), -5 2013-2014; year_start 2004 = oldest post in the
+    sitemap. Parse check 2026-11-25 (Task 8b): 3/3 posts (2005, 2006, 2007) parsed
+    (opinion, 1,200-2,400 chars, dates from the post's time element). The title read is
+    the site name (first h1, no og:title), not the post headline.
+  crawl:
+    sitemaps:
+      - https://www.politicalbetting.com/wp-sitemap.xml
+    sitemap_exclude: ['/wp-sitemap-(posts-page|taxonomies|users)-']
+    include: ['^/index\.php/archives/20\d\d/\d\d/\d\d/']
+    genre_rules:
+      - {pattern: '^/index\.php/archives/20\d\d/\d\d/\d\d/', genre: opinion}
+    language: en
+    archive_prefixes: ['/index.php/archives/20']
+
+- id: gb-slugger-otoole
+  name: Slugger O'Toole (sluggerotoole.com)
+  country: GB
+  source_type: magazine
+  url: https://sluggerotoole.com/
+  access: free
+  year_start: 2003
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: Slugger legal notice (personal non-commercial download; no storing in a retrieval system without permission)
+  tdm_opt_out: "no"
+  restriction_scope: all_reuse
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "47 numbered post sitemaps of ~1,000 posts each (2003-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://sluggerotoole.com/info/legal-notice/
+    - https://sluggerotoole.com/info/copyright-contributors-notes/
+    - https://sluggerotoole.com/robots.txt
+    - https://sluggerotoole.com/sitemap-index-1.xml
+    - https://sluggerotoole.com/sitemap-45.xml
+    - https://sluggerotoole.com/sitemap-9.xml
+  notes: >-
+    Legal notice: "You are permitted to download material from the Website for your
+    personal and non-commercial use"; "no part of the Website, may be downloaded, or
+    reproduced or stored in any other website or included in any public or private
+    electronic retrieval system or service, without our prior written permission". No
+    TDM, scraping or AI clause; treated as all_reuse (open in GB under s.29A(5)).
+    robots.txt allows posts, no Crawl-delay; no tdmrep.json (404). Northern Ireland
+    politics group blog (commentary). Sitemap index sitemap-index-1.xml lists 47
+    numbered sitemaps (~1,000 posts each, numbered out of date order); sitemap-45.xml
+    holds 2003-2004, sitemap-9.xml 1,000 posts from Jan-Mar 2007. Post URLs are
+    /YYYY/MM/DD/slug/. Hand-written adapter (SluggerOToole, a GenericAdapter subclass
+    built from this crawl block): old posts have no date in JSON-LD or meta, and the
+    only time element in the article is a recent-posts box, so the generic parse dated
+    them 2026; the adapter dates posts by the URL and reads div.entry-content without
+    the author and appeal boxes. Parse check 2026-11-25 (Task 8b): 4 posts from 2007; 2
+    ok (opinion, 727 and 1,698 chars), 2 too short (542 and 583 chars: short blog
+    notes), so expect a high loss to the 600-char minimum.
+  crawl:
+    sitemaps:
+      - https://sluggerotoole.com/sitemap-index-1.xml
+    sitemap_exclude: ['/(image-sitemap|video-sitemap)']
+    include: ['^/20\d\d/\d\d/\d\d/']
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/\d\d/', genre: opinion}
+    language: en
+    archive_prefixes: ['/20']
+
+- id: gb-left-foot-forward
+  name: Left Foot Forward (leftfootforward.org)
+  country: GB
+  source_type: magazine
+  url: https://leftfootforward.org/
+  access: free
+  year_start: 2009
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no terms page found (home page links About and a privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast sitemap index with 26 post sitemaps of ~1,000 posts each (2009-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://leftfootforward.org/robots.txt
+    - https://leftfootforward.org/sitemap_index.xml
+    - https://leftfootforward.org/post-sitemap2.xml
+    - https://leftfootforward.org/post-sitemap5.xml
+  notes: >-
+    No terms page found (/terms-and-conditions/ is 404; home page links About and a
+    privacy policy only), so restriction_scope unknown (open until checked). robots.txt
+    has no Sitemap line and no Crawl-delay; /sitemap_index.xml (Yoast) lists 26 post
+    sitemaps; no tdmrep.json (404), no tdm meta on the home page. Progressive politics
+    blog launched 2009; post-sitemap2.xml holds 2010 (994 posts), post-sitemap5.xml 2011
+    (940). URLs are /YYYY/MM/slug/ (no day), dated by url_date_regex to the 1st of the
+    month. The site mixes comment with short news-style posts and has no section in URL
+    or metadata, so all posts map to opinion (a political blog's voice, as for spiked
+    and CapX). Parse check 2026-11-25 (Task 8b): 3/3 posts (2010, 2011, 2011) parsed
+    (opinion, 3,100-9,300 chars, dates from the page).
+  crawl:
+    sitemaps:
+      - https://leftfootforward.org/sitemap_index.xml
+    sitemap_exclude: ['/(page|category|post_tag|author)-sitemap\d*\.xml$']
+    include: ['^/20\d\d/\d\d/[a-z0-9-]+/?$']
+    url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/', genre: opinion}
+    language: en
+    archive_prefixes: ['/20']
+
+- id: gb-bella-caledonia
+  name: Bella Caledonia (bellacaledonia.org.uk)
+  country: GB
+  source_type: magazine
+  url: https://bellacaledonia.org.uk/
+  access: free
+  year_start: 2007
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: no terms page found (home page links a privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast sitemap index with 10 post sitemaps of ~1,000 posts each (2007-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://bellacaledonia.org.uk/robots.txt
+    - https://bellacaledonia.org.uk/sitemap.xml
+    - https://bellacaledonia.org.uk/post-sitemap.xml
+    - https://bellacaledonia.org.uk/post-sitemap2.xml
+  notes: >-
+    No terms page found (home page links a privacy policy only), so restriction_scope
+    unknown (open until checked). robots.txt has no rules, no Crawl-delay and no
+    Content-Signal line (only the preamble comments); tdmrep.json is 403 (not a
+    reservation), no tdm meta. Scottish pro-independence commentary magazine; all posts
+    are essays and comment, so all post URLs (/YYYY/MM/DD/slug/) map to opinion.
+    /sitemap.xml (Yoast) lists 10 post sitemaps; post-sitemap.xml holds 2007-2012 (6,
+    13, 57, 142, 364, 409 posts), post-sitemap2.xml 2013-2014. Parse check 2026-11-25
+    (Task 8b): 3/3 posts (2011, 2011, 2012) parsed (opinion, 4,900-9,700 chars).
+  crawl:
+    sitemaps:
+      - https://bellacaledonia.org.uk/sitemap.xml
+    sitemap_exclude: ['/(sitemap-misc|page|category|post_tag|author)(-sitemap\d*)?\.xml$']
+    include: ['^/20\d\d/\d\d/\d\d/']
+    genre_rules:
+      - {pattern: '^/20\d\d/\d\d/\d\d/', genre: opinion}
+    language: en
+    archive_prefixes: ['/20']
+
+- id: gb-libdemvoice
+  name: Liberal Democrat Voice (libdemvoice.org)
+  country: GB
+  source_type: magazine
+  url: https://www.libdemvoice.org/
+  access: restricted
+  year_start: 2006
+  year_start_basis: verified
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: not read (robots.txt is behind a bot challenge)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.libdemvoice.org/robots.txt
+    - https://en.wikipedia.org/wiki/Liberal_Democrat_Voice
+  notes: >-
+    Excluded: robots.txt returned a 403 bot challenge to our user-agent (2026-11-25, Task 8b),
+    so the host is skipped and nothing else was requested. Founded 8 September 2006
+    (Wikipedia). Lib Dem members' commentary blog, which would have added the third party's
+    voice for 2006-2012.
+    Access is set to restricted (excluded, so it is not counted as usable), as for gb-the-sun.
+
+- id: gb-socialist-worker
+  name: Socialist Worker (socialistworker.co.uk)
+  country: GB
+  source_type: newspaper_archive
+  url: https://socialistworker.co.uk/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (robots.txt refused)
+  tdm_opt_out: "unknown"
+  restriction_scope: crawler_block_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://socialistworker.co.uk/robots.txt
+  notes: >-
+    Excluded: robots.txt answered 403 to our user-agent (2026-11-25, Task 8b), which
+    PoliteFetcher treats as disallow-all, so no page was requested. SWP weekly; archive depth
+    not established (year_start 2026 is a placeholder: no page seen).
+    Access is set to restricted (robots-blocked, so it is not counted as usable), as for gb-the-sun.
+
+- id: gb-yorkshire-post
+  name: Yorkshire Post (yorkshirepost.co.uk)
+  country: GB
+  source_type: newspaper_archive
+  url: https://www.yorkshirepost.co.uk/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, letters, news]
+  access_method: scrape
+  licence: National World robots.txt AI-usage contract (bulk extraction needs a written agreement and payment)
+  tdm_opt_out: "yes"
+  restriction_scope: all_reuse
+  llm_api_allowed: "no"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.yorkshirepost.co.uk/robots.txt
+  notes: >-
+    Excluded. robots.txt (National World, as gb-scotsman): "Use of this site's content for AI
+    training, dataset creation, or bulk extraction is NOT permitted without written agreement
+    and payment of £650 per page viewed"; "Automated access constitutes acceptance of the
+    contract published at https://mediaconcierge.co.uk/ai-usage-contract-v1". That explicitly
+    prohibits automated bulk extraction, and /.well-known/tdmrep.json and the home page met a
+    403 bot challenge (2026-11-25, Task 8b), so probing stopped. Regional daily for Yorkshire;
+    archive depth not established.
+    Access is set to restricted (excluded, so it is not counted as usable), as for gb-the-sun.
+
+- id: gb-new-internationalist
+  name: New Internationalist (newint.org)
+  country: GB
+  source_type: magazine
+  url: https://newint.org/
+  access: free
+  year_start: 1973
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, columns]
+  access_method: scrape
+  licence: no terms page found (policies page lists privacy, complaints and whistleblowing only); robots.txt Content-Signal search=yes, ai-train=no, use=reference
+  tdm_opt_out: "unknown"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "one sitemap of 4,396 URLs (1973-now); ~45-120 dated URLs a year in 2005-2012"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://newint.org/robots.txt
+    - https://newint.org/sitemap.xml
+    - https://newint.org/about/policies/
+  notes: >-
+    robots.txt "Content-Signal: search=yes,ai-train=no,use=reference" refuses AI training
+    only, so ai_training_only; no tdmrep.json (404), no tdm meta. /sitemap.xml (no Sitemap
+    line) lists 4,396 URLs with dates in the path back to 1973. In 2005-2012 it holds about
+    690 dated URLs, mostly magazine features (/features/, /features/special/) and issue pages;
+    the opinion-like ones (/columns/, /blog/, /argument/) are about 180 over the eight years,
+    some 20 a year. Oxford-based co-operative with an international (not UK) focus. No crawl
+    config: opinion volume for 2005-2012 is far below 60 a year.
+
+- id: gb-adam-smith-institute
+  name: Adam Smith Institute blog (adamsmith.org)
+  country: GB
+  source_type: magazine
+  url: https://www.adamsmith.org/blog
+  access: free
+  year_start: 2011
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: no terms page found (/terms-and-conditions is 404)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "one sitemap of 18,461 URLs (lastmod 2011-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.adamsmith.org/robots.txt
+    - https://www.adamsmith.org/sitemap.xml
+  notes: >-
+    robots.txt allows the blog (it blocks named AI crawlers, not ours); no tdmrep.json (404),
+    no tdm meta. /sitemap.xml (Squarespace) is one file of 18,461 URLs: blog posts are
+    /blog/slug or /blog/topic/slug with no date in the path, and the file has no child
+    sitemaps, so depth can date them neither by URL nor by child sample (one fetched page
+    would date all 18,461). Free-market think tank; the blog is commentary, and its lastmods
+    begin in 2011 (the oldest posts may be older). No crawl config: depth cannot count it by
+    year.
+
+- id: gb-open-rights-group
+  name: Open Rights Group blog (openrightsgroup.org)
+  country: GB
+  source_type: magazine
+  url: https://www.openrightsgroup.org/blog/
+  access: free
+  year_start: 2010
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion]
+  access_method: scrape
+  licence: CC BY-SA (the home page links CC BY-SA 3.0 and 4.0 licences)
+  tdm_opt_out: "no"
+  restriction_scope: none
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "yes"
+  text_quality: born_digital
+  volume_estimate: "one sitemap of 2,702 URLs (all page types)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.openrightsgroup.org/robots.txt
+    - https://www.openrightsgroup.org/sitemap.xml
+    - https://creativecommons.org/licenses/by-sa/4.0/deed.en
+  notes: >-
+    robots.txt has 2 rules, none against article paths; its Sitemap line (/wp-sitemap.xml) is
+    404 and /sitemap_index.xml is 404, but /sitemap.xml is one file of 2,702 URLs (blog,
+    press releases, events, publications) with slug-only URLs and lastmods from 2010. No
+    tdmrep.json (404). The home page links CC BY-SA licences. Digital-rights campaign group
+    (2005). No crawl config: undated URLs in a single file, so depth cannot count it by year,
+    and blog volume is small (a few hundred posts in all).
+
+- id: gb-counterfire
+  name: Counterfire (counterfire.org)
+  country: GB
+  source_type: magazine
+  url: https://www.counterfire.org/
+  access: free
+  year_start: 2009
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no terms page found (footer links privacy policy, contact, join, who we are)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "WordPress core sitemap: 7 article sitemaps of 2,000 URLs (2009-now)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.counterfire.org/robots.txt
+    - https://www.counterfire.org/wp-sitemap.xml
+    - https://www.counterfire.org/wp-sitemap-posts-article-1.xml
+    - https://www.counterfire.org/wp-sitemap-posts-article_type-1.xml
+  notes: >-
+    robots.txt allows articles, no Crawl-delay; no tdmrep.json (404). Article URLs are
+    /article/slug/ (no date, no section); types (opinion, analysis, news, review, theory,
+    interview, history, video) are a taxonomy seen only on /types/ listing pages. The first
+    article sitemap's 2,000 URLs span lastmods 2009-04 to 2024-08 and the children carry no
+    lastmod, so depth would date each 2,000-URL child by one sampled page. Far-left
+    organisation founded 2009. No crawl config: opaque, coarsely datable URLs and genre only
+    on listings.
+
+- id: gb-weekly-worker
+  name: Weekly Worker (weeklyworker.co.uk)
+  country: GB
+  source_type: newspaper_archive
+  url: https://weeklyworker.co.uk/
+  access: free
+  year_start: 1993
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, letters]
+  access_method: scrape
+  licence: no copyright or terms statement on the about page
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://weeklyworker.co.uk/robots.txt
+    - https://weeklyworker.co.uk/worker/about/
+  notes: >-
+    robots.txt has no rules and no Sitemap line; /sitemap.xml is 404; no tdmrep.json (404).
+    The archive (/worker/) is organised by issue number, so it is a listing of issues, not
+    of days: depth cannot count it (no sitemap, no day listing), and a hand-written adapter
+    mapping days to weekly issues was not built because the 2005-2012 goal is met by
+    sitemap sources. CPGB (PCC) weekly, polemical commentary and letters; year_start 1993
+    from the paper's history (not verified on the site).
 
 # ---------------------------------------------------------------- GR
 

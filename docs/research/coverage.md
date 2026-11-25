@@ -19,7 +19,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | GR | 1 | 1 | 3 | 31 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
-| GB | 0 | 0 | 5 | 22 |
+| GB | 0 | 1 | 10 | 32 |
 
 ## Usable and not opted out
 
@@ -38,7 +38,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | GR | 1 | 1 | 3 | 29 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
-| GB | 0 | 0 | 4 | 21 |
+| GB | 0 | 1 | 9 | 31 |
 
 ## Open questions
 
@@ -83,6 +83,19 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-tribune: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
 - gb-conservativehome: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gb-daily-star: per_text_publish_allowed
+- gb-guido-fawkes: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-politicalbetting: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-slugger-otoole: llm_api_allowed
+- gb-left-foot-forward: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-bella-caledonia: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-libdemvoice: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-socialist-worker: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-yorkshire-post: per_text_publish_allowed
+- gb-new-internationalist: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-adam-smith-institute: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-open-rights-group: llm_api_allowed
+- gb-counterfire: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-weekly-worker: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-nlg-efimeris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kathimerini-historical-archive: llm_api_allowed, per_text_publish_allowed, restriction_scope
 - gr-tovima-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
