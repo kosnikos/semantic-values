@@ -15,19 +15,29 @@ like pages (``PoliteFetcher.cache_negative``), so a rerun does not ask again; ov
 other transient answers never are.
 
 A plain 429/503 is an HTTP error for ``PoliteFetcher``; one whose body carries challenge
-markers is a challenge, and is never retried.
+markers is a challenge, and is never retried. A 401/403 (such as the CDX API's "requires
+authorization") is never cached, so a later run with the owner's keys asks again.
+
+Authentication (``ArchiveAuth``): with the Internet Archive keys in the environment
+(``IA_S3_ACCESS`` and ``IA_S3_SECRET``), CDX queries on web.archive.org carry
+``Authorization: LOW <access>:<secret>``. Snapshot pages, robots.txt and every other host get
+no credentials. The keys live only in the header handed to the transport: the cache is keyed
+by the URL alone, and the keys are never logged or written.
 """
 
 import json
 import logging
-from collections.abc import Iterator
+import os
+from collections.abc import Iterator, Mapping
 from datetime import date
 from typing import Literal
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
+from semval.config import IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV
 from semval.sampling.fetch import BlockReason, FetchOutcome, FetchResult, PoliteFetcher
 
 __all__ = [
+    "ArchiveAuth",
     "ArchiveClient",
     "ArchiveStatus",
     "ArchiveUnavailable",
@@ -39,7 +49,8 @@ __all__ = [
 
 log = logging.getLogger(__name__)
 
-WAYBACK_CDX = "https://web.archive.org/cdx/search/cdx"
+WAYBACK_HOST = "web.archive.org"
+WAYBACK_CDX = f"https://{WAYBACK_HOST}/cdx/search/cdx"
 WAYBACK_WEB = "https://web.archive.org/web/"
 BACKOFF_START_S = 30.0
 BACKOFF_MAX_S = 600.0
@@ -60,6 +71,49 @@ class ArchiveUnavailable(Exception):
         self.status: ArchiveStatus = status
         self.url = url
         self.detail = detail  # why, in a few words (for the report)
+
+
+class ArchiveAuth:
+    """The owner's Internet Archive keys, sent only on Wayback CDX queries (a ``RequestAuth``).
+
+    Never shown: ``repr`` and ``str`` hide both values, and nothing here logs them.
+    """
+
+    __slots__ = ("_access", "_secret")
+
+    def __init__(self, access: str, secret: str) -> None:
+        if not access or not secret:
+            raise ValueError("both Internet Archive keys are needed")
+        self._access = access
+        self._secret = secret
+
+    @classmethod
+    def from_env(cls, environ: Mapping[str, str] | None = None) -> "ArchiveAuth | None":
+        """The keys from ``IA_S3_ACCESS`` and ``IA_S3_SECRET``, or None unless both are set."""
+        env = os.environ if environ is None else environ
+        access = env.get(IA_S3_ACCESS_ENV, "").strip()
+        secret = env.get(IA_S3_SECRET_ENV, "").strip()
+        return cls(access, secret) if access and secret else None
+
+    def headers_for(self, url: str) -> dict[str, str]:
+        """The Authorization header for a CDX query on web.archive.org; none for any other URL
+        (snapshot pages, robots.txt, other hosts)."""
+        parts = urlsplit(url)
+        if (
+            parts.scheme == "https"
+            and parts.netloc == WAYBACK_HOST
+            and parts.path.startswith("/cdx/")
+        ):
+            return {"Authorization": f"LOW {self._access}:{self._secret}"}
+        return {}
+
+    def __repr__(self) -> str:
+        return "ArchiveAuth(access=<hidden>, secret=<hidden>)"
+
+    __str__ = __repr__
+
+    def __reduce__(self) -> object:  # no pickling: the keys must not be written anywhere
+        raise TypeError("ArchiveAuth is not serialisable")
 
 
 def _backoff_waits() -> Iterator[float]:

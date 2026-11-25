@@ -2,7 +2,15 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
+
+
+@pytest.fixture(autouse=True)
+def _no_archive_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never see the owner's Internet Archive keys: a test that wants keys sets fakes."""
+    monkeypatch.delenv("IA_S3_ACCESS", raising=False)
+    monkeypatch.delenv("IA_S3_SECRET", raising=False)
 
 
 def make_source(**overrides) -> dict:

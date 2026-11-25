@@ -212,6 +212,23 @@ def _positive_int(text: str) -> int:
     return value
 
 
+def _archive_auth() -> Any:
+    """The Internet Archive keys from the environment (``ArchiveAuth``), or None. Says only
+    whether they were found, never what they are."""
+    from semval.config import IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV
+    from semval.sampling.archive import ArchiveAuth
+
+    auth = ArchiveAuth.from_env()
+    if auth is None:
+        logging.getLogger(__name__).info(
+            "Wayback CDX queries are anonymous (%s and %s not both set)",
+            IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV,
+        )  # fmt: skip
+    else:
+        logging.getLogger(__name__).info("Wayback CDX queries are authenticated")
+    return auth
+
+
 def _depth(args: argparse.Namespace) -> int:
     from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
 
@@ -228,6 +245,7 @@ def _depth(args: argparse.Namespace) -> int:
         )
         registry = load_sources(args.sources)
         sources = depth_sources(registry, args.countries)
+        auth = _archive_auth()
         with UrlIndex(args.index) as index:
             report = run_depth(
                 sources,
@@ -236,7 +254,7 @@ def _depth(args: argparse.Namespace) -> int:
                 args.until,
                 index=index,
                 fetcher_factory=lambda gate: PoliteFetcher(
-                    cache_dir=args.cache_dir, host_gate=gate
+                    cache_dir=args.cache_dir, host_gate=gate, auth=auth
                 ),
                 methods=[DiscoveryMethod(m) for ms in args.methods for m in ms],
                 sample_per_year=args.sample_per_year,
@@ -294,13 +312,16 @@ def _pool_collect(args: argparse.Namespace) -> int:
     )
     plan = load_plan(args.plan)
     registry = load_sources(args.sources)
+    auth = _archive_auth()
     with UrlIndex(args.index) as index:
         manifest = collect_pool(
             plan,
             registry,
             adapters_for(registry),
             index=index,
-            fetcher_factory=lambda gate: PoliteFetcher(cache_dir=args.cache_dir, host_gate=gate),
+            fetcher_factory=lambda gate: PoliteFetcher(
+                cache_dir=args.cache_dir, host_gate=gate, auth=auth
+            ),
             raw_dir=args.raw_dir,
             out_dir=args.out_dir,
             name=args.name,

@@ -15,6 +15,7 @@ import logging
 import re
 import threading
 import time
+from collections.abc import Mapping
 from contextlib import nullcontext
 from dataclasses import dataclass
 from enum import StrEnum
@@ -32,6 +33,7 @@ __all__ = [
     "FetchResult",
     "HostGate",
     "PoliteFetcher",
+    "RequestAuth",
     "RequestBudgetExceeded",
     "Response",
     "is_not_free",
@@ -91,6 +93,13 @@ class FetchResult:
     html: str | None
     # Set when the outcome comes from the host, not from a response for this URL.
     reason: BlockReason | None = None
+
+
+class RequestAuth(Protocol):
+    """Extra request headers (credentials) for some URLs. The headers go to the transport
+    only: never into a log line, the cache key, a cache file or a result."""
+
+    def headers_for(self, url: str) -> Mapping[str, str]: ...
 
 
 class Clock(Protocol):
@@ -174,6 +183,7 @@ class PoliteFetcher:
         clock: Clock | None = None,
         max_requests: int | None = None,
         host_gate: HostGate | None = None,
+        auth: RequestAuth | None = None,
         _allow_below_floor_for_tests: bool = False,
     ) -> None:
         self.user_agent = user_agent
@@ -184,6 +194,7 @@ class PoliteFetcher:
         self.clock = clock or SystemClock()
         self.max_requests = max_requests
         self.host_gate = host_gate
+        self.auth = auth  # credentials for the URLs it names (see RequestAuth); else none
         self.requests = 0
         self._robots: dict[str, RobotsRules] = {}
         self._delay: dict[str, float] = {}
@@ -306,7 +317,10 @@ class PoliteFetcher:
             if wait > 0:
                 self.clock.sleep(wait)
             self.requests += 1
-            response = self.transport(url, {"User-Agent": self.user_agent})
+            headers = {"User-Agent": self.user_agent}
+            if self.auth is not None:
+                headers.update(self.auth.headers_for(url))
+            response = self.transport(url, headers)
             delay = self._delay.get(host, max(self.min_delay_s, self._raised.get(host, 0.0)))
             self._set_next_ok(host, delay)
         return response

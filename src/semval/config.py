@@ -5,7 +5,16 @@ from enum import StrEnum
 from semval.models import ModelId, Price
 
 # ModelId and Price are re-exported: callers import them from here.
-__all__ = ["BUDGET_USD", "HAIKU_5_5", "OPUS_5_5", "SONNET_5_5", "ModelId", "Price"]
+__all__ = [
+    "BUDGET_USD",
+    "HAIKU_5_5",
+    "IA_S3_ACCESS_ENV",
+    "IA_S3_SECRET_ENV",
+    "OPUS_5_5",
+    "SONNET_5_5",
+    "ModelId",
+    "Price",
+]
 
 BUDGET_USD = 50.0
 
@@ -44,3 +53,9 @@ def retry_max_tokens(effort: Effort) -> int:
 # Environment variables holding an API key, first match wins. If none is set, the SDK's own
 # resolution (auth token, profile) applies.
 API_KEY_ENV_VARS: tuple[str, ...] = ("ANTHROPIC_API_KEY_SEMANTIC_VALUES", "ANTHROPIC_API_KEY")
+
+# Environment variables holding the Internet Archive S3-style keys (archive.org account). When
+# both are set, Wayback CDX queries carry ``Authorization: LOW <access>:<secret>``
+# (semval.sampling.archive.ArchiveAuth); the values are never logged, cached or written.
+IA_S3_ACCESS_ENV = "IA_S3_ACCESS"
+IA_S3_SECRET_ENV = "IA_S3_SECRET"
