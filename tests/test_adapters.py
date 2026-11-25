@@ -95,6 +95,19 @@ def test_tanea_parse() -> None:
     ]
 
 
+def test_tanea_interviews_section() -> None:
+    adapter = ADAPTERS["gr-tanea-website"]
+    for url in (
+        "https://www.tanea.gr/print/2024/06/10/interviews/proti/",
+        "https://www.tanea.gr/2024/06/10/interviews/proti/",
+        "https://tanea.gr:443/2024/06/10/interviews/proti/",
+    ):
+        assert adapter.parse(url, page("tanea_article.html")).genre == Genre.INTERVIEW, url
+    assert (
+        tanea.genre_of("https://www.tanea.gr/2024/06/10/greece/synenteyksi-typou/") == NOT_SAMPLED
+    )
+
+
 def test_tanea_listing_uses_item_list_only() -> None:
     assert tanea.page_items(soup(page("tanea_listing.html"))) == [
         ("https://www.tanea.gr/print/2024/06/10/opinions/proti/", date(2024, 6, 10)),

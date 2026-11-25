@@ -1,4 +1,7 @@
-"""Ta Nea (tanea.gr): the "Απόψεις" opinion category.
+"""Ta Nea (tanea.gr): the "Απόψεις" opinion category, the columns and the interviews.
+
+Interviews have their own section in the URL: ``/YYYY/MM/DD/interviews/`` (site) and
+``/print/YYYY/MM/DD/interviews/`` (print edition), "Συνεντεύξεις" (Task 8g).
 
 Before its WordPress site (about 2011) Ta Nea served articles as
 ``/default.asp?pid=<view>&ct=<section>&artid=<id>`` (parameters in any order, ``artId`` or
@@ -33,9 +36,9 @@ BASE = "https://www.tanea.gr"
 LISTING = f"{BASE}/category/opinions/"
 N_PAGES = 8
 _SECTION = re.compile(
-    r"^https?://(?:www\.)?tanea\.gr(?::\d+)?/(?:print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/"
+    r"^https?://(?:www\.)?tanea\.gr(?::\d+)?/(?:print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles|interviews)/"
 )
-_GENRES = {"opinions": Genre.OPINION, "stiles": Genre.COLUMNS}
+_GENRES = {"opinions": Genre.OPINION, "stiles": Genre.COLUMNS, "interviews": Genre.INTERVIEW}
 # The old site's article views (pid 2: article, 10: section article) on /default.asp.
 _OLD_ARTICLE = re.compile(r"^https?://(?:www\.)?tanea\.gr(?::\d+)?/default\.asp\?", re.IGNORECASE)
 _OLD_PARAM = re.compile(r"\b(pid|ct|artid)=(\d+)", re.IGNORECASE)
