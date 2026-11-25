@@ -3,7 +3,8 @@
 Source-agnostic. Rules (parent spec section 3, tagging spec section 5.5): obey robots.txt for
 our own user-agent, wait at least ``MIN_DELAY_FLOOR_S`` (or the host's Crawl-delay, if
 longer) between requests to a host, skip pages whose JSON-LD says
-``isAccessibleForFree: false``, and never retry or work around a bot challenge: a
+``isAccessibleForFree: false`` or that carry a paywall plugin's cut marker (``paywall_marked``),
+and never retry or work around a bot challenge: a
 challenged host is not requested again. Redirects are followed by hand (at most
 ``MAX_REDIRECTS``), and each target passes the same robots and delay rules.
 """
@@ -11,6 +12,7 @@ challenged host is not requested again. Redirects are followed by hand (at most
 import hashlib
 import json
 import logging
+import re
 import threading
 import time
 from contextlib import nullcontext
@@ -33,6 +35,7 @@ __all__ = [
     "RequestBudgetExceeded",
     "Response",
     "is_not_free",
+    "paywall_marked",
 ]
 
 log = logging.getLogger(__name__)
@@ -49,6 +52,13 @@ CHALLENGE_MARKERS = (
     "_incapsula_", "datadome", "px-captcha", "perimeterx", "verify you are human",
     "are you a robot", "access denied", "bot detection",
 )  # fmt: skip
+# The cut point a paywall plugin leaves in the served HTML, the rest of the text hidden by script
+# for non-members: the Steady plugin's empty <div id="steady_paywall"> (or its raw
+# ___STEADY_PAYWALL___ placeholder). An element's id, not the id named inside a script.
+_PAYWALL_MARKER = re.compile(
+    r"<[a-z][a-z0-9]*\b[^>]*\bid\s*=\s*[\"']?steady_paywall\b|___STEADY_PAYWALL___",
+    re.IGNORECASE,
+)
 # robots.txt statuses that mean "assume everything is disallowed": forbidden, rate limited,
 # server error, no response, or a redirect chain that did not end.
 _ROBOTS_DISALLOW_ALL = frozenset({401, 403, 429}) | REDIRECT_STATUSES
@@ -114,6 +124,12 @@ class HostGate:
         with self._guard:
             self.delay[host] = max(self.delay.get(host, 0.0), seconds)
             return self.delay[host]
+
+
+def paywall_marked(html: str) -> bool:
+    """True if the page holds a paywall plugin's cut marker (the text after it is for members,
+    hidden by script): such a page is not free, whatever its JSON-LD says."""
+    return _PAYWALL_MARKER.search(html) is not None
 
 
 class RequestBudgetExceeded(RuntimeError):
@@ -263,8 +279,8 @@ class PoliteFetcher:
         return None
 
     def _classify_ok(self, url: str, status: int, body: str) -> FetchResult:
-        if is_not_free(body):
-            log.info("not free (JSON-LD isAccessibleForFree false): %s", url)
+        if is_not_free(body) or paywall_marked(body):
+            log.info("not free (isAccessibleForFree false or a paywall marker): %s", url)
             self._not_free.add(url)
             return FetchResult(FetchOutcome.NOT_FREE, status, None)
         return FetchResult(FetchOutcome.OK, status, body)

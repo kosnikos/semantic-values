@@ -11,6 +11,7 @@ from semval.sampling.fetch import (
     RequestBudgetExceeded,
     Response,
     is_not_free,
+    paywall_marked,
 )
 from semval.sampling.jsonld import json_ld_blocks
 
@@ -241,6 +242,43 @@ def test_request_budget(tmp_path: Path) -> None:
 )
 def test_is_not_free(page: str, expected: bool) -> None:
     assert is_not_free(page) is expected
+
+
+@pytest.mark.parametrize(
+    ("page", "expected"),
+    [
+        (
+            '<p>Free part.</p><div id="steady_paywall" style="display: none;"></div><p>More.</p>',
+            True,
+        ),
+        ("<p>Free part.</p><DIV class='x' ID='steady_paywall'></DIV>", True),
+        ("<p>Free part.</p>___STEADY_PAYWALL___<p>More.</p>", True),
+        # The id named in a script, a lookalike id or the plugin's other elements: not a cut.
+        ("<script>if (document.getElementById('steady_paywall')) {}</script><p>Text.</p>", False),
+        (
+            '<div id="steady_paywall_overlay"></div><div id="steady-paywall-overlay-container">',
+            False,
+        ),
+        ('<div class="steady-paywall-container"><p>Text.</p></div>', False),
+        (FREE_PAGE, False),
+    ],
+)
+def test_paywall_marked(page: str, expected: bool) -> None:
+    assert paywall_marked(page) is expected
+
+
+def test_page_with_a_paywall_marker_is_not_free(tmp_path: Path) -> None:
+    marked = '<p>Free part.</p><div id="steady_paywall"></div><p>Members\' part.</p>'
+    fetcher, _ = make(
+        {
+            "https://a.test/robots.txt": robots("User-agent: *\nDisallow:\n"),
+            "https://a.test/marked": Response(200, marked),
+        },
+        tmp_path,
+    )
+    result = fetcher.get("https://a.test/marked")
+    assert result.outcome is FetchOutcome.NOT_FREE
+    assert result.html is None
 
 
 @pytest.mark.parametrize("status", [401, 403, 429, 500, 503, 0])
