@@ -61,6 +61,39 @@ def _page_date(art: dict[str, Any], page: BeautifulSoup) -> date | None:
     return found
 
 
+# Page furniture whose dates are not the piece's own: site header and menus, sidebars, footers,
+# related-content and card blocks (other pieces' or events' dates).
+_FURNITURE = ("header", "nav", "aside", "footer")
+_FURNITURE_CLASS = re.compile(r"related|card|sidebar|widget|teaser|recommend", re.IGNORECASE)
+
+
+def _in_furniture(el: Tag) -> bool:
+    for parent in el.parents:
+        if parent.name in _FURNITURE:
+            return True
+        classes = parent.get("class") if isinstance(parent, Tag) else None
+        if classes and any(_FURNITURE_CLASS.search(c) for c in classes):
+            return True
+    return False
+
+
+def _publication_time(page: BeautifulSoup, selector: str | None) -> Tag | None:
+    """The ``<time datetime>`` that dates the piece: inside (or being) the element
+    ``selector`` names, else the first one outside page furniture."""
+    if selector:
+        holder = page.select_one(selector)
+        if not isinstance(holder, Tag):
+            return None
+        if holder.name == "time" and holder.has_attr("datetime"):
+            return holder
+        stamp = holder.find("time", attrs={"datetime": True})
+        return stamp if isinstance(stamp, Tag) else None
+    for stamp in page.find_all("time", attrs={"datetime": True}):
+        if isinstance(stamp, Tag) and not _in_furniture(stamp):
+            return stamp
+    return None
+
+
 def _title(art: dict[str, Any], page: BeautifulSoup) -> str:
     for candidate in (art.get("headline"), art.get("name"), meta(page, "og:title")):
         if isinstance(candidate, str) and candidate.strip():
@@ -121,8 +154,8 @@ class GenericAdapter:
             if fallback == "webpage":
                 found = iso_date((find_typed(html, {"WebPage"}) or {}).get("datePublished"))
             else:
-                stamp = page.find("time", attrs={"datetime": True})
-                found = iso_date(str(stamp["datetime"])) if isinstance(stamp, Tag) else None
+                stamp = _publication_time(page, self.config.time_selector)
+                found = iso_date(str(stamp["datetime"])) if stamp is not None else None
         return found
 
     def parse(self, url: str, html: str) -> ParsedArticle:

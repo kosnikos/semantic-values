@@ -19,7 +19,8 @@ _PREFIX = re.compile(r"^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)+)?/[^*?#\s]*(?:\?[^*#\s]*)
 
 # Where a page's date may be read when the article object, the date meta tags and the
 # ``<time>`` of its ``<article>`` give none: the JSON-LD ``WebPage`` ``datePublished`` (Yoast
-# emits it on posts that have no article object), or the page's first ``<time datetime>``.
+# emits it on posts that have no article object), or the page's ``<time datetime>`` (the one
+# ``time_selector`` names, else the first outside page furniture).
 DateFallback = Literal["webpage", "time"]
 
 
@@ -98,6 +99,11 @@ class CrawlConfig(BaseModel):
     # finds no date on (see ``DateFallback``). Only for sources whose pages were checked to
     # carry the publication date there.
     date_fallbacks: list[DateFallback] = []
+    # CSS selector for the element holding the publication ``<time datetime>`` (the element
+    # itself or a ``<time>`` inside it), for the ``time`` fallback. Without it, the first
+    # ``<time datetime>`` outside page furniture (header, nav, aside, footer, related or
+    # card blocks) is taken.
+    time_selector: str | None = None
 
     @field_validator("archive_prefixes")
     @classmethod

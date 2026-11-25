@@ -264,8 +264,14 @@ def test_lwlies_genre_from_the_path() -> None:
 # -- The White Review (Task 8i) -----------------------------------------------------------------
 
 WR_RULES = rules(
-    (r"^/feature/(books-of-the-year|white-review-anthology|[^/]*prize)", NOT_SAMPLED),
-    (r"^/feature/(interview|[^/]*roundtable)", Genre.INTERVIEW),
+    (
+        (
+            r"^/feature/(books-of-the-year|white-review-anthology"
+            r"|[^/]*-prize-(\d{4}|announced|shortlist|winner))"
+        ),
+        NOT_SAMPLED,
+    ),
+    (r"^/feature/(interview|an-interview|in-conversation|[^/]*roundtable)", Genre.INTERVIEW),
     (r"^/feature/([^/]*-)?editorial", Genre.EDITORIAL),
     (r"^/feature/", Genre.OPINION),
 )
@@ -289,15 +295,44 @@ def test_white_review_interview_keeps_questions_and_answers() -> None:
     assert art.genre == Genre.INTERVIEW
     assert art.title == "Interview with an Invented Writer - The White Review"
     parts = art.text.split("\n\n")
-    assert parts[0].startswith("Invented introduction paragraph")
-    assert parts[1] == "The invented interviewer asks about invented books number 1?"
-    assert parts[2].endswith("Invented answer number 1.")
-    assert parts[-1].endswith("Invented answer number 5.")
-    assert len(parts) == 11
-    for left_out in ("Issue No. 3", "standfirst", "print-only", "contributor note", "footer", "WR"):
+    assert parts[:7] == [
+        "An invented standfirst.",
+        (
+            "Invented introduction paragraph about the invented writer and the invented books,"
+            " written for this synthetic page only."
+        ),
+        "An invented subhead",
+        "An invented quotation without a paragraph.",
+        "Invented list item one.",
+        "Invented list item two.",
+        "The invented interviewer asks about invented books number 1?",
+    ]
+    assert parts[7].endswith("Invented answer number 1.")
+    assert parts[15].endswith("Invented answer number 5.")
+    assert parts[16] == "An invented closing question?"
+    assert "first line." in parts[17] and parts[17].endswith("second line.")  # <br> answer
+    assert len(parts) == 18
+    assert parts[9].endswith("Invented answer number 2.1")  # a footnote marker stays
+    labels = ("THE WHITE REVIEW", "AN INVENTED WRITER", "IW")  # speaker labels and initials
+    for left_out in ("Issue No. 3", "print-only", "contributor note", "footer", "WR", *labels):
         assert left_out not in art.text, left_out
     with pytest.raises(ParseError):  # no WebPage date
         white_review().parse(url, html.replace('"datePublished"', '"dateX"'))
+
+
+def test_white_review_parses_a_page_of_interview_blocks_only() -> None:
+    """No introduction: the generic extractor is not run, so the blocks alone make the text."""
+    url = "https://www.thewhitereview.org/feature/interview-with-an-invented-writer/"
+    html = page("whitereview_interview.html")
+    start = html.index('<div class="col-sm-8 col-lg-7 article-content">')
+    end = html.index('<div class="col-xs-12 col-sm-12 article-content">')
+    blocks_only = html[:start] + html[end:]
+    assert "Invented introduction" not in blocks_only
+    art = white_review().parse(url, blocks_only)
+    assert art.date == date(2015, 2, 5) and art.genre == Genre.INTERVIEW
+    assert art.text.startswith("The invented interviewer asks about invented books number 1?")
+    with pytest.raises(ParseError, match="body"):
+        white_review().parse(url, blocks_only.replace("article-content", "other-content"))
 
 
 def test_white_review_body_text_without_blocks_is_empty() -> None:
@@ -317,6 +352,11 @@ def test_white_review_genre_from_the_slug() -> None:
         "books-of-the-year-2021/": NOT_SAMPLED,
         "white-review-short-story-prize-2017-shortlist/": NOT_SAMPLED,
         "the-2014-white-review-short-story-prize-announced/": NOT_SAMPLED,
+        "white-review-poets-prize-2019-shortlist/": NOT_SAMPLED,
+        "on-the-prize-of-attention/": Genre.OPINION,
+        "against-prizes/": Genre.OPINION,
+        "an-interview-with-x/": Genre.INTERVIEW,
+        "in-conversation-x-and-y/": Genre.INTERVIEW,
         "an-invented-essay/": Genre.OPINION,
     }
     for slug, genre in cases.items():
@@ -338,7 +378,7 @@ CONFIGURED_ROWS = {
     "gb-the-white-review": 2011,  # Task 8i
     "gb-the-voice": 2019,
     "gb-loud-and-quiet": 2016,
-    "gb-studio-international": 2001,
+    "gb-studio-international": 2014,
 }
 UNCONFIGURED_ROWS = (
     "gb-pinknews", "gb-clash", "gb-huck", "gb-dazed", "gb-stylist", "gb-cosmopolitan-uk",
@@ -354,6 +394,7 @@ DATE_FALLBACKS = {
     "gb-loud-and-quiet": ["webpage"],
     "gb-studio-international": ["time"],
 }
+TIME_SELECTORS = {"gb-studio-international": "div.simain-published-date"}
 
 
 def registry() -> dict[str, Source]:
@@ -374,6 +415,7 @@ def test_registry_rows() -> None:
     for sid, fallbacks in DATE_FALLBACKS.items():
         crawl = rows[sid].crawl
         assert crawl is not None and crawl.date_fallbacks == fallbacks, sid
+        assert crawl.time_selector == TIME_SELECTORS.get(sid), sid
 
 
 @pytest.mark.parametrize(

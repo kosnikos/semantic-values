@@ -131,6 +131,33 @@ def test_date_fallbacks_in_order() -> None:
         CrawlConfig(date_fallbacks=["sitemap"])  # type: ignore[list-item]
 
 
+def test_time_fallback_skips_furniture_and_takes_the_selector() -> None:
+    """The ``time`` fallback never takes a header, sidebar or related-card date that comes
+    before the piece's own; ``time_selector`` names the holder outright."""
+    url = "https://gazette.test/comment/n"
+    html = page("no_date.html")
+    earlier = (
+        '<header><time datetime="2026-11-25T08:00:00Z">today</time></header>'
+        '<aside><time datetime="2025-01-01">event</time></aside>'
+        '<div class="related-card"><time datetime="2024-02-02">other piece</time></div>'
+        '<nav><time datetime="2023-03-03">menu</time></nav>'
+    )
+    own = '<div class="byline"><time datetime="2014-03-11T09:00:00-04:00">x</time></div>'
+    later = '<div class="exhibition"><time datetime="2019-05-05">show dates</time></div>'
+    both = html.replace("<main>", earlier + own + later + "<main>")
+    assert adapter(date_fallbacks=["time"]).parse(url, both).date == date(2014, 3, 11)
+    only_furniture = html.replace("<main>", earlier + "<main>")
+    with pytest.raises(ParseError, match="date"):
+        adapter(date_fallbacks=["time"]).parse(url, only_furniture)
+    picked = adapter(date_fallbacks=["time"], time_selector="div.exhibition")
+    assert picked.parse(url, both).date == date(2019, 5, 5)
+    by_time = adapter(date_fallbacks=["time"], time_selector="div.byline time")
+    assert by_time.parse(url, both).date == date(2014, 3, 11)
+    missing = adapter(date_fallbacks=["time"], time_selector="div.nothing-here")
+    with pytest.raises(ParseError, match="date"):
+        missing.parse(url, both)
+
+
 def test_empty_body_is_parse_error() -> None:
     html = (
         '<html><head><script type="application/ld+json">'

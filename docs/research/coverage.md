@@ -19,7 +19,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | GR | 1 | 1 | 4 | 38 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
-| GB | 1 | 3 | 16 | 60 |
+| GB | 1 | 3 | 15 | 60 |
 
 ## Usable and not opted out
 
@@ -38,7 +38,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | GR | 1 | 1 | 4 | 36 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
-| GB | 1 | 3 | 15 | 59 |
+| GB | 1 | 3 | 14 | 59 |
 
 ## Open questions
 

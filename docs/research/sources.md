@@ -671,15 +671,17 @@ through `IndexedFetcher`). No host had a `tdmrep.json` reservation or `tdm-reser
 None of the new hosts belongs to a group whose terms were read before.
 
 `crawl:` gained `date_fallbacks` (opt-in per source): when a page has no article date, take
-the Yoast JSON-LD `WebPage` `datePublished` (`webpage`) or the page's first `<time datetime>`
-(`time`). The White Review has a hand-written adapter for its interview text.
+the Yoast JSON-LD `WebPage` `datePublished` (`webpage`) or a `<time datetime>` (`time`): the
+one inside the element `time_selector` names, else the first outside page furniture (header,
+nav, aside, footer, related or card blocks). The White Review has a hand-written adapter for
+its interview text.
 
 | Source | Decision | Discovery (`sampled_child`?) | Genre marker | Earliest pool-genre year (basis) | Volume per year (rough) | 3-page check (IndexedFetcher) |
 |---|---|---|---|---|---|---|
-| `gb-the-white-review` | `crawl:` + adapter (WebPage date, article-content text) | sitemap: one feature sitemap, undated, not a series (one sampled date for all) | slug: `interview-`, roundtable (interview), `editorial` (editorial), prize and books-of-the-year out, the rest essays (opinion) | 2011 (observed: a 2011-06 page date) | ~40 | 3/3 ok: essay 2013, interview 2015, editorial 2022 |
+| `gb-the-white-review` | `crawl:` + adapter (WebPage date, article-content text) | sitemap: one feature sitemap, undated, not a series (one sampled date for all) | slug: `interview-`, `an-interview-`, `in-conversation-`, roundtable (interview), `editorial` (editorial), prize announcements and shortlists and books-of-the-year out, the rest essays (opinion) | 2011 (observed: a 2011-06 page date) | ~40 | 3/3 ok: essay 2013, interview 2015, editorial 2022 |
 | `gb-the-voice` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-18; URL dates | path: `/opinion/`, `/opinion/comment/`, Black British Voices opinion and interviews, `/lifestyle/interview/`, entertainment `interview-` slugs | 2019 (observed: the post sitemaps start in 2019; 34 older URLs) | ~100 | 3/3 ok: opinion 2019, 2026; interview 2019 |
 | `gb-loud-and-quiet` | `crawl:` (generic, WebPage date) | sitemap: one interview sitemap (706), undated, not a series (one sampled date for all) | post type `/interview/` | 2016 (observed: a 2016-06 interview) | ~70 | 3/3 ok: interview 2016, 2019, 2024 |
-| `gb-studio-international` | `crawl:` (generic, `<time>` date) | sitemap: 3 WordPress post sitemaps, undated (`sampled_child`, series by number) | slug `-interview` only (older interviews without it are missed) | 2014 (observed); site from 2001 or before | ~30-40 interviews | 4/4 ok: interview 2014, 2014, 2025, 2026 |
+| `gb-studio-international` | `crawl:` (generic, `<time>` of the published-date block) | sitemap: 3 WordPress post sitemaps, undated (`sampled_child`, series by number) | slug `-interview` only (older interviews without it are missed) | 2014 (observed); site from 2001 or before | ~30-40 interviews | 4/4 ok: interview 2014, 2014, 2025, 2026 |
 | `gb-chemistry-world` | open, no crawl (`tdm_all` to be safe) | yearly sitemaps 2003-2026 | path `/opinion/` | 2004 (observed) | 35-180 | 3/3 not free (`isAccessibleForFree: false`, 2004, 2010, 2025) |
 | `gb-red-pepper` | open, no crawl | one post sitemap (763, 2023 relaunch) | none: topic `articleSection`; type taxonomy not on the page | 2014 (observed page date) | n/a | 2 pages read, no genre marker |
 | `gb-3am-magazine` | open, no crawl | 4 WordPress post sitemaps | none on the page; date as plain text only | 2005 (observed page date) | n/a | 2 pages read; generic parse finds no date |

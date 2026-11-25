@@ -3276,11 +3276,14 @@
     Task 8i (2026-11-25): configured with a hand-written adapter (whitereview.py). The
     feature sitemap's slugs name the kind: interview-with-... (181 of 514) and roundtables
     (interview), editorial-... (editorial), books-of-the-year and prize announcements (not
-    sampled), the rest essays (opinion). The date is the Yoast WebPage datePublished
+    sampled), the rest essays (opinion); an-interview-... and in-conversation-... slugs are
+    interviews too. The date is the Yoast WebPage datePublished
     (date_fallbacks: [webpage]); it is the online publication date, so a print interview
     put online later takes that later date. The adapter reads the text from the
     div.article-content blocks, because an interview's questions and answers sit outside
-    what a main-text extractor keeps (2,981 of 19,671 chars). The single feature sitemap
+    what a main-text extractor keeps (2,981 of 31,983 chars): paragraphs, quotes, list
+    items, subheads, and the questions and br-answers written as loose text in the
+    interviewer and interviewee boxes, without the speaker labels. The single feature sitemap
     is undated (lastmod 2017-2024 = the relaunch) and not a numbered series, so depth dates
     it by one sampled piece; each page's own date decides its year. Check 2026-11-25
     through IndexedFetcher: 3/3 ok (essay 2013-03-05, interview 2015-02-05, editorial
@@ -3290,8 +3293,8 @@
       - https://www.thewhitereview.org/feature-sitemap.xml
     include: ['^/feature/[^/]+/?$']
     genre_rules:
-      - {pattern: '^/feature/(books-of-the-year|white-review-anthology|[^/]*prize)', genre: other}
-      - {pattern: '^/feature/(interview|[^/]*roundtable)', genre: interview}
+      - {pattern: '^/feature/(books-of-the-year|white-review-anthology|[^/]*-prize-(\d{4}|announced|shortlist|winner))', genre: other}
+      - {pattern: '^/feature/(interview|an-interview|in-conversation|[^/]*roundtable)', genre: interview}
       - {pattern: '^/feature/([^/]*-)?editorial', genre: editorial}
       - {pattern: '^/feature/', genre: opinion}
     date_fallbacks: [webpage]
@@ -3683,7 +3686,7 @@
   source_type: magazine
   url: https://www.studiointernational.com/
   access: free
-  year_start: 2001
+  year_start: 2014
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
@@ -3708,13 +3711,15 @@
     page linked (scope unknown, open until checked). robots.txt (2 rules) allows our UA, no
     Crawl-delay (min_delay_s 5); no tdmrep.json (404). WordPress core sitemaps: three post
     sitemaps (2,000, 2,000 and 1,118 URLs), undated (lastmod is the modified date; one post
-    was modified in 2001, so the site holds pieces from 2001 or before). URLs are flat
+    was modified in 2001, so the site holds pieces from 2001 or before). year_start 2014 =
+    the earliest interview observed (earlier interviews may exist). URLs are flat
     (/<slug>/) and the page names no genre (no JSON-LD, no section), but interview slugs
     carry the word: /<name>-interview-<...>/ (117 of 2,000 in the first sitemap, 243 of 1,118
     in the third). Only those are sampled, as interviews; reviews of single shows and books
     (slug -review-) and features are not. Some older interviews have slugs without the word
     (e.g. /<artist-name>/) and are missed. The date is the page's only <time datetime>
-    (date_fallbacks: [time]). Check 2026-11-25 through IndexedFetcher: 4/4 interviews
+    (date_fallbacks: [time], time_selector div.simain-published-date: the published-date
+    block, not the related-card or exhibition dates). Check 2026-11-25 through IndexedFetcher: 4/4 interviews
     parsed (2014-03-11, 2014-11-26, 2025-06-16, 2026-09-10; 892 to 25,879 chars; the
     892-char one is a video interview with a short transcript).
   crawl:
@@ -3725,6 +3730,7 @@
     genre_rules:
       - {pattern: '^/[^/]*-interview(-[^/]*)?/?$', genre: interview}
     date_fallbacks: [time]
+    time_selector: div.simain-published-date
     language: en
     min_delay_s: 5
 
