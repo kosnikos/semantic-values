@@ -1,5 +1,12 @@
 """The pool plan: per country-year targets, sources, months, pages and hours. Counts only,
-no fetches (see ``semval.sampling.pool`` for the rules)."""
+no fetches (see ``semval.sampling.pool`` for the rules).
+
+A candidate's year and month are its page date, else its discovery date. Some discovery dates
+are approximate (``APPROX_KINDS``): a ``sampled_child`` date is the date of one article of the
+URL's child sitemap, a ``first_capture`` date an upper bound. They are used to pick candidates
+(a child's URLs all fall in its dating article's month), and each source-year counts them
+(``approx``); the page's own date decides the year once it is fetched (see
+``semval.sampling.pool_collect``)."""
 
 import hashlib
 import math
@@ -39,6 +46,7 @@ __all__ = [
     "GroupPlan",
     "PoolPlan",
     "SourceYearPlan",
+    "is_approx",
     "is_candidate",
     "is_fetchable",
     "is_held",
@@ -57,6 +65,7 @@ MONTHS = tuple(range(1, 13))
 OPINION_GENRES = frozenset(str(g) for g in Genre)  # the pool's genres: all of Genre
 ARCHIVE_SHARE = 0.1  # pages assumed gone and fetched from the archive (the hours margin)
 ARCHIVE_REQUESTS = 2  # an archived fallback: one lookup, one capture, on the archive host
+APPROX_KINDS = frozenset({"sampled_child", "first_capture"})  # discovery dates that are estimates
 
 K = TypeVar("K", int, str)
 
@@ -71,6 +80,7 @@ class SourceYearPlan(BaseModel):
     loss: float
     yield_rate: float  # usable pages per page fetched: (1 - loss) x opinion share (opaque)
     candidates: int  # index URLs dated in the year that may still give a pool article
+    approx: int = 0  # of which dated only approximately (APPROX_KINDS, no page date yet)
     held: int  # of which already in the pool (no request)
     target: int
     months: dict[int, int]  # month -> target (months with none left out)
@@ -222,6 +232,11 @@ def is_candidate(row: UrlRecord, rules: UrlRules, opaque: bool) -> bool:
     return is_held(row) or is_fetchable(row)
 
 
+def is_approx(row: UrlRecord) -> bool:
+    """Is the row's pool day an estimate (no page date; an approximate discovery date)?"""
+    return row.page_date is None and row.date_kind in APPROX_KINDS
+
+
 def pool_day(row: UrlRecord) -> date:
     day = row.page_date or row.date
     assert day is not None  # dated_urls returns dated URLs only
@@ -281,22 +296,24 @@ def plan_pool(
     depth = {s.id: s for s in report.sources}
     counts: dict[str, dict[int, Counter[int]]] = {}  # source -> year -> month -> candidates
     held: dict[str, dict[int, Counter[int]]] = {}  # source -> year -> month -> held
+    approx: dict[str, Counter[int]] = {}  # source -> year -> approximately dated candidates
     for src in used:
         assert src.crawl is not None
         rules, opaque = UrlRules(src.crawl), src.crawl.opaque_urls
-        counts[src.id], held[src.id] = {}, {}
+        counts[src.id], held[src.id], approx[src.id] = {}, {}, Counter()
         for row in index.dated_urls(src.id, date(since, 1, 1), date(until, 12, 31)):
             if is_candidate(row, rules, opaque):
                 day = pool_day(row)
                 counts[src.id].setdefault(day.year, Counter())[day.month] += 1
                 held[src.id].setdefault(day.year, Counter())[day.month] += is_held(row)
+                approx[src.id][day.year] += is_approx(row)
 
     years: list[CountryYearPlan] = []
     for country in countries:
         for year in range(since, until + 1):
             years.append(_plan_country_year(
                 country, year, [s for s in used if s.country == country], depth, counts, held,
-                per_year, max_source_share, cap_exempt_thin,
+                approx, per_year, max_source_share, cap_exempt_thin,
             ))  # fmt: skip
     planned = [s for s in used if any(s.id in cy.sources for cy in years)]
     pages: Counter[str] = Counter()
@@ -359,6 +376,7 @@ def _plan_country_year(
     depth: Mapping,
     counts: Mapping[str, Mapping[int, Counter[int]]],
     held: Mapping[str, Mapping[int, Counter[int]]],
+    approx: Mapping[str, Counter[int]],
     per_year: int,
     max_source_share: float,
     cap_exempt_thin: bool,
@@ -394,7 +412,8 @@ def _plan_country_year(
         y = yields[sid]
         plans[sid] = SourceYearPlan(
             expected=round(expected[sid], 2), loss=losses[sid], yield_rate=round(y, 4),
-            candidates=sum(counts[sid].get(year, Counter()).values()), held=n_held,
+            candidates=sum(counts[sid].get(year, Counter()).values()),
+            approx=approx[sid][year], held=n_held,
             target=n, months={m: k for m, k in months.items() if k},
             pages=math.ceil((n - have) / y - 1e-9) if n > have and y > 0 else 0,
         )  # fmt: skip
@@ -409,9 +428,10 @@ def _plan_country_year(
 def render_plan(plan: PoolPlan) -> str:
     """A compact text table: per country-year, then the totals."""
     lines = [(f"{'country-year':<14}{'target':>7}{'expected':>10}{'forgone':>9}  thin  "
-             "sources (target/pages)")]  # fmt: skip
+             "sources (target/pages, ~share of candidates dated approximately)")]  # fmt: skip
     for cy in plan.years:
-        srcs = ", ".join(f"{sid} {s.target}/{s.pages}" for sid, s in cy.sources.items() if s.target)
+        srcs = ", ".join(f"{sid} {s.target}/{s.pages}{_approx_cell(s)}"
+                         for sid, s in cy.sources.items() if s.target)  # fmt: skip
         thin = ("THIN" if cy.thin else "") + ("*" if cy.cap_exempt else "")
         lines.append(f"{cy.country} {cy.year:<9}{cy.target:>7}{cy.expected:>10.0f}"
                      f"{cy.forgone:>9}  {thin:<5} {srcs or '-'}")  # fmt: skip
@@ -433,8 +453,23 @@ def render_plan(plan: PoolPlan) -> str:
     lines.append(f"share cap {plan.max_source_share:.0%}: forgoes {forgone} articles in all "
                  f"(planned {targets} vs {targets + forgone} uncapped); "
                  f"thin-year exemption {exempt}")  # fmt: skip
+    candidates = sum(s.candidates for cy in plan.years for s in cy.sources.values())
+    approx = sum(s.approx for cy in plan.years for s in cy.sources.values())
+    if approx:
+        lines.append(f"approximate dates: {approx} of {candidates} candidates "
+                     f"({approx / candidates:.0%}) are dated only by their child sitemap's "
+                     "sampled article (sampled_child) or their first archive capture; they are "
+                     "used to pick candidates, while each page's own date decides its year "
+                     "(a page of another year counts there, and this year draws another)")  # fmt: skip
     thin = sum(cy.thin for cy in plan.years)
     lines.append(f"total: target {targets}, pages {plan.pages}, thin country-years {thin}, "
                  f"workers {len(plan.groups)}, hours {plan.hours:.1f} "
                  f"(archive margin {plan.archive_seconds / 3600:.1f} h)")  # fmt: skip
     return "\n".join(lines)
+
+
+def _approx_cell(s: SourceYearPlan) -> str:
+    """`` ~N%``: the share of the source-year's candidates dated only approximately."""
+    if not s.approx or not s.candidates:
+        return ""
+    return f" ~{s.approx / s.candidates:.0%}"

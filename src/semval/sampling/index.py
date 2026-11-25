@@ -12,7 +12,10 @@ read while one writes.
 A URL's ``date`` is the best one any discovery method gave, by its ``date_kind``: published,
 url_path, listing (the day listing page it was on), sitemap, sampled_child, then first_capture
 (the earliest archive capture: an upper bound on publication); among first captures, the
-earliest. A date stored without a kind (by an older run, ``semval sample`` or the backfill)
+earliest. A ``sampled_child`` date (depth: the date of one article fetched from an otherwise
+undated child sitemap, recorded on every URL that child counts) is an estimate; a newer dating
+of the child replaces it. The pool picks candidates by it, but a page's own date (``page_date``)
+always decides its year. A date stored without a kind (by an older run, ``semval sample`` or the backfill)
 ranks with ``sitemap``: a publication date of unknown precision, below ``published``,
 ``url_path`` and ``listing``, above ``sampled_child`` and ``first_capture``.
 A URL whose live page is gone can be fetched from its Wayback capture
@@ -507,13 +510,15 @@ def _record(found: Sequence, methods: Iterable[str]) -> UrlRecord:
 
 
 def _better_date(day: date, kind: str | None, old_day: date | None, old_kind: str | None) -> bool:
-    """Does ``day`` (of ``kind``) replace the stored date? A better kind, or an earlier
-    first capture."""
+    """Does ``day`` (of ``kind``) replace the stored date? A better kind, an earlier
+    first capture, or a new dating of the child sitemap that counts the URL."""
     if old_day is None:
         return True
     new_rank, old_rank = date_kind_rank(kind), date_kind_rank(old_kind)
     if new_rank != old_rank:
         return new_rank < old_rank
+    if kind == old_kind == "sampled_child":
+        return day != old_day
     return kind == "first_capture" and old_kind == "first_capture" and day < old_day
 
 

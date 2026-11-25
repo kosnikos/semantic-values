@@ -757,6 +757,7 @@ class _SourceRun:
             if _trusted_date(d) is None and rank not in self.seen:
                 undated.setdefault(rank, d)
         child_date = self.date_child(list(undated.values())) if undated else None
+        approx: list[DiscoveredUrl] = []  # counted here by the child's date: recorded below
         for d in items:
             canonical = canonical_url(d.url)
             rank = rank_url(canonical)
@@ -767,6 +768,7 @@ class _SourceRun:
             basis: Basis = "sitemap" if d.date_kind == "sitemap" else "own"
             if day is None and child_date is not None:
                 day, basis = child_date, "sampled_child"
+                approx.append(d)
             year = self.bucket_of(day)
             if year is False:
                 continue
@@ -778,7 +780,19 @@ class _SourceRun:
             page_date, genre = known.get(canonical, (None, None))
             if page_date is not None:
                 self.note_move(item, year, page_date, _verdict(genre))
+        if approx:
+            assert child_date is not None
+            self.record_child_date(approx, child_date)
         log.info("%s: %d distinct URLs so far", self.src.id, len(self.seen))
+
+    def record_child_date(self, items: list[DiscoveredUrl], day: date) -> None:
+        """Record the child's dating-article date on the URLs it counts (date kind
+        ``sampled_child``): an estimate that lets the pool pick them as candidates. The index
+        keeps any better date (and a page's own date always decides its year); no request."""
+        for i in range(0, len(items), BATCH):
+            self.index.add_many(
+                (d.url, self.src.id, d.method, day, "sampled_child") for d in items[i : i + BATCH]
+            )
 
     def date_child(self, undated: list[DiscoveredUrl]) -> date | None:
         """The page date of the child's first undated URL (else its last), fetched once.
@@ -1577,7 +1591,7 @@ How to read the numbers:
 - **Opinion URLs**: those whose URL path passes the source's `include` and `genre_rules`.
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
-{listing}{paged}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
+{listing}{paged}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. That date is recorded on the child's URLs in the URL index (never over a better date), so the pool plan can pick them as candidates; it stays approximate, and the plan shows the share of each source-year's candidates dated this way. Any page fetched (now or earlier, by depth or the pool) puts its URL in the year of its own date.
 - **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes; **error** means some of its queries failed (or Common Crawl's crawl list could not be read), so the count is incomplete. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
 - **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, a day or paged listing, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.

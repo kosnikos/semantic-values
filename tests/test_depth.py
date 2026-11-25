@@ -390,6 +390,72 @@ def test_children_dated_by_one_article(tmp_path: Path) -> None:
         assert index.row(canonical_url(two[0])).status is FetchStatus.GONE
 
 
+def child_site() -> tuple[dict[str, Response], dict, list[str], list[str]]:
+    kids = ["https://a.test/post-sitemap1.xml", "https://a.test/post-sitemap2.xml"]
+    one = [
+        *(f"https://a.test/opinion/a{i}" for i in range(3)),
+        "https://a.test/opinion/2023/09/09/p",
+    ]
+    two = [f"https://a.test/opinion/b{i}" for i in range(3)]
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex(*kids)),
+        kids[0]: Response(200, locs(*one)),
+        kids[1]: Response(200, locs(*two)),
+        one[0]: Response(200, article("OpinionNewsArticle", "2023-05-05")),
+        two[0]: Response(200, article("OpinionNewsArticle", "2024-02-02")),
+    }
+    return pages, {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}, one, two
+
+
+def test_child_dates_recorded_in_index(tmp_path: Path) -> None:
+    pages, crawl, one, two = child_site()
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:  # a better date known already
+        index.add(one[2], "gb-test", DiscoveryMethod.WAYBACK, date(2023, 8, 1), "listing")
+    measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)])
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        row = index.row(canonical_url(one[1]))
+        assert row.date == date(2023, 5, 5) and row.date_kind == "sampled_child"
+        assert row.status is FetchStatus.PENDING and row.page_date is None
+        row = index.row(canonical_url(two[2]))
+        assert row.date == date(2024, 2, 2) and row.date_kind == "sampled_child"
+        row = index.row(canonical_url(one[2]))  # never over a better kind
+        assert row.date == date(2023, 8, 1) and row.date_kind == "listing"
+        row = index.row(canonical_url(one[3]))  # dated by its URL path: not the child's date
+        assert row.date == date(2023, 9, 9) and row.date_kind == "url_path"
+        dated = {r.canonical for r in index.dated_urls("gb-test", SINCE, UNTIL)}
+        assert {canonical_url(u) for u in one[:3] + two} <= dated  # pool candidates now
+
+        # a better date found later replaces it; the page's own date decides the year
+        index.add(one[1], "gb-test", DiscoveryMethod.LISTING, date(2023, 6, 1), "url_path")
+        assert index.row(canonical_url(one[1])).date_kind == "url_path"
+        index.record(canonical_url(two[1]), FetchStatus.OK, page_date=date(2025, 1, 3),
+                     genre="opinion")  # fmt: skip
+        assert canonical_url(two[1]) not in {
+            r.canonical for r in index.dated_urls("gb-test", SINCE, UNTIL)
+        }
+        row = index.row(canonical_url(two[1]))
+        assert row.date_kind == "sampled_child" and row.page_date == date(2025, 1, 3)
+
+
+def test_child_dates_recorded_again_without_requests(tmp_path: Path) -> None:
+    pages, crawl, one, two = child_site()
+    transport = CountingTransport(pages)
+    first = measure(tmp_path, transport, [source(crawl=crawl)])
+    calls = len(pages_calls(transport))
+    path = tmp_path / "index" / "urls.sqlite"
+    with UrlIndex(path) as index:  # as an index filled before the dates were recorded
+        index._db.execute("UPDATE urls SET date = NULL, date_kind = NULL"
+                          " WHERE date_kind = 'sampled_child'")  # fmt: skip
+        index._db.commit()
+        assert index.row(canonical_url(one[1])).date is None
+    second = measure(tmp_path, transport, [source(crawl=crawl)])
+    assert len(pages_calls(transport)) == calls  # sitemaps from the cache, dating from the index
+    assert second.model_dump_json() == first.model_dump_json()
+    with UrlIndex(path) as index:
+        assert index.row(canonical_url(one[1])).date == date(2023, 5, 5)
+        assert index.row(canonical_url(two[1])).date == date(2024, 2, 2)
+
+
 def test_report_names_date_basis() -> None:
     report = sample_report()
     report.sources[0].years[2023].sitemap_dated = 7

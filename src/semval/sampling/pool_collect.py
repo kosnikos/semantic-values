@@ -1,5 +1,19 @@
 """Pool collection: fetch the planned pool, hosts in parallel; resumable (see
-``semval.sampling.pool`` for the rules). Owner-gated: never run without approval."""
+``semval.sampling.pool`` for the rules). Owner-gated: never run without approval.
+
+A candidate is picked for a year by its pool day (page date, else discovery date), which may be
+an estimate (a ``sampled_child`` or ``first_capture`` date). The page's own date decides: a page
+picked for year Y whose own date is in another year Y' of the plan window is kept as a pool
+article of Y' (held in the URL index: it counts toward Y' when Y' is collected, without a
+request) and Y draws another candidate. If the source has a target in Y' it is in the manifest
+at once, even when Y' was collected first (an overshoot bounded by the cap below); if not, it
+stays held in the index only, as on a rerun. Such extra draws, and
+those for pages dated outside the window, are capped per source-year at ``OTHER_YEAR_FACTOR``
+times its planned pages; beyond the cap they count as ordinary tries. The manifest's stats give
+per country-year (``<country>:<year>``) how many picked candidates were of another year
+(``other_year``), outside the window (``out_of_window``), and how many of the year's articles
+came from another year's picks (``from_other_year``). A page with no date is a parse error, as
+the adapters say."""
 
 import hashlib
 import json
@@ -46,6 +60,7 @@ __all__ = ["collect_pool"]
 log = logging.getLogger(__name__)
 
 TRIES_FACTOR = 2  # pages tried per source-year: at most this times the planned pages
+OTHER_YEAR_FACTOR = 0.5  # extra draws for picks of another year: at most this x planned pages
 MAX_SOURCE_ERRORS = 3  # consecutive failed source-years that halt a source
 
 
@@ -71,17 +86,34 @@ class _Budget:
 class _Collector:
     """The shared state of one collection run."""
 
-    def __init__(self, raw_dir: Path) -> None:
+    def __init__(self, raw_dir: Path, since: date, until: date) -> None:
         self.raw_dir = raw_dir
+        self.since, self.until = since, until  # the plan window: a page's date must be in it
         self.stop = threading.Event()
         self.stopped: list[str] = []
         self.documents: list[Document] = []
+        self.kept: set[str] = set()  # document ids in ``documents``
         self.stats: dict[str, Counter[str]] = {}
         self._lock = threading.Lock()
 
-    def keep(self, doc: Document) -> None:
+    def keep(self, doc: Document) -> bool:
+        """Add ``doc`` to the pool; False if it is in it already."""
         with self._lock:
+            if doc.id in self.kept:
+                return False
+            self.kept.add(doc.id)
             self.documents.append(doc)
+            return True
+
+    def has(self, doc_id: str | None) -> bool:
+        """Is document ``doc_id`` in the pool already?"""
+        with self._lock:
+            return doc_id is not None and doc_id in self.kept
+
+    def count(self, key: str, stat: str) -> None:
+        """Count one ``stat`` under a key that several workers share (a country-year)."""
+        with self._lock:
+            self.stats.setdefault(key, Counter())[stat] += 1
 
     def halt(self, reason: str) -> None:
         with self._lock:
@@ -116,17 +148,24 @@ class _YearRun:
         indexed: IndexedFetcher,
         year: int,
         plan: SourceYearPlan,
+        planned: frozenset[int] = frozenset(),
     ) -> None:
         assert src.crawl is not None
         self.run, self.src, self.adapter, self.indexed = run, src, adapter, indexed
         self.year, self.plan = year, plan
+        self.planned = planned  # the years this source has a target in
         self.stats = run.stats.setdefault(f"{src.id}:{year}", Counter())
         self.max_tries = math.ceil(TRIES_FACTOR * plan.pages)
         self.tries = 0
+        self.max_extra = math.ceil(OTHER_YEAR_FACTOR * plan.pages)
+        self.extra = 0  # draws not counted as tries: the pick was of another year
         rules, opaque = UrlRules(src.crawl), src.crawl.opaque_urls
         rows = indexed.index.dated_urls(src.id, date(year, 1, 1), date(year, 12, 31))
+        # articles already in this run's pool (kept when picked for another year) first,
+        # then the other held ones, then the rest in hash-rank order
         rows = sorted((r for r in rows if is_candidate(r, rules, opaque)),
-                      key=lambda r: (not is_held(r), rank_url(r.canonical)))  # fmt: skip
+                      key=lambda r: (not run.has(r.doc_id), not is_held(r),
+                                     rank_url(r.canonical)))  # fmt: skip
         self.queues: dict[int, deque[UrlRecord]] = {m: deque() for m in MONTHS}
         for row in rows:
             self.queues[pool_day(row).month].append(row)
@@ -141,35 +180,61 @@ class _YearRun:
 
     def take(self, month: int) -> None:
         row = self.queues[month].popleft()
-        if is_held(row):
+        if is_held(row):  # perhaps kept already, picked for another year: it counts here
             self.run.keep(self.run.held_doc(self.src, row))
             self.stats["held"] += 1
             self.got[month] += 1
             return
         self.tries += 1
         self.stats["tried"] += 1
-        start, end = date(self.year, 1, 1), date(self.year, 12, 31)
         before = self.indexed.fetcher.requests
         scratch: Counter[str] = Counter()
-        try:
-            doc = _try_url(self.src, self.adapter, row.url, start, end, self.indexed,
-                           self.run.raw_dir, scratch, method=None, archived=True)  # fmt: skip
+        try:  # any date in the window is kept: the page's own year decides where it counts
+            doc = _try_url(self.src, self.adapter, row.url, self.run.since, self.run.until,
+                           self.indexed, self.run.raw_dir, scratch, method=None,
+                           archived=True)  # fmt: skip
         finally:
             self.stats["requests"] += self.indexed.fetcher.requests - before
+        if doc is not None and doc.date is not None and doc.date.year != self.year:
+            self.other_year(doc.date.year)
+            if doc.date.year in self.planned and self.run.keep(doc):
+                self.run.stats.setdefault(f"{self.src.id}:{doc.date.year}",
+                                          Counter())["from_other_year"] += 1  # fmt: skip
+                self.run.count(f"{self.src.country}:{doc.date.year}", "from_other_year")
+            return
         if doc is not None:
             self.run.keep(doc)
             self.got[month] += 1
             self.stats["fetched"] += 1
             return
+        if scratch[str(Skip.OUT_OF_RANGE)]:
+            found = self.indexed.index.row(row.canonical)
+            if found is not None and found.page_date is not None:  # dated outside the window
+                self.other_year(None)
         for key, n in scratch.items():
             if key in set(FetchOutcome):  # a fetch failure: the index status says which
                 found = self.indexed.index.row(row.canonical)
                 key = str(found.status) if found is not None else key
             self.stats[str(key)] += n
 
+    def other_year(self, year: int | None) -> None:
+        """The pick for this year was a page of ``year`` (None: outside the window): this year
+        draws another, without counting a try while the extra draws last."""
+        stat = "other_year" if year is not None else "out_of_window"
+        self.stats[stat] += 1
+        self.run.count(f"{self.src.country}:{self.year}", stat)
+        if self.extra < self.max_extra:
+            self.extra += 1
+            self.tries -= 1
+
     def collect(self) -> None:
+        for month in MONTHS:  # kept already, picked for another year: they count first
+            while (self.queues[month] and self.run.has(self.queues[month][0].doc_id)
+                   and sum(self.got.values()) < self.plan.target):  # fmt: skip
+                self.take(month)
         for month in MONTHS:
-            while self.got[month] < self.plan.months.get(month, 0) and self.ready(month):
+            while (self.got[month] < self.plan.months.get(month, 0)
+                   and sum(self.got.values()) < self.plan.target and self.ready(month)):  # fmt: skip
                 self.take(month)
         while sum(self.got.values()) < self.plan.target:
             ready = [m for m in MONTHS if self.ready(m)]
@@ -221,7 +286,7 @@ def collect_pool(
         if sid not in adapters:
             raise ValueError(f"{sid}: no adapter")
     sources = [s for s in registry if s.id in work]
-    run = _Collector(raw_dir)
+    run = _Collector(raw_dir, date(plan.since, 1, 1), date(plan.until, 12, 31))
     gate, budget = HostGate(), _Budget(max_requests)
 
     def worker(group: list[Source]) -> None:
@@ -237,7 +302,8 @@ def collect_pool(
                 year_run: _YearRun | None = None
                 key = f"{src.id}:{year}"
                 try:
-                    year_run = _YearRun(run, src, adapters[src.id], indexed, year, sy)
+                    year_run = _YearRun(run, src, adapters[src.id], indexed, year, sy,
+                                        frozenset(y for y, _ in work[src.id]))  # fmt: skip
                     year_run.collect()
                     errors = 0
                 except RequestBudgetExceeded as err:

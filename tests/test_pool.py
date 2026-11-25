@@ -451,3 +451,93 @@ def test_collect_halts_the_run_on_a_write_error(tmp_path: Path) -> None:
     assert not manifest.documents
     assert sum(c.get("error", 0) for c in manifest.stats.values()) >= 1
     assert len(transport.article_calls()) <= 2  # at most one page per worker, then stopped
+
+
+# -- approximate (sampled_child) dates --------------------------------------------------------
+
+
+def seed_child(index: UrlIndex, src: Source, real: dict[int, int], picked: date) -> list[str]:
+    """Opinion URLs whose pages are dated in the years ``real`` gives (in the URL path, which
+    the index is not told), all dated ``picked`` by their child sitemap's sampled article."""
+    host = str(src.url).split("/")[2]
+    urls = [f"https://{host}/opinion/{y}/06/{i:03d}" for y, n in real.items() for i in range(n)]
+    index.add_many([(u, src.id, DiscoveryMethod.SITEMAP, picked, "sampled_child") for u in urls])
+    return urls
+
+
+def test_plan_counts_approximate_candidates(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        seed(index, a, {1: 10})  # dated by their URL path
+        seed_child(index, a, {YEAR: 30}, date(YEAR, 6, 1))
+        p = plan_pool(report(depth_entry(a, {YEAR: 40})), [a], index, countries=["GB"],
+                      since=YEAR, until=YEAR, max_source_share=1.0)  # fmt: skip
+    sy = p.years[0].sources["gb-a"]
+    assert sy.candidates == 40 and sy.approx == 30 and sy.target == 40
+    assert sy.months == {1: 10, 6: 30}  # a child's URLs fall in its dating article's month
+    text = render_plan(p)
+    assert "gb-a 40/40 ~75%" in text
+    assert "30 of 40 candidates (75%)" in text and "own date decides its year" in text
+    path = write_plan(p, tmp_path / "plan.json")
+    assert load_plan(path) == p
+    old = json.loads(path.read_text(encoding="utf-8"))  # a plan written before `approx`
+    del old["years"][0]["sources"]["gb-a"]["approx"]
+    assert PoolPlan.model_validate(old).years[0].sources["gb-a"].approx == 0
+
+
+def plan_years(tmp_path: Path, a: Source, depth: dict[int, int], seeding) -> PoolPlan:
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        seeding(index)
+        return plan_pool(report(depth_entry(a, depth)), [a], index, countries=["GB"],
+                         since=YEAR - 1, until=YEAR, max_source_share=1.0)  # fmt: skip
+
+
+def test_collect_holds_a_page_for_its_own_year(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+
+    def seeding(index: UrlIndex) -> None:
+        seed_child(index, a, {YEAR - 1: 4, YEAR: 2}, date(YEAR - 1, 6, 1))  # 2 really of YEAR
+        index.add_many([(f"https://a.test/opinion/{YEAR}/03/{i:03d}", "gb-a",
+                         DiscoveryMethod.SITEMAP, date(YEAR, 3, 15), "url_path")
+                        for i in range(2)])  # fmt: skip
+
+    p = plan_years(tmp_path, a, {YEAR - 1: 4, YEAR: 2}, seeding)
+    targets = {cy.year: cy.sources["gb-a"].target for cy in p.years}
+    assert targets == {YEAR - 1: 4, YEAR: 2}
+    transport = SiteTransport()
+    manifest = collect(tmp_path, p, [a], transport)
+    early, late = manifest.stats["gb-a:2022"], manifest.stats["gb-a:2023"]
+    moved = early.get("other_year", 0)
+    assert moved >= 1  # a pick for 2022 was a 2023 page
+    assert early["got"] == 4 and early["fetched"] == 4  # 2022 drew others for it
+    assert manifest.stats["GB:2022"]["other_year"] == moved
+    assert manifest.stats["GB:2023"]["from_other_year"] == moved
+    assert late["got"] == 2 and late["held"] == moved  # it counts in 2023, with no request
+    years = Counter(d.date.year for d in manifest.documents if d.date)
+    assert years == {YEAR - 1: 4, YEAR: max(2, moved)}
+    assert len({d.id for d in manifest.documents}) == len(manifest.documents)
+    assert max(transport.article_calls().values()) == 1  # nothing requested twice
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        for i in range(2):  # the pages of 2023 picked for 2022: held, with their own date
+            row = index.row(canonical_url(f"https://a.test/opinion/{YEAR}/06/{i:03d}"))
+            if row.status is not FetchStatus.PENDING:
+                assert row.page_date.year == YEAR and row.doc_id is not None
+
+
+def test_collect_caps_draws_for_other_years(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    p = plan_years(tmp_path, a, {YEAR - 1: 2},
+                   lambda index: seed_child(index, a, {YEAR: 8}, date(YEAR - 1, 6, 1)))  # fmt: skip
+    sy = p.years[0].sources["gb-a"]
+    assert p.years[0].year == YEAR - 1 and sy.target == 2 and sy.pages == 2 and sy.approx == 8
+    transport = SiteTransport()
+    manifest = collect(tmp_path, p, [a], transport)
+    stats = manifest.stats["gb-a:2022"]
+    # 2 x 2 tries, plus 0.5 x 2 = 1 extra draw for the picks of another year: then it stops
+    assert stats["tried"] == 5 and stats["other_year"] == 5 and stats["got"] == 0
+    assert len(transport.article_calls()) == 5
+    assert manifest.stats["GB:2022"]["other_year"] == 5
+    assert not manifest.documents  # no target in 2023: held in the index only, as on a rerun
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        rows = index.dated_urls("gb-a", date(YEAR, 1, 1), date(YEAR, 12, 31))
+        assert sum(r.doc_id is not None and r.page_date.year == YEAR for r in rows) == 5

@@ -18,7 +18,10 @@ in parallel, requests to one host one at a time. Candidates of a source-month ar
 depth hash-rank order; URLs already in the pool (OK, opinion, with a document) count without a
 request; URLs the index says not to fetch are skipped. Pages are fetched through the URL index
 (the archived copy if the live page is gone), and only opinion-type genres are kept; every
-outcome is recorded in the index. A stop (Ctrl-C, the request budget, a crash) leaves the index
+outcome is recorded in the index. A candidate's year may be an estimate (a
+``sampled_child`` or ``first_capture`` date): the page's own date decides, so a page of
+another year of the window is kept for that year and this year draws another (capped; see
+``semval.sampling.pool_collect``). A stop (Ctrl-C, the request budget, a crash) leaves the index
 consistent, and a rerun resumes without requesting anything twice.
 """
 
