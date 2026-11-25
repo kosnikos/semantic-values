@@ -441,6 +441,53 @@ def test_eleftherotypia_new_site_page() -> None:
     assert adapter.parse(NEW_ENET, news).genre == NOT_SAMPLED
 
 
+INTERVIEW_URLS = {
+    "gr-tanea-website": (
+        "https://www.tanea.gr/print/2026/09/12/interviews/x/",
+        "https://www.tanea.gr/2026/08/21/interviews/x/",
+    ),
+    "gr-efsyn-website": (
+        "https://www.efsyn.gr/politiki/synenteyxeis/513051_x/",
+        "https://www.efsyn.gr/tehnes/efsyn-city/synenteyxeis/253189_x/",
+    ),
+    "gr-ot": ("https://www.ot.gr/2021/05/18/plus/interviews/x/",),
+    "gr-liberal": ("https://www.liberal.gr/synenteyxeis/g-balinakis",),
+    "gr-eleftherostypos": ("https://www.eleftherostypos.gr/synentefxeis/44175-x",),
+    "gr-capital": ("https://www.capital.gr/sunenteuxi/4004723/x/",),
+    "gb-evening-standard": ("https://www.standard.co.uk/sport/interviews/x-9245662.html",),
+}
+
+
+@pytest.mark.parametrize("sid", sorted(INTERVIEW_URLS))
+def test_registry_interview_sections(sid: str) -> None:
+    """Task 8g: each source's interview section is a candidate in the pool's genres."""
+    crawl = {s.id: s for s in load_sources(REGISTRY)}[sid].crawl
+    assert crawl is not None
+    rules = UrlRules(crawl)
+    for url in INTERVIEW_URLS[sid]:
+        assert rules.classify(url) == (True, True), url
+        path = crawl.rule_target(url)
+        assert next(r.genre for r in crawl.genre_rules if re.search(r.pattern, path)) == Genre.INTERVIEW  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    ("sid", "sections", "genre"),
+    [
+        ("gb-conservativehome", ["Highlights", "Interviews", "ToryDiary"], Genre.INTERVIEW),
+        ("gb-conservativehome", ["Highlights", "ToryDiary"], Genre.OPINION),
+        ("gb-left-foot-forward", ["Interviews", "Left Foot Forward"], Genre.INTERVIEW),
+        ("gb-left-foot-forward", ["General Election", "News"], NOT_SAMPLED),
+    ],
+)
+def test_registry_interview_categories(sid: str, sections: list[str], genre: object) -> None:
+    """Task 8g: WordPress sources whose interview category is in the JSON-LD articleSection."""
+    src = {s.id: s for s in load_sources(REGISTRY)}[sid]
+    assert src.crawl is not None
+    adapter = GenericAdapter(src, src.crawl)
+    url = "https://example.org/2024/04/23/a-post/"
+    assert adapter.genre(url, {"articleSection": sections}, soup("<html></html>")) == genre
+
+
 def test_registry_rules_for_old_greek_url_shapes() -> None:
     from semval.sampling.discovery.sitemaps import _path_date
 

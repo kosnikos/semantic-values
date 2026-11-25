@@ -98,6 +98,11 @@
     the /YYYY/mon/DD/ path. With no sitemaps listed, sitemap discovery reads the robots.txt
     Sitemap: lines (the last two days). The hand-written adapter still parses and samples
     from the day listings.
+    Task 8g (2026-11-25): No interview rule: Comment is free holds no interview section. The
+    paper's interviews sit in the other sections (/music/, /film/, /sport/...) with
+    "interview" at most in the slug and the tone/interviews tag in the page; that tag has no
+    day archive (/tone/interviews/2026/nov/23/all gave an HTTP error), so reaching them
+    would mean reading every section's URLs.
   crawl:
     include: ['^/commentisfree/\d{4}/[a-z]{3}/\d{2}/[^/]+$']
     exclude: ['/(all|altdate)$']
@@ -194,6 +199,10 @@
     /sitemap.xml index (11,650 dated article sitemaps sitemap-articles-YYYY-MM-DD from 1995,
     plus ~26 author/topic/section sitemaps) and keeps the Google News sitemap; the dated
     names and lastmods let discovery skip days outside the window.
+    Task 8g (2026-11-25): No interview rule: interviews sit in
+    /arts-entertainment/<x>/features/, /news/people/profiles/ and elsewhere with "interview"
+    only in the slug, which news about interviews also carries (e.g.
+    /news/world/americas/us-politics/...-fox-news-interview-...); no interview section.
   crawl:
     sitemaps:
       - https://www.independent.co.uk/sitemap.xml
@@ -534,6 +543,9 @@
     date is in the query string, which the sitemap name filter does not read, so the window
     is enforced by lastmod only. Task 4b fix round 1: /sitemap.xml (read in Task 4a) is the
     full-history index: 3,890 daily children back to 2016.
+    Task 8g (2026-11-25): No interview rule: interviews are in /culture/... and /sport/...
+    with "interview" only in the slug (also on news and comment about interviews); no
+    interview section.
   crawl:
     sitemaps:
       - https://inews.co.uk/sitemap.xml
@@ -554,7 +566,7 @@
   year_end: null
   year_end_basis: observed
   languages: [en]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: Standard terms of use (personal, non-commercial use; no copying without permission)
   tdm_opt_out: "unknown"
@@ -583,15 +595,22 @@
     Sitemaps (2026-11-24, Task 5): robots.txt lists /sitemap.xml, an index of monthly
     sitemap-articles-YYYY-MM files from 1998 (plus weekly -wN splits), and Google News. The
     crawl: block is for discovery only; the hand-written adapter still parses.
+    Task 8g (2026-11-25): Interviews: the sport desk's section
+    /sport/interviews/<slug>-<id>.html (127 URLs in the index, sitemap date 2014-04) maps to
+    interview, in the registry and the adapter. Other interviews (/culture/, /lifestyle/,
+    /showbiz/) carry "interview" only in the slug, as news about interviews does, so they
+    are not sampled. Check 2026-11-25: 2/2 pages parsed as interview (2014, 3,900 and 6,700
+    chars).
   crawl:
     sitemaps:
       - https://www.standard.co.uk/sitemap.xml
     sitemap_exclude: ['/sitemap-(authors|topics|sections)[-.]']
-    include: ['^/comment/[a-z0-9-]+-[a-z]\d+\.html$']
+    include: ['^/comment/[a-z0-9-]+-[a-z]\d+\.html$', '^/sport/interviews/[a-z0-9-]+-[a-z]?\d+\.html$']
     genre_rules:
       - {pattern: '^/comment/', genre: opinion}
+      - {pattern: '^/sport/interviews/', genre: interview}
     language: en
-    archive_prefixes: ['/comment/']
+    archive_prefixes: ['/comment/', '/sport/interviews/']
 
 - id: gb-conversation-uk
   name: The Conversation UK (theconversation.com/uk)
@@ -634,6 +653,9 @@
     UK-edition archives are listed. Article URLs carry no date, so each is dated by its
     archive's year. The crawl: block is for discovery only; the hand-written adapter still
     parses (and drops pages commissioned by another edition).
+    Task 8g (2026-11-25): No interview rule: the site publishes academics' own articles; its
+    /qanda-... and ...-q-a-... pieces are explainers written by the author, not one person
+    interviewed.
   crawl:
     sitemaps:
       - https://theconversation.com/uk/sitemap_archive_2011.xml
@@ -788,6 +810,10 @@
     tdmrep.json. Parse check: 3/3 essays from news-sitemap.xml parsed in full (opinion,
     7,700-12,700 chars, none flagged not free). Post URLs are /YYYY/MM/slug/ (no day), so
     outside the news sitemap their dates come from lastmod.
+    Task 8g (2026-11-25): No interview rule: the category sitemap lists 4 categories, none
+    for interviews, and the pages' articleSection is "Uncategorized";
+    /newsroom/...-interview-... posts are newsroom write-ups of UnHerd TV interviews, not
+    told apart from other newsroom posts.
   crawl:
     sitemaps:
       - https://unherd.com/news-sitemap.xml
@@ -1149,6 +1175,9 @@
     are not evidence of content. Task 4b fix round 1: /sitemap.xml was confirmed (one
     request) as the full-history index: 16 yearly children sitemap.xml?yyyy=2011 ... 2026
     (years in the query string).
+    Task 8g (2026-11-25): No interview rule: genre comes from the page's section
+    (opaque_urls) and no interview section is among those seen (News, Entertainment, Sport,
+    Football, Lifestyle, TV, UK, World...); "interview" appears only in slugs.
   crawl:
     sitemaps:
       - https://metro.co.uk/news-sitemap.xml
@@ -1200,6 +1229,8 @@
     page seen (parse check); archive depth not established. Task 4b fix round 1:
     /sitemap.xml (read in Task 4a) is the full-history index: 833 monthly section sitemaps
     (/news/YYYYMM.xml, /sport/..., ...) with lastmods from 2017-03.
+    Task 8g (2026-11-25): No interview rule: "interview" appears only in slugs, mostly news
+    about interviews (/news/royal/...-interview); no interview section.
   crawl:
     sitemaps:
       - https://www.express.co.uk/googlenews.xml
@@ -1331,6 +1362,9 @@
     sitemaps also hold /blog, a spam slug (/buy-...) and audio posts
     (despatch-/the-capitalist- with a speaker emoji), now excluded. New post-sitemapN files
     must be added as the archive grows (the news sitemap covers recent posts).
+    Task 8g (2026-11-25): No interview rule: the category sitemap (76 categories) has no
+    interview category; the few interview posts (slug "-interview", "in-conversation-") are
+    sampled as opinion with all posts.
   crawl:
     sitemaps:
       - https://capx.co/news-sitemap.xml
@@ -1394,6 +1428,8 @@
     was a short site announcement), none flagged not free. The sitemap index has no news
     sitemap, so discovery walks ~12 child sitemaps (posts, pages, podcasts, tags, authors)
     whose lastmod is recent; they are cached after the first run.
+    Task 8g (2026-11-25): No interview rule: the category sitemap (20 categories) has no
+    interview category; all dated posts stay opinion.
   crawl:
     sitemaps:
       - https://www.spiked-online.com/sitemap_index.xml
@@ -1495,6 +1531,10 @@
     every page), and URLs name none, so the opinion rule is narrowed to 2009-2012 (rule
     (c)), the years whose posts read were comment; later posts are counted but not
     opinion. The briefing exclude now matches slugs that start with 8-in-the-morning.
+    Task 8g (2026-11-25): No interview rule: the update type "Interview"
+    (/category/news/interview/) exists, but the post pages carry no articleSection or
+    section meta (2 checked), so the generic adapter cannot read it, and the listing mixes
+    interviews with profiles ("Friends of the month", the Labour Tribes series).
   crawl:
     sitemaps:
       - https://labourlist.org/sitemap_index.xml
@@ -1544,6 +1584,9 @@
     3/3 /news/news-opinion/ pages from the Nov 2026 monthly article sitemap parsed (opinion,
     3,300-3,900 chars, none flagged not free). year_start 2026 = oldest page seen (parse
     check, Nov 2026); monthly sitemaps were not walked back, archive depth not established.
+    Task 8g (2026-11-25): No interview rule: interviews are spread over
+    /sport/rugby/rugby-news/, /sport/football/football-news/, /lifestyle/... with
+    "interview" only in the slug (also on news about interviews); no interview section.
   crawl:
     sitemaps:
       - https://www.walesonline.co.uk/map_news.xml
@@ -1931,7 +1974,7 @@
   year_end: null
   year_end_basis: observed
   languages: [en]
-  genres: [opinion, columns]
+  genres: [opinion, columns, interview]
   access_method: scrape
   licence: no terms page found (home page has no terms link in its HTML)
   tdm_opt_out: "unknown"
@@ -1963,6 +2006,11 @@
     (conservativehome.mystagingwebsite.com) and is ignored. Parse check 2026-11-25: 3/3
     posts (2010, 2011, 2012) parsed (opinion, 2,800-3,700 chars). Oldest post seen 2007;
     2005-2006 posts not seen in the three sitemaps read.
+    Task 8g (2026-11-25): Interviews: the category Interviews (/interviews-5/: the editor's
+    interviews and the "in conversation with our editor" series) is in the JSON-LD
+    articleSection (e.g. Highlights, Interviews, ToryDiary), so pages with it map to
+    interview (the rule comes before the all-posts opinion rule). Check 2026-11-25: 2/2
+    pages from the category parsed as interview (2024, 20,300-20,500 chars).
   crawl:
     sitemaps:
       - https://conservativehome.com/sitemap_index.xml
@@ -1970,6 +2018,7 @@
     include: ['^/20\d\d/\d\d/\d\d/']
     exclude: ['/newslinks-']
     genre_rules:
+      - {pattern: '^Interviews$', genre: interview}
       - {pattern: '^/20\d\d/\d\d/\d\d/', genre: opinion}
     language: en
     archive_prefixes: ['/20']
@@ -2085,6 +2134,8 @@
     sitemap. Parse check 2026-11-25 (Task 8b): 3/3 posts (2005, 2006, 2007) parsed
     (opinion, 1,200-2,400 chars, dates from the post's time element). The title read is
     the site name (first h1, no og:title), not the post headline.
+    Task 8g (2026-11-25): No interview rule: the category taxonomy (146 categories) has no
+    interview category.
   crawl:
     sitemaps:
       - https://www.politicalbetting.com/wp-sitemap.xml
@@ -2140,6 +2191,8 @@
     the author and appeal boxes. Parse check 2026-11-25 (Task 8b): 4 posts from 2007; 2
     ok (opinion, 727 and 1,698 chars), 2 too short (542 and 583 chars: short blog
     notes), so expect a high loss to the 600-char minimum.
+    Task 8g (2026-11-25): No interview rule: no category sitemap, and the adapter reads the
+    URL path only; "interview" appears in about 85 slugs, sampled as opinion with all posts.
   crawl:
     sitemaps:
       - https://sluggerotoole.com/sitemap-index-1.xml
@@ -2161,7 +2214,7 @@
   year_end: null
   year_end_basis: observed
   languages: [en]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: no terms page found (home page links About and a privacy policy only)
   tdm_opt_out: "unknown"
@@ -2196,6 +2249,12 @@
     corrected); 2 posts from Oct 2026 were kept (sections Columnists and Opinion, 9,635
     and 5,108 chars): columns and opinion under these rules. So the 2009-2012 archive
     gives little or no opinion by this rule: its old posts carry topic categories only.
+    Task 8g (2026-11-25): Interviews: the category Interviews
+    (/category/general/interviews/) is in the JSON-LD articleSection (e.g. Interviews, Left
+    Foot Forward), so those posts map to interview. The category also files a few reported
+    pieces built on one person's words. A post that reports an interview given elsewhere is
+    filed under News and stays wrong genre. Check 2026-11-25: 2/2 "Exclusive" MP interviews
+    (2025, 9,300 and 10,600 chars) parsed as interview.
   crawl:
     sitemaps:
       - https://leftfootforward.org/sitemap_index.xml
@@ -2203,6 +2262,7 @@
     include: ['^/20\d\d/\d\d/[a-z0-9-]+/?$']
     url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
     genre_rules:
+      - {pattern: '(?i)^interviews?$', genre: interview}
       - {pattern: '(?i)^columnists?$', genre: columns}
       - {pattern: '(?i)^(opinion|comment)$', genre: opinion}
     opaque_urls: true
@@ -2244,6 +2304,9 @@
     /sitemap.xml (Yoast) lists 10 post sitemaps; post-sitemap.xml holds 2007-2012 (6,
     13, 57, 142, 364, 409 posts), post-sitemap2.xml 2013-2014. Parse check 2026-11-25
     (Task 8b): 3/3 posts (2011, 2011, 2012) parsed (opinion, 4,900-9,700 chars).
+    Task 8g (2026-11-25): No interview rule: the category sitemap (78 categories) has no
+    interview category; interview posts (about 70 slugs with "interview") are sampled as
+    opinion with all posts.
   crawl:
     sitemaps:
       - https://bellacaledonia.org.uk/sitemap.xml
@@ -3611,6 +3674,9 @@
     issue line the date; the adapter reads that layout (checked on one real capture,
     ΓΝΩΜΕΣ, 2008-01-06). Discovery dates them by first capture until a page is fetched.
     year_start stays 2008 until depth measures the archive.
+    Task 8g (2026-11-25): No interview rule: no interview section in the URL; "synenteyksi"
+    in slugs is mostly press-conference news (/politics/, /sports/, /world/), and /grace/
+    (incl. /grace/prosopa/) is the lifestyle magazine.
   crawl:
     sitemaps:
       - https://www.tovima.gr/sitemap_index.xml
@@ -3641,7 +3707,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: tanea.gr Όροι Χρήσης (Alter Ego Media; all rights reserved)
   tdm_opt_out: "unknown"
@@ -3681,6 +3747,11 @@
     not included. The archive prefix /default.asp covers the whole old site, so the CDX
     walk is long; whether these URLs add articles beyond the post sitemaps (which reach
     back to 1997) is what depth measures.
+    Task 8g (2026-11-25): Interviews: the section "Συνεντεύξεις" is in the URL:
+    /YYYY/MM/DD/interviews/ (site, 1,302 URLs in the index) and
+    /print/YYYY/MM/DD/interviews/ (print edition, 2,779), mapped to interview in the
+    registry and the adapter. Check 2026-11-25: 2/2 pages (2026, site and print) parsed as
+    interview (5,100 and 6,500 chars; reported interviews with long quotes).
   crawl:
     sitemaps:
       - https://www.tanea.gr/sitemap.xml
@@ -3691,11 +3762,12 @@
     # the old site's article views (archive only): ct=13 is "Γνώμες"; parameters in any order
     match_query: true
     include:
-      - '^/(print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/'
+      - '^/(print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles|interviews)/'
       - '(?i)^/default\.asp\?(?=.*\bpid=(?:2|10)\b)(?=.*\bct=13\b)(?=.*\bartid=\d+)'
     genre_rules:
       - {pattern: '^/(print/)?\d{4}/\d{2}/\d{2}/opinions/', genre: opinion}
       - {pattern: '^/(print/)?\d{4}/\d{2}/\d{2}/stiles/', genre: columns}
+      - {pattern: '^/(print/)?\d{4}/\d{2}/\d{2}/interviews/', genre: interview}
       - {pattern: '(?i)^/default\.asp\?(?=.*\bct=13\b)', genre: opinion}
     language: el
     archive_prefixes: ['/default.asp']
@@ -3711,7 +3783,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: efsyn.gr Όροι Χρήσης (all rights reserved)
   tdm_opt_out: "unknown"
@@ -3738,15 +3810,25 @@
     sampled pages; most are counted as undated. The crawl: block is for discovery only; the
     hand-written adapter still parses (it tells editorial, opinion and columns apart by
     section).
+    Task 8g (2026-11-25): Interviews: the section "Συνεντεύξεις": in the URL of old-style
+    pages (/politiki/synenteyxeis/<id>_slug/ 1,765 URLs, /tehnes/efsyn-city/synenteyxeis/
+    313, /efsyn-city/synenteyxeis/ 136) and in the JSON-LD articleSection ("Πολιτική,
+    Συνεντεύξεις"; Efsyn City pages give only "Efsyn City, Τέχνες"). The adapter takes
+    either; the registry includes the old-style paths. New-style URLs (/politiki/<id>/slug/)
+    name only the top section; their pages carry "Συνεντεύξεις" too (seen on a cached
+    /tehnes/<id>/ page), which the adapter reads, but URL discovery cannot pick them out. Check
+    2026-11-25: 2/2 pages parsed as interview (2026; 5,100 and 4,100 chars), the Efsyn City
+    one after the URL rule was added (re-parsed from the cache).
   crawl:
     sitemaps:
       - https://www.efsyn.gr/sitemap_index.xml
     sitemap_exclude: ['/(page|cover|gallery|longform|podcast|category|author)-sitemap\d*\.xml$']
-    include: ['^/stiles/(\d+/[^/]+|[a-z-]+/\d+_[^/]+)/$']
+    include: ['^/stiles/(\d+/[^/]+|[a-z-]+/\d+_[^/]+)/$', '^/([a-z-]+/)+synenteyxeis/\d+_[^/]+/$']
     genre_rules:
       - {pattern: '^/stiles/', genre: columns}
+      - {pattern: '^/([a-z-]+/)+synenteyxeis/', genre: interview}
     language: el
-    archive_prefixes: ['/stiles/']
+    archive_prefixes: ['/stiles/', '/politiki/synenteyxeis/', '/tehnes/efsyn-city/synenteyxeis/', '/efsyn-city/synenteyxeis/']
 
 - id: gr-rizospastis-website
   name: Rizospastis website archive (rizospastis.gr)
@@ -3805,6 +3887,9 @@
     Parse check 2026-11-25 through IndexedFetcher: 3/3 commentary pages ok (2005-05-10,
     2008-03-15, 2011-11-09; opinion, 1,170-2,150 chars). Party organ: the KKE voice, one
     clearly labelled strand.
+    Task 8g (2026-11-25): No interview rule: the adapter reads only the daily commentary
+    page ("Από μέρα σε μέρα"); the story permalinks carry no section, and interviews are not
+    on that page.
   crawl:
     include: ['^/story\.do$']
     language: el
@@ -4065,7 +4150,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, news]
+  genres: [opinion, interview, news]
   access_method: scrape
   licence: eleftherostypos.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
   tdm_opt_out: "no"
@@ -4094,17 +4179,21 @@
     carries the same fresh lastmod, so any date window walks the whole index once (then
     cached). Parse check 2026-11-24: 3/3 /apopseis/ pages parsed
     (opinion, 1,800-6,300 chars, free).
+    Task 8g (2026-11-25): Interviews: the section /synentefxeis/ (162 URLs in the index, ids
+    of 2016) maps to interview. Check 2026-11-25: 2/2 pages parsed as interview (2016-10;
+    3,200 and 12,000 chars).
   crawl:
     sitemaps:
       - https://www.eleftherostypos.gr/sitemap.xml
       - https://www.eleftherostypos.gr/sitemap_news.xml
     sitemap_exclude: ['/(post_tag|category|page|authors|dimosiografous)-sitemap\d*\.xml$']
-    include: ['^/apopseis/[^/]+$', '^/h-thesi-mas/[^/]+$']
+    include: ['^/apopseis/[^/]+$', '^/h-thesi-mas/[^/]+$', '^/synentefxeis/[^/]+$']
     genre_rules:
       - {pattern: '^/h-thesi-mas/', genre: editorial}
       - {pattern: '^/apopseis/', genre: opinion}
+      - {pattern: '^/synentefxeis/', genre: interview}
     language: el
-    archive_prefixes: ['/apopseis/', '/h-thesi-mas/']
+    archive_prefixes: ['/apopseis/', '/h-thesi-mas/', '/synentefxeis/']
 
 - id: gr-capital
   name: Capital.gr
@@ -4117,7 +4206,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: capital.gr Όροι Χρήσης (personal, non-commercial use; no copying or database building without permission)
   tdm_opt_out: "no"
@@ -4150,18 +4239,22 @@
     sitemap_ranges template /sitemap/{yyyy}/{m}/ that generates every month of the
     discovery window (the months are not linked from any index); months already listed by
     allnews are not fetched twice. Months that do not exist return 404.
+    Task 8g (2026-11-25): Interviews: the section /sunenteuxi/<id>/slug/ (874 URLs in the
+    index, dated 2007-2026, 9-76 a year) maps to interview. Check 2026-11-25: 2/2 pages
+    parsed as interview (2026; 18,400 and 20,700 chars).
   crawl:
     sitemaps:
       - https://www.capital.gr/sitemap/googlenews
       - https://www.capital.gr/sitemap/allnews
     sitemap_ranges:
       - {template: 'https://www.capital.gr/sitemap/{yyyy}/{m}/'}
-    include: ['^/(arthra|me-apopsi)/\d+/', '^/[a-z0-9-]+-grafei/\d+/']
+    include: ['^/(arthra|me-apopsi)/\d+/', '^/[a-z0-9-]+-grafei/\d+/', '^/sunenteuxi/\d+/']
     genre_rules:
       - {pattern: '^/[a-z0-9-]+-grafei/\d+/', genre: columns}
       - {pattern: '^/(arthra|me-apopsi)/\d+/', genre: opinion}
+      - {pattern: '^/sunenteuxi/\d+/', genre: interview}
     language: el
-    archive_prefixes: ['/arthra/', '/me-apopsi/']
+    archive_prefixes: ['/arthra/', '/me-apopsi/', '/sunenteuxi/']
 
 - id: gr-huffpost-gr
   name: HuffPost Greece (huffingtonpost.gr)
@@ -4203,6 +4296,8 @@
     children carry no lastmod, so any window walks all of them once (then cached). year_start 2026 is the oldest page seen. Parse check 2026-11-24: 3/3 /blogs/
     pages parsed (opinion, 3,400-8,400 chars, free). The same URL appears in both sitemaps
     (discovery yields it twice; the URL index deduplicates).
+    Task 8g (2026-11-25): No interview rule: only /blogs/ is sampled; the category taxonomy
+    (21 categories) has no interview category.
   crawl:
     sitemaps:
       - https://www.huffingtonpost.gr/sitemap.xml
@@ -4252,6 +4347,9 @@
     sitemap_index.xml (346 post + 44 tag sitemaps); all children had lastmods from
     2026-10-31 on, so a narrow window still walks most of the index once (then cached). Parse check
     2026-11-24: 3/3 /apopseis/ pages parsed (opinion, 2,700-6,700 chars, free).
+    Task 8g (2026-11-25): No interview rule: the category sitemap (28 categories) has no
+    interview category; "synenteyxi" in slugs is mostly news about interviews and press
+    conferences.
   crawl:
     sitemaps:
       - https://www.dimokratia.gr/sitemap_index.xml
@@ -4301,6 +4399,8 @@
     2026, so the oldest year online is unknown (year_start 2026 = oldest page seen). Fix
     round 1: the crawl config starts from sitemap_index.xml (85 post sitemaps + pages). Parse
     check 2026-11-24: 3/3 /apopseis/ pages parsed (opinion, 3,000-3,400 chars, free).
+    Task 8g (2026-11-25): No interview rule: four sections only (apopseis, kentriko-thema,
+    eidiseis-arthra, protoselida); no interview section.
   crawl:
     sitemaps:
       - https://www.estianews.gr/sitemap_index.xml
@@ -4323,7 +4423,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, news]
+  genres: [opinion, interview, news]
   access_method: scrape
   licence: ot.gr Όροι Χρήσης (personal, non-commercial use; no copying or database building without permission)
   tdm_opt_out: "no"
@@ -4349,13 +4449,17 @@
     sitemaps from 2021 plus tag/author sitemaps; children have real lastmods, so narrow
     windows walk only the recent ones). Oldest post sitemap lastmod 2021-04-23. Parse
     check 2026-11-24: 3/3 pages parsed (opinion, 2,200-4,400 chars, free).
+    Task 8g (2026-11-25): Interviews: the section /YYYY/MM/DD/plus/interviews/ (304 URLs in
+    the index, from 2021) maps to interview. Check 2026-11-25: 2/2 pages parsed as interview
+    (2021; 4,600 and 11,600 chars, Q&A).
   crawl:
     sitemaps:
       - https://www.ot.gr/sitemap_index.xml
     sitemap_exclude: ['/(post_tag|category|page|nea_authors|otmarkets|otforums|otforums_atz)-sitemap\d*\.xml$']
-    include: ['^/20\d\d/\d\d/\d\d/apopseis/']
+    include: ['^/20\d\d/\d\d/\d\d/(apopseis|plus/interviews)/']
     genre_rules:
       - {pattern: '^/20\d\d/\d\d/\d\d/apopseis/', genre: opinion}
+      - {pattern: '^/20\d\d/\d\d/\d\d/plus/interviews/', genre: interview}
     language: el
 
 - id: gr-liberal
@@ -4369,7 +4473,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, columns, news]
+  genres: [opinion, columns, interview, news]
   access_method: scrape
   licence: liberal.gr Όροι Χρήσης (all rights reserved; single personal copy allowed); robots.txt Content-Signal ai-train=no
   tdm_opt_out: "unknown"
@@ -4399,16 +4503,22 @@
     monthly names allow date windows; the numbered ones carry no lastmod or date, so every
     window walks all 90 once (then cached).
     Parse check 2026-11-24: 3/3 columnist pages parsed (columns, 2,400-6,700 chars, free).
+    Task 8g (2026-11-25): Interviews: the section /synenteyxeis/<slug> (1,256 URLs in the
+    index) maps to interview. Check 2026-11-25: 2/2 pages parsed as interview (2022; 29,200
+    and 15,700 chars). The first one's text keeps its Greek letters as HTML entities
+    (&alpha; ...), so its length is inflated: a text-extraction issue of some liberal.gr
+    pages (a few entities also in /apopsi/ pages), not of the rule.
   crawl:
     sitemaps:
       - https://www.liberal.gr/sitemap_index.xml
     sitemap_exclude: ['/sitemap_video_\d+\.xml$']
-    include: ['^/(apopsi|k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/[^/]+$']
+    include: ['^/(apopsi|synenteyxeis|k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/[^/]+$']
     genre_rules:
       - {pattern: '^/apopsi/', genre: opinion}
+      - {pattern: '^/synenteyxeis/', genre: interview}
       - {pattern: '^/(k-stoypas|th-mayridis|g-boylgarakis|s-moymtzis|skoyras|o-analgitos)/', genre: columns}
     language: el
-    archive_prefixes: ['/apopsi/', '/k-stoypas/', '/th-mayridis/', '/g-boylgarakis/', '/s-moymtzis/', '/skoyras/', '/o-analgitos/']
+    archive_prefixes: ['/apopsi/', '/synenteyxeis/', '/k-stoypas/', '/th-mayridis/', '/g-boylgarakis/', '/s-moymtzis/', '/skoyras/', '/o-analgitos/']
 
 - id: gr-documento
   name: Documento (documentonews.gr)
@@ -5185,6 +5295,11 @@
     date; sitemap lastmods are dated by depth's child sampling.
     Parse check 2026-11-25 through IndexedFetcher: 3/3 /arthra/ pages ok (opinion;
     2012-01-09, 2012-04-03, 2012-08-01; 4,096-8,013 chars).
+    Task 8g (2026-11-25): No interview rule: the category Συνεντεύξεις
+    (/category/sunenteukseis/) exists, but its posts sit under other path sections
+    (/agrotika/, /athlitismos/...; only 1 URL under /sunenteukseis/), so only the page's
+    section could tell, which would need opaque_urls for the whole site. /proswpa/ (1,981
+    URLs) holds people news and portraits, not interviews.
   crawl:
     sitemaps:
       - https://www.eleftheria.gr/sitemap_index.xml
@@ -5240,6 +5355,9 @@
     2010-01-23, 2010-01-29; 2,025-2,217 chars); a third, /48890-epistoli-.../, a news item
     about a letter, has section Τοπικά and was judged wrong genre, as intended. The
     Επιστολές rule has not been seen on a page yet.
+    Task 8g (2026-11-25): No interview rule: the categories include
+    international/interviews, the English-language section for foreign residents (not Greek
+    text), and chania-se-proto-prosopo (first-person stories); no Greek interview category.
   crawl:
     sitemaps:
       - https://www.haniotika-nea.gr/sitemap_index.xml
