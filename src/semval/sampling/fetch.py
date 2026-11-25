@@ -54,11 +54,16 @@ CHALLENGE_MARKERS = (
 )  # fmt: skip
 # The cut point a paywall plugin leaves in the served HTML, the rest of the text hidden by script
 # for non-members: the Steady plugin's empty <div id="steady_paywall"> (or its raw
-# ___STEADY_PAYWALL___ placeholder). An element's id, not the id named inside a script.
-_PAYWALL_MARKER = re.compile(
-    r"<[a-z][a-z0-9]*\b[^>]*\bid\s*=\s*[\"']?steady_paywall\b|___STEADY_PAYWALL___",
+# ___STEADY_PAYWALL___ placeholder). Only an element's own id attribute with exactly that
+# value counts (not data-id, not steady_paywall-x), and only outside <script> and <style>:
+# NOT_FREE is permanent, so a false match would lose the page for good.
+_PAYWALL_ELEMENT = re.compile(
+    r"<[a-z][a-z0-9]*\b[^>]*?(?<![\w-])id\s*=\s*"
+    r"(?:\"steady_paywall\"|'steady_paywall'|steady_paywall(?=[\s/>]))",
     re.IGNORECASE,
 )
+_PAYWALL_PLACEHOLDER = "___STEADY_PAYWALL___"
+_SCRIPT_OR_STYLE = re.compile(r"<(script|style)\b.*?</\1\s*>", re.IGNORECASE | re.DOTALL)
 # robots.txt statuses that mean "assume everything is disallowed": forbidden, rate limited,
 # server error, no response, or a redirect chain that did not end.
 _ROBOTS_DISALLOW_ALL = frozenset({401, 403, 429}) | REDIRECT_STATUSES
@@ -127,9 +132,13 @@ class HostGate:
 
 
 def paywall_marked(html: str) -> bool:
-    """True if the page holds a paywall plugin's cut marker (the text after it is for members,
-    hidden by script): such a page is not free, whatever its JSON-LD says."""
-    return _PAYWALL_MARKER.search(html) is not None
+    """True if the page holds a paywall plugin's cut marker outside its scripts and styles (the
+    text after it is for members, hidden by script): such a page is not free, whatever its
+    JSON-LD says."""
+    if "steady_paywall" not in html.lower():
+        return False  # fast path: most pages never name the plugin
+    markup = _SCRIPT_OR_STYLE.sub(" ", html)
+    return _PAYWALL_PLACEHOLDER in markup or _PAYWALL_ELEMENT.search(markup) is not None
 
 
 class RequestBudgetExceeded(RuntimeError):

@@ -260,6 +260,18 @@ def test_is_not_free(page: str, expected: bool) -> None:
             False,
         ),
         ('<div class="steady-paywall-container"><p>Text.</p></div>', False),
+        # Another attribute ending in id, a longer id, the placeholder inside a script or style.
+        ('<div data-id="steady_paywall"></div><p>Text.</p>', False),
+        ('<div id="steady_paywall-x"></div><div id="steady_paywall-overlay"></div>', False),
+        ('<script>var cut = "___STEADY_PAYWALL___";</script><p>Text.</p>', False),
+        ("<style>/* ___STEADY_PAYWALL___ */</style><p>Text.</p>", False),
+        ("<script>x.id = 'steady_paywall';</script><p>Text.</p>", False),
+        # Unquoted id; a marker after a script that names it.
+        ("<p>Free.</p><div id=steady_paywall></div>", True),
+        (
+            "<script>getElementById('steady_paywall')</script><div id=\"steady_paywall\"></div>",
+            True,
+        ),
         (FREE_PAGE, False),
     ],
 )
