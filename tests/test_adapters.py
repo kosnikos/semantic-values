@@ -130,6 +130,23 @@ def test_efsyn_parse() -> None:
     assert efsyn.genre_of(url, "Στήλες") == Genre.COLUMNS
 
 
+def test_efsyn_interviews() -> None:
+    adapter = ADAPTERS["gr-efsyn-website"]
+    html = page("efsyn_article.html").replace('"Απόψεις, Στήλες"', '"Πολιτική, Συνεντεύξεις"')
+    # new style: the section names it; old style: the URL does (Efsyn City has no section)
+    new = "https://www.efsyn.gr/politiki/1515937/synthetiki-synenteyxi/"
+    assert adapter.parse(new, html).genre == Genre.INTERVIEW
+    old = "https://www.efsyn.gr/efsyn-city/synenteyxeis/507976_synthetiki/"
+    assert efsyn.genre_of(old, "Efsyn City, Τέχνες") == Genre.INTERVIEW
+    assert efsyn.genre_of("https://efsyn.gr/politiki/synenteyxeis/99716_x/", "") == Genre.INTERVIEW
+    assert efsyn.genre_of("https://www.efsyn.gr/politiki/1515937/x/", "Πολιτική") == NOT_SAMPLED
+    # a column stays a column; a section page is no article
+    assert efsyn.genre_of("https://www.efsyn.gr/stiles/1400001/x/", "Στήλες, Συνεντεύξεις") == Genre.COLUMNS  # fmt: skip
+    assert (
+        efsyn.genre_of("https://www.efsyn.gr/politiki/synenteyxeis/", "Συνεντεύξεις") == NOT_SAMPLED
+    )
+
+
 def test_efsyn_listing() -> None:
     assert efsyn.page_items(soup(page("efsyn_listing.html"))) == [
         ("https://www.efsyn.gr/stiles/1400001/proti-stili/", date(2025, 11, 18)),
