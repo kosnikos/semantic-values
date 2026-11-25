@@ -5,6 +5,7 @@ from semval.sampling.adapters.conversation import Conversation
 from semval.sampling.adapters.efsyn import Efsyn
 from semval.sampling.adapters.generic import GenericAdapter, apply_politeness
 from semval.sampling.adapters.guardian import Guardian
+from semval.sampling.adapters.rizospastis import Rizospastis
 from semval.sampling.adapters.slugger import SluggerOToole
 from semval.sampling.adapters.standard import Standard
 from semval.sampling.adapters.tanea import TaNea
@@ -21,7 +22,8 @@ __all__ = [
 ]
 
 ADAPTERS: dict[str, SourceAdapter] = {
-    a.source_id: a for a in (ToVima(), TaNea(), Efsyn(), Guardian(), Standard(), Conversation())
+    a.source_id: a
+    for a in (ToVima(), TaNea(), Efsyn(), Guardian(), Standard(), Conversation(), Rizospastis())
 }
 
 # Hand-written adapters that keep GenericAdapter discovery: built from the source's crawl:.

@@ -12,12 +12,15 @@ from semval.sampling.adapters import (
     conversation,
     efsyn,
     guardian,
+    rizospastis,
     standard,
     tanea,
     tovima,
 )
 from semval.sampling.adapters.slugger import SluggerOToole
 from semval.sampling.article import NOT_SAMPLED, Genre, OutOfScope, ParseError
+from semval.sampling.depth import UrlRules
+from semval.sampling.listing import DatedListing
 from semval.sampling.parsing import soup
 from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
 
@@ -210,3 +213,81 @@ def test_slugger_parse_needs_a_dated_post_url() -> None:
     adapter = adapters_for([_slugger_source()])["gb-slugger-otoole"]
     with pytest.raises(ParseError):
         adapter.parse("https://sluggerotoole.com/about/", page("slugger_article.html"))
+
+
+RIZO_STORY = "https://www.rizospastis.gr/story.do?id=1000001"
+
+
+def test_rizospastis_day_listing() -> None:
+    assert rizospastis.day_url(date(2008, 3, 5)) == (
+        "https://www.rizospastis.gr/columnPage.do?publDate=5/3/2008&columnId=161"
+    )
+    # only the stories' permalinks on the commentary page: not the promo link in the side bar
+    assert rizospastis.day_items(soup(page("rizospastis_day.html"))) == [
+        "https://www.rizospastis.gr/story.do?id=1000001",
+        "https://www.rizospastis.gr/story.do?id=1000002",
+        "https://www.rizospastis.gr/story.do?id=1000003",
+    ]
+
+
+def test_rizospastis_day_without_commentary_page_has_no_items() -> None:
+    # a Monday (no issue): the site answers 200 with an error text and no stories
+    no_issue = (
+        "<html><head><title> ΡΙΖΟΣΠΑΣΤΗΣ </title></head><body>Μη αποδεκτή αίτηση</body></html>"
+    )
+    assert rizospastis.day_items(soup(no_issue)) == []
+    # another page that happens to hold permalinks is not the commentary page
+    other = page("rizospastis_day.html").replace("ΑΠΟ ΜΕΡΑ ΣΕ ΜΕΡΑ |", "ΠΟΛΙΤΙΚΗ |")
+    assert rizospastis.day_items(soup(other)) == []
+
+
+def test_rizospastis_is_a_dated_listing() -> None:
+    assert isinstance(ADAPTERS["gr-rizospastis-website"], DatedListing)
+
+
+def test_rizospastis_parse() -> None:
+    art = ADAPTERS["gr-rizospastis-website"].parse(RIZO_STORY, page("rizospastis_story.html"))
+    assert art.title == "Ένα συνθετικό σχόλιο"
+    assert art.date == date(2005, 5, 10)
+    assert art.genre == Genre.OPINION
+    assert art.text.split("\n\n") == [
+        "Πρώτη συνθετική παράγραφος του σχολίου.",
+        "Δεύτερη συνθετική παράγραφος.",
+    ]
+
+
+def test_rizospastis_genre_from_the_page_and_column_labels() -> None:
+    html = page("rizospastis_story.html")
+    adapter = ADAPTERS["gr-rizospastis-website"]
+    editorial = html.replace("σχόλιο | ΑΠΟ ΜΕΡΑ", "σχόλιο | Η ΑΠΟΨΗ ΜΑΣ | ΑΠΟ ΜΕΡΑ")
+    assert adapter.parse(RIZO_STORY, editorial).genre == Genre.EDITORIAL
+    signed = html.replace("σχόλιο | ΑΠΟ ΜΕΡΑ", "σχόλιο | Επωνύμως | ΑΠΟ ΜΕΡΑ")
+    assert adapter.parse(RIZO_STORY, signed).genre == Genre.COLUMNS
+    news = html.replace("ΑΠΟ ΜΕΡΑ ΣΕ ΜΕΡΑ", "ΠΟΛΙΤΙΚΗ")
+    assert adapter.parse(RIZO_STORY, news).genre == NOT_SAMPLED
+    # a headline that names the commentary page does not make a news story opinion
+    headline = news.replace("Ένα συνθετικό σχόλιο |", "Από μέρα σε μέρα |")
+    assert adapter.parse(RIZO_STORY, headline).genre == NOT_SAMPLED
+
+
+def test_rizospastis_greek_dates() -> None:
+    assert rizospastis.greek_date("Σάββατο 15 Μάρτη 2008") == date(2008, 3, 15)
+    assert rizospastis.greek_date("Κυριακή 1 Γενάρη 2006") == date(2006, 1, 1)
+    assert rizospastis.greek_date("Πέμπτη 4 Μαΐου 2006") == date(2006, 5, 4)
+    assert rizospastis.greek_date("Τετάρτη 9 Νοέμβρη 2011") == date(2011, 11, 9)
+    assert rizospastis.greek_date("Σελίδα 5") is None
+
+
+def test_rizospastis_parse_needs_a_story_body() -> None:
+    with pytest.raises(ParseError):
+        ADAPTERS["gr-rizospastis-website"].parse(RIZO_STORY, "<html><title>x</title></html>")
+
+
+def test_rizospastis_row_lets_depth_count_its_day_listing() -> None:
+    src = next(s for s in load_sources(REGISTRY) if s.id == "gr-rizospastis-website")
+    assert src.crawl is not None and not src.crawl.sitemaps and not src.crawl.archive_prefixes
+    adapter = adapters_for([src])[src.id]
+    assert isinstance(adapter, rizospastis.Rizospastis)  # the hand-written adapter wins
+    rules = UrlRules(src.crawl)
+    for url in rizospastis.day_items(soup(page("rizospastis_day.html"))):
+        assert rules.classify(url) == (True, True)

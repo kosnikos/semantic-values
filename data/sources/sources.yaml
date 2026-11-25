@@ -2816,12 +2816,15 @@
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
-  volume_estimate: unknown (daily issues, page-by-page)
-  verified_on: 2026-11-24
+  volume_estimate: "commentary page: 8-12 stories per issue, ~5 issues a week (~2,500 a year)"
+  verified_on: 2026-11-25
   evidence_urls:
     - https://www.rizospastis.gr/
     - https://www.rizospastis.gr/robots.txt
     - https://www.rizospastis.gr/page.do?publDate=15/6/1997&pageNo=1
+    - https://www.rizospastis.gr/columnsNav.do?publDate=15/3/2008
+    - https://www.rizospastis.gr/columnPage.do?publDate=10/5/2005&columnId=161
+    - https://www.rizospastis.gr/columnPage.do?publDate=9/11/2011&columnId=161
   notes: >-
     Every daily issue browsable by date (page.do?publDate=D/M/YYYY); the 15 June 1997 issue
     loads, 15 Jan 1996 does not. robots.txt disallows search.do, textOnly.do,
@@ -2834,6 +2837,26 @@
     ...&columnId=... (query-string URLs, no sitemap), so the generic sitemap adapter cannot
     discover them: needs hand-written adapter (walk page.do / columnsNav.do by date). This
     is the main GR route to 2005-2008 opinion text besides Ta Nea.
+    Task 8c (2026-11-25): hand-written adapter (adapters/rizospastis.py), a DatedListing.
+    Its day listing is the issue's commentary page "Από μέρα σε μέρα"
+    (columnPage.do?publDate=D/M/YYYY&columnId=161; column id 161 seen on 10/5/2005,
+    15/3/2008 and 9/11/2011): 8-12 stories a day (short comments, the editorial "Η άποψή
+    μας", the signed column "Επωνύμως"), each linked by its permalink story.do?id=N. No
+    issue on Mondays (a 200 error page with no stories); the Sunday issue has no commentary
+    page (no stories), so about 5 days a week, roughly 2,500 commentary URLs a year. The
+    permalink carries no date or section: depth dates each URL by its listing day, and the
+    crawl include admits /story.do only because the listing is the only discovery route (no
+    sitemap, no Sitemap line in robots.txt, no archive_prefixes), so news permalinks are
+    never counted. The adapter re-judges every page from its own labels (div.pageTitle and
+    the <title> segments after the headline: "Η ΑΠΟΨΗ ΜΑΣ" editorial, "Επωνύμως" columns,
+    "ΑΠΟ ΜΕΡΑ ΣΕ ΜΕΡΑ" opinion; any other page, e.g. ΠΟΛΙΤΙΚΗ, is wrong genre). Date from
+    the page header ("Τρίτη 10 Μάη 2005"). robots.txt allows columnPage.do and story.do.
+    Parse check 2026-11-25 through IndexedFetcher: 3/3 commentary pages ok (2005-05-10,
+    2008-03-15, 2011-11-09; opinion, 1,170-2,150 chars). Party organ: the KKE voice, one
+    clearly labelled strand.
+  crawl:
+    include: ['^/story\.do$']
+    language: el
 
 - id: gr-insomnia-forum
   name: insomnia.gr forums
