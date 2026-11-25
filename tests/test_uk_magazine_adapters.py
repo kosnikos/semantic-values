@@ -3,10 +3,13 @@ written here (the registry rows are checked in ``test_uk_magazine_sources``). No
 
 from datetime import date
 
+import pytest
+
 from conftest import make_source
 from semval.sampling.adapters import CONFIGURED, GenericAdapter
+from semval.sampling.adapters.ekklesia import Ekklesia
 from semval.sampling.adapters.newhumanist import NewHumanist, article_types
-from semval.sampling.article import NOT_SAMPLED, Genre
+from semval.sampling.article import NOT_SAMPLED, Genre, ParseError
 from semval.sampling.crawl_config import CrawlConfig, GenreRule
 from semval.sampling.parsing import soup
 from semval.sources import Source
@@ -78,3 +81,54 @@ def test_new_humanist_genre_from_the_article_type() -> None:
     old_review = "https://newhumanist.org.uk/articles/book-review-an-invented-book/"
     assert nh.parse(old_review, typed(None)).genre == NOT_SAMPLED  # untyped, named a review
     assert nh.parse("https://newhumanist.org.uk/about/", typed(None)).genre == NOT_SAMPLED
+
+
+# -- Ekklesia ---------------------------------------------------------------------------------
+
+EK_RULES = rules(
+    (r"^/blog/", Genre.OPINION),
+    (r"^(Ekklesia )?[Cc]ommentar(y|ies)$", Genre.OPINION),
+)
+
+
+def ekklesia() -> Ekklesia:
+    config = CrawlConfig(genre_rules=EK_RULES)
+    return Ekklesia(source("gb-ekklesia", "https://www.ekklesia.co.uk/"), config)
+
+
+def test_ekklesia_is_configured() -> None:
+    assert CONFIGURED["gb-ekklesia"] is Ekklesia
+    assert isinstance(ekklesia(), GenericAdapter)
+
+
+def test_ekklesia_blog_dated_by_the_webpage_object() -> None:
+    url = "https://www.ekklesia.co.uk/blog/an-invented-commentary/"
+    html = page("ekklesia_blog.html")
+    art = ekklesia().parse(url, html)
+    assert art.title == "An invented commentary"
+    assert art.date == date(2012, 12, 3)  # WebPage datePublished, not dateModified
+    assert art.genre == Genre.OPINION
+    assert "Invented paragraph number 1" in art.text
+    assert "Invented site footer" not in art.text
+    # an article date wins over the WebPage one; with neither, a parse error
+    meta = '<meta property="article:published_time" content="2021-05-12T05:08:07+00:00">'
+    assert ekklesia().parse(url, html.replace("<head>", "<head>" + meta)).date == date(2021, 5, 12)
+    with pytest.raises(ParseError):
+        ekklesia().parse(url, html.replace('"datePublished"', '"dateX"'))
+
+
+def test_ekklesia_genre_from_path_or_section() -> None:
+    ek = ekklesia()
+    html = page("ekklesia_blog.html")
+    post = "https://www.ekklesia.co.uk/2022/03/04/an-invented-post/"
+    section = '"@type": "Article", "articleSection": ["{}"], "datePublished": "2022-03-04"'
+
+    def with_section(name: str) -> str:
+        return html.replace('"@type": "WebPage", ', "").replace(
+            '"@id"', section.format(name) + ', "@id"', 1
+        )
+
+    assert ek.parse(post, with_section("Commentary")).genre == Genre.OPINION
+    assert ek.parse(post, with_section("Ekklesia Commentary")).genre == Genre.OPINION
+    assert ek.parse(post, with_section("Briefing")).genre == NOT_SAMPLED
+    assert ek.parse(post, with_section("Stories")).genre == NOT_SAMPLED

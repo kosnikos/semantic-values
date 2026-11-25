@@ -110,10 +110,15 @@ class GenericAdapter:
                 return genre
         return NOT_SAMPLED
 
+    def page_date(self, html: str, art: dict[str, Any], page: BeautifulSoup) -> date | None:
+        """The publication date: the JSON-LD article's, else the date meta tags, else the
+        ``<time>`` in the page's ``<article>``. A source's adapter may add fallbacks."""
+        return _page_date(art, page)
+
     def parse(self, url: str, html: str) -> ParsedArticle:
         page = soup(html)
         art = find_typed(html, set(ARTICLE_TYPES)) or {}
-        day = _page_date(art, page)
+        day = self.page_date(html, art, page)
         if day is None:
             raise ParseError(f"no publication date found: {url}")
         text = _body(art, html)
