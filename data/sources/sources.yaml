@@ -2514,6 +2514,899 @@
     sitemap sources. CPGB (PCC) weekly, polemical commentary and letters; year_start 1993
     from the paper's history (not verified on the site).
 
+# GB lifestyle, culture and magazine sources (Task 8e, 2026-11-25). robots.txt,
+# /.well-known/tdmrep.json, the home page and sitemaps were read through PoliteFetcher with
+# our UA; terms via WebFetch. No host had a tdmrep.json reservation or a tdm-reservation meta
+# tag. See docs/research/sources.md "Lifestyle, culture and magazine sources (Task 8e)".
+
+- id: gb-the-quietus
+  name: The Quietus (thequietus.com)
+  country: GB
+  source_type: magazine
+  url: https://thequietus.com/
+  access: free
+  year_start: 2008
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, news, other]
+  access_method: scrape
+  licence: no terms page found (footer "©Black Sky Thinking Limited"); robots.txt Content-Signal search=yes, ai-train=no, use=reference
+  tdm_opt_out: "unknown"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 35 post sitemaps of 1,000 URLs (2008-2026); 186 opinion/interview URLs in the first (2008-03..2009-02), 187 in the 20th (2024-01..05)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://thequietus.com/robots.txt
+    - https://thequietus.com/about/
+    - https://thequietus.com/sitemap_index.xml
+    - https://thequietus.com/post-sitemap.xml
+    - https://thequietus.com/post-sitemap20.xml
+    - https://thequietus.com/old-sitemap.xml
+    - https://thequietus.com/opinion-and-essays/black-sky-thinking/insert-the-dirt/
+    - https://thequietus.com/interviews/paraorchestra-charles-hazlewood-brett-anderson-interview/
+    - https://thequietus.com/post-sitemap10.xml
+  notes: >-
+    Music and culture magazine, founded 2008 ("Founded in the UK in 2008", About page). No
+    terms page is linked (About and footer give only a copyright line); robots.txt sets
+    "Content-Signal: search=yes,ai-train=no,use=reference" and blocks AI crawlers by name, so
+    ai_training_only; our UA is allowed, no Crawl-delay (min_delay_s 5), no tdmrep.json (404).
+    Funded by subscribers through the Steady plugin: members' content sits under
+    /subscriber-area/ (essays, podcasts, playlists; not included), and any page with Steady's
+    paywall cut marker is skipped as not free by the fetcher. Sections in the post sitemaps
+    (chronological, oldest first): /opinion-and-essays/ (Black Sky Thinking, Anniversary,
+    ...) 101 and 55 per 1,000 URLs in 2008 and 2024, /interviews/ (incl. Baker's Dozen) 86
+    and 132, the rest news, reviews and /culture/ (film, books, TV reviews). Pages: JSON-LD
+    Article with datePublished and articleSection, full text, no isAccessibleForFree flag.
+    old-sitemap.xml lists 46,426 URLs of the pre-2024 site (/articles/NNNN-slug), excluded:
+    the same pieces are in the post sitemaps under their current URLs. The Anniversary
+    series (/opinion-and-essays/anniversary/, essays on one album each) is not sampled, like
+    single-record reviews.
+  crawl:
+    sitemaps:
+      - https://thequietus.com/sitemap_index.xml
+    sitemap_exclude: ['/(artist|author|category|category_template|genre|label|object|old|page|portal_issue|post_tag|releaseyear|writer)-sitemap\d*\.xml$']
+    include: ['^/(opinion-and-essays|interviews)/']
+    genre_rules:
+      - {pattern: '^/opinion-and-essays/anniversary/', genre: other}
+      - {pattern: '^/opinion-and-essays/', genre: opinion}
+      - {pattern: '^/interviews/', genre: interview}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/opinion-and-essays/', '/interviews/']
+
+- id: gb-line-of-best-fit
+  name: The Line of Best Fit (thelineofbestfit.com)
+  country: GB
+  source_type: magazine
+  url: https://www.thelineofbestfit.com/
+  access: free
+  year_start: 2007
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, news, other]
+  access_method: scrape
+  licence: The Line of Best Fit Ltd terms of service (no copying, reproduction or republication)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "176 article sitemaps of up to 500 URLs; 47 interviews in the newest (7 weeks of 2026), 30 interviews and 5 opinion pieces in the oldest (411 URLs, from 2007)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.thelineofbestfit.com/terms-of-service
+    - https://www.thelineofbestfit.com/robots.txt
+    - https://www.thelineofbestfit.com/sitemaps-2-sitemap.xml
+    - https://www.thelineofbestfit.com/sitemaps-2-section-articles-2-sitemap-p1.xml
+    - https://www.thelineofbestfit.com/sitemaps-2-section-articles-2-sitemap-p176.xml
+    - https://www.thelineofbestfit.com/features/interviews/20-questions-with-frightened-rabbit
+    - https://www.thelineofbestfit.com/features/interviews/anna-north-minimalism-cool-interview
+  notes: >-
+    London music and culture magazine (online since 2007). Terms: "You agree not to modify,
+    copy, distribute, transmit, display, perform, reproduce, publish, license, transfer,
+    create derivate work from, sell or re-sell any content or information obtained from or
+    through the Site"; no TDM, scraping or AI clause, so copyright_boilerplate. robots.txt
+    has no AI blocks and no Crawl-delay (min_delay_s 5); no tdmrep.json (404). Sections in
+    the path: /features/interviews/ (interview) and /features/opinion/ (opinion; short
+    "Best Fit Loves" pieces in 2007); album and live reviews, news, tracks and videos are not
+    sampled. The article sitemaps (p1 newest .. p176 oldest) carry no publication date (their
+    lastmod is 2022-2026 even for 2007 pieces) and the URLs none either, so depth dates a
+    child by one of its pieces. Pages: JSON-LD NewsArticle with datePublished, full text,
+    no isAccessibleForFree flag.
+  crawl:
+    sitemaps:
+      - https://www.thelineofbestfit.com/sitemaps-2-sitemap.xml
+    sitemap_exclude: ['-section-(artists|home|pages|tags)-']
+    include: ['^/features/(interviews|opinion)/']
+    genre_rules:
+      - {pattern: '^/features/interviews/', genre: interview}
+      - {pattern: '^/features/opinion/', genre: opinion}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/features/interviews/', '/features/opinion/']
+
+- id: gb-new-humanist
+  name: New Humanist (newhumanist.org.uk)
+  country: GB
+  source_type: magazine
+  url: https://newhumanist.org.uk/
+  access: free
+  year_start: 2007
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, other]
+  access_method: scrape
+  licence: no terms page found (footer "All content © of Humanists UK or its respective author"); robots.txt welcomes AI training and input
+  tdm_opt_out: "no"
+  restriction_scope: none
+  llm_api_allowed: "yes"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "2,794 magazine pieces (/articles/, 2007-2026, incl. reviews) and 914 blog posts (2013-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://newhumanist.org.uk/robots.txt
+    - https://newhumanist.org.uk/about
+    - https://newhumanist.org.uk/wp-sitemap.xml
+    - https://newhumanist.org.uk/wp-sitemap-posts-article-1.xml
+    - https://newhumanist.org.uk/wp-sitemap-posts-article-2.xml
+    - https://newhumanist.org.uk/wp-sitemap-posts-post-1.xml
+    - https://newhumanist.org.uk/wp-sitemap-taxonomies-article_type-1.xml
+    - https://newhumanist.org.uk/articles/has-doom-had-its-day/
+    - https://newhumanist.org.uk/type/qanda/
+    - https://newhumanist.org.uk/articles/qa-how-porn-influences-pop-culture/
+    - https://en.wikipedia.org/wiki/New_Humanist
+  notes: >-
+    Quarterly of ideas, science and culture, published since 1885 (Rationalist
+    Association; Humanists UK since 2025). robots.txt: "# We welcome AI training on all of
+    our content." and "Content-Signal: search=yes, ai-train=yes, ai-input=yes"; no terms page
+    (About and footer: "All content © of Humanists UK or its respective author"), so scope
+    none and llm_api_allowed yes (ai-input=yes). No Crawl-delay (min_delay_s 5), no
+    tdmrep.json (404). Hand-written adapter newhumanist.py: magazine pieces are
+    /articles/<slug>/ and blog posts /YYYY/MM/DD/<slug>/, so the URL does not tell an essay
+    from a review; the page's article element carries the WordPress article_type class
+    (opinion, qanda, book, film, art-review, tv-review, theatre-review, podcast). Untyped
+    pieces are features and essays, counted as opinion with the opinion type; qanda is
+    interview; reviews and podcasts, and untyped /articles/<kind>-review-... slugs, are not
+    sampled; blog posts are commentary (opinion). Dates from article:published_time. The
+    oldest /articles/ entries all carry 2007-05-31 (the day the print back catalogue was
+    loaded), so 2007 counts hold older print pieces. Pages are free (no paywall markers,
+    full text).
+  crawl:
+    sitemaps:
+      - https://newhumanist.org.uk/wp-sitemap.xml
+    sitemap_exclude: ['/wp-sitemap-(posts-(page|contributors|issue)|taxonomies|users)-']
+    include: ['^/articles/', '^/20\d\d/\d\d/\d\d/']
+    opaque_urls: true
+    genre_rules:
+      - {pattern: '^article_type-(book|film|art-review|tv-review|theatre-review|podcast)$', genre: other}
+      - {pattern: '^/articles/(book|film|tv|theatre|art)-review-', genre: other}
+      - {pattern: '^article_type-qanda$', genre: interview}
+      - {pattern: '^/(articles|20\d\d/\d\d/\d\d)/', genre: opinion}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/articles/']
+
+- id: gb-ekklesia
+  name: Ekklesia (ekklesia.co.uk)
+  country: GB
+  source_type: other
+  url: https://www.ekklesia.co.uk/
+  access: free
+  year_start: 2006
+  year_start_basis: observed
+  year_end: 2025
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: no terms page found (footer "© Ekklesia 2024")
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "3 commentary sitemaps (/blog/, 2006-2021; the first 1,001 URLs) and 3 post sitemaps (2021-2025, 2,800 URLs)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.ekklesia.co.uk/about/
+    - https://www.ekklesia.co.uk/robots.txt
+    - https://www.ekklesia.co.uk/sitemap_index.xml
+    - https://www.ekklesia.co.uk/blog-sitemap.xml
+    - https://www.ekklesia.co.uk/post-sitemap.xml
+    - https://www.ekklesia.co.uk/post-sitemap3.xml
+    - https://www.ekklesia.co.uk/category-sitemap.xml
+    - https://www.ekklesia.co.uk/blog/international-day-of-persons-with-disabilities-3-december/
+    - https://www.ekklesia.co.uk/blog/article_060615freed-shtml/
+  notes: >-
+    Christian social-justice think tank and news-commentary site; "ceased operation as a
+    think-tank in 2024, but Ekklesia Publishing continues" (About page); the third website
+    launched 15 January 2021. No terms page (footer "© Ekklesia 2024"), so scope unknown
+    (open until checked). robots.txt has no AI blocks, no Crawl-delay (min_delay_s 5); no
+    tdmrep.json (404). Hand-written adapter ekklesia.py: the commentaries /blog/<slug>/
+    (breadcrumb "Commentaries"; blog-sitemap lastmod from 2006-06) have no article date for
+    the generic parse, so the Yoast WebPage datePublished is the fallback. Since 2021, posts
+    are /YYYY/MM/DD/<slug>/ in categories Commentary, Briefing, Stories, Update (JSON-LD
+    articleSection); only a Commentary section counts as opinion (a Commentary post was not
+    seen: the section name is inferred from the category slug ekklesia-commentary). News
+    (/content_news/, 2005-2024), press releases and research papers are not included.
+    year_end 2025 = newest post sitemap lastmod (2025-02).
+  crawl:
+    sitemaps:
+      - https://www.ekklesia.co.uk/sitemap_index.xml
+    sitemap_exclude: ['/(ad|adgroups|affiliatelink|author|book|category|channels|content_[a-z_]+|contentcategories|event|eventtype|forum|home_slides|newsletter_intro|page|policyareas|project|simplenews|topic)-sitemap\d*\.xml$']
+    include: ['^/blog/', '^/20\d\d/\d\d/\d\d/']
+    genre_rules:
+      - {pattern: '^/blog/', genre: opinion}
+      - {pattern: '^(Ekklesia )?[Cc]ommentar(y|ies)$', genre: opinion}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/blog/']
+
+- id: gb-premier-christianity
+  name: Premier Christianity (premierchristianity.com)
+  country: GB
+  source_type: magazine
+  url: https://www.premierchristianity.com/
+  access: free
+  year_start: 2008
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, columns, interview, news, other]
+  access_method: scrape
+  licence: no terms page linked from the site (Premier Media Group privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "yearly sitemaps 2008-2026; 2025: 348 /opinion/, 56 /columnists/, 46 /interviews/ of 820; 2021: 193, 35, 19 of 772; 2016: 3 opinion, 6 interviews of 512 (the rest /home/)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.premierchristianity.com/robots.txt
+    - https://www.premierchristianity.com/GoogleSiteMapIndex.aspx
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2008
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2012
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2016
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2020
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2021
+    - https://www.premierchristianity.com/googlesitemap.aspx?year=2025
+    - https://www.premierchristianity.com/opinion/no-man-knoweth-the-hour-the-biblical-case-for-ditching-due-dates/19377.article
+    - https://www.premierchristianity.com/columnists/jeff-lucas-the-day-i-met-prince-philip/4377.article
+  notes: >-
+    Evangelical monthly magazine (Premier Media Group). No terms page is linked from the
+    site, so scope unknown (open until checked); robots.txt has no AI blocks and no
+    Crawl-delay (min_delay_s 5); no tdmrep.json (404). Hand-written adapter premier.py: no
+    JSON-LD and no article:published_time, so the date is <meta name="pubdate"> (RFC 822),
+    the text div.storytext. Sections in the path since the 2021 relaunch: /opinion/,
+    /columnists/ (columns), /interviews/, /magazine-editorial/ (editorial); reviews, news
+    analysis, testimonies, features and real-life stories are not sampled. Stories from
+    before 2021 were moved to /home/<slug>/<id>.article with no section, so they are not
+    sampled: opinion volume is small before 2021 (2020: 14 opinion, 5 interviews). The
+    yearly sitemaps (?year=YYYY, 2008-2026 without 2010) are dated by their query string.
+    Pages served the full text with no isAccessibleForFree flag or paywall marker.
+  crawl:
+    sitemaps:
+      - https://www.premierchristianity.com/GoogleSiteMapIndex.aspx
+    sitemap_exclude: ['/siteauthors']
+    include: ['^/(opinion|columnists|interviews|magazine-editorial)/']
+    genre_rules:
+      - {pattern: '^/opinion/', genre: opinion}
+      - {pattern: '^/columnists/', genre: columns}
+      - {pattern: '^/interviews/', genre: interview}
+      - {pattern: '^/magazine-editorial/', genre: editorial}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/opinion/', '/columnists/', '/interviews/']
+
+- id: gb-little-white-lies
+  name: Little White Lies (lwlies.com)
+  country: GB
+  source_type: magazine
+  url: https://www.lwlies.com/
+  access: free
+  year_start: 2013
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, other]
+  access_method: scrape
+  licence: no terms page found (privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "19 article sitemaps of up to 500 URLs (2013-2026); 21 interviews and 2 long reads in the newest, 12 interviews and 2 first-person pieces in the oldest"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.lwlies.com/robots.txt
+    - https://www.lwlies.com/sitemaps-2-sitemap.xml
+    - https://www.lwlies.com/sitemaps-2-section-article-1-sitemap-p1.xml
+    - https://www.lwlies.com/sitemaps-2-section-article-1-sitemap-p19.xml
+    - https://www.lwlies.com/interviews/julianne-moore-maps-to-the-stars
+    - https://www.lwlies.com/first-person/roger-corman-career-interview
+    - https://en.wikipedia.org/wiki/Little_White_Lies_(magazine)
+  notes: >-
+    Bi-monthly film magazine (TCOLondon, founded 2005; Wikipedia). No terms page (the site
+    links a privacy policy only), so scope unknown (open until checked). robots.txt has no
+    AI blocks, no Crawl-delay (min_delay_s 5); no tdmrep.json (404). The site runs the
+    Steady membership paywall (steady-paywall-container); the pages read carried no cut
+    marker and served the full text, and walled pages are skipped by the fetcher. Hand-written
+    adapter lwlies.py: the JSON-LD types each piece as WebSite (headline, author,
+    datePublished) and there is no article date for the generic parse, so the WebSite
+    datePublished is the fallback. Sections in the path: /interviews/, /in-conversation/ and
+    /first-person/ (a film-maker's account in their own words) are interview, /long-read/
+    (essays) opinion; reviews, festival
+    reports, "In praise of" and "Deep cuts" (each on one film), podcasts and news are not
+    sampled. The article sitemaps (p1 newest .. p19 oldest, 2013-2014) carry no publication
+    date (lastmod is a re-index date), so depth dates a child by one of its pieces.
+    year_start 2013 = oldest piece read (a first-person piece of 2013-10-13, in p19); the
+    print magazine started in 2005.
+  crawl:
+    sitemaps:
+      - https://www.lwlies.com/sitemaps-2-sitemap.xml
+    sitemap_exclude: ['-section-(brandIndex|contributor|features|genre|home|latest|magazine|magazineIssues|page|searchResults|stockists|talent|topic)-']
+    include: ['^/(interviews|in-conversation|first-person|long-read)/']
+    genre_rules:
+      - {pattern: '^/(interviews|in-conversation|first-person)/', genre: interview}
+      - {pattern: '^/long-read/', genre: opinion}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/interviews/', '/in-conversation/', '/first-person/', '/long-read/']
+
+- id: gb-pinknews
+  name: PinkNews (thepinknews.com)
+  country: GB
+  source_type: magazine
+  url: https://www.thepinknews.com/
+  access: free
+  year_start: 2005
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [news, opinion, interview]
+  access_method: scrape
+  licence: PinkNews terms and conditions (personal use; data mining tools prohibited)
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 107 post sitemaps of 1,000 URLs (2005-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.thepinknews.com/terms-and-conditions/
+    - https://www.thepinknews.com/robots.txt
+    - https://www.thepinknews.com/sitemap_index.xml
+    - https://www.thepinknews.com/post-sitemap.xml
+    - https://www.thepinknews.com/post-sitemap60.xml
+    - https://www.thepinknews.com/2006/05/23/elderly-gay-community-gains-support/
+    - https://en.wikipedia.org/wiki/PinkNews
+  notes: >-
+    LGBTQ+ news and culture site, founded July 2005 (Wikipedia). Terms prohibit "Utilisation
+    of data mining, robots or similar data gathering and extraction tools to extract
+    (whether once or many times)" (5.8.9) and allow "one digital copy of any content for
+    your own personal, non-commercial use" (15.3): tdm_all, open in GB under s.29A(5).
+    robots.txt allows our UA, no Crawl-delay; no tdmrep.json (404). URLs are
+    /YYYY/MM/DD/slug/ for every post and the JSON-LD articleSection holds topics only
+    ("Current Affairs", "Politics", "UK"; "Community", "Culture", "TV"), so comment pieces
+    and interviews cannot be told from news by URL or section: no crawl config (needs a
+    hand-written adapter or a listing). Two pages read (2006, 2014) were news, free.
+
+- id: gb-clash
+  name: Clash (clashmusic.com)
+  country: GB
+  source_type: magazine
+  url: https://www.clashmusic.com/
+  access: free
+  year_start: 2008
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [news, interview, other]
+  access_method: scrape
+  licence: Clash terms and conditions (personal non-commercial use; data mining robots prohibited)
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 105 post sitemaps of 1,000 URLs; 166 /features/ in the oldest (to 2008-05), 111 in the 60th (2022)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.clashmusic.com/terms-and-conditions/
+    - https://www.clashmusic.com/robots.txt
+    - https://www.clashmusic.com/sitemap_index.xml
+    - https://www.clashmusic.com/post-sitemap.xml
+    - https://www.clashmusic.com/post-sitemap60.xml
+    - https://www.clashmusic.com/features/in-the-name-of-the-father-neneh-cherry/
+  notes: >-
+    Music magazine (print 2004-2020, online since). Terms: "you may not utilise any data
+    mining robots, or similar data gathering and extraction tools to extract" and "You are
+    not permitted to copy, broadcast, download, store (in any medium)": tdm_all, open in GB
+    under s.29A(5). robots.txt allows our UA with "Crawl-delay: 20"; no tdmrep.json (404).
+    Interviews sit under /features/ together with lists and countdowns, and the JSON-LD
+    articleSection is just "Features": an interview cannot be told from a list by URL or
+    section, so no crawl config. Two /features/ pages read (2008, 2012) were free.
+    year_start 2008 = oldest page read (the sitemap's 1988 lastmod is a bad date).
+
+- id: gb-huck
+  name: Huck (huckmag.com)
+  country: GB
+  source_type: magazine
+  url: https://www.huckmag.com/
+  access: free
+  year_start: 2023
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: no terms page found (privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "16 article sitemaps of up to 500 URLs"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.huckmag.com/robots.txt
+    - https://www.huckmag.com/sitemaps-1-sitemap.xml
+    - https://www.huckmag.com/sitemaps-1-section-article-2-sitemap-p1.xml
+    - https://www.huckmag.com/sitemaps-1-section-article-2-sitemap-p16.xml
+    - https://en.wikipedia.org/wiki/Huck_(magazine)
+  notes: >-
+    Counter-culture magazine (TCOLondon, publisher of Little White Lies; founded 2006 per
+    Wikipedia). No terms page linked (privacy policy only), scope unknown. robots.txt allows
+    our UA, no Crawl-delay; no tdmrep.json (404). Every piece is /article/<slug> (interviews,
+    photo stories, features alike); interviews are grouped only on the /topic/interview hub,
+    so the URL gives no genre: no crawl config (needs a listing adapter or a page check).
+    year_start 2023 = oldest lastmod in the oldest article sitemap (a re-index date); the
+    archive start was not established.
+
+- id: gb-dazed
+  name: Dazed (dazeddigital.com)
+  country: GB
+  source_type: magazine
+  url: https://www.dazeddigital.com/
+  access: free
+  year_start: 2004
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: Dazed terms (personal, non-commercial use only)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "daily sitemaps (?yyyy=&mm=&dd=), 6,086 days listed; 13 URLs on 2009-03-10"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.dazeddigital.com/info/article/825/1/terms-conditions
+    - https://www.dazeddigital.com/robots.txt
+    - https://www.dazeddigital.com/sitemap.xml
+    - https://www.dazeddigital.com/sitemap.xml?yyyy=2009&mm=3&dd=10
+  notes: >-
+    Fashion and youth-culture magazine (Dazed Media). Terms: "Unless content carries the a
+    'share' icon you may not copy, reproduce, download, post ... except for your own
+    personal, non-commercial use"; no TDM or AI clause, so copyright_boilerplate. robots.txt
+    blocks AI crawlers and Scrapy by name, allows our UA; no tdmrep.json (404). Article URLs
+    are /<section>/article/<id>/1/<slug> with sections fashion, artsandculture,
+    life-culture, music, beauty: opinion and interviews are not marked in the URL, so no
+    crawl config. Fashion-led (the owner excludes pure fashion titles); not followed up.
+    year_start 2004 = oldest day sitemap after two stray 1995/1996 entries.
+
+- id: gb-stylist
+  name: Stylist (stylist.co.uk)
+  country: GB
+  source_type: magazine
+  url: https://www.stylist.co.uk/
+  access: free
+  year_start: 2010
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [columns, interview, other]
+  access_method: scrape
+  licence: robots.txt notice (DC Thomson) - data mining and scraping prohibited except for search indexing or AI RAG
+  tdm_opt_out: "yes"
+  restriction_scope: tdm_all
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "108 sitemaps of ~500 URLs (2010-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.stylist.co.uk/robots.txt
+    - https://www.stylist.co.uk/sitemap/sitemap.xml
+    - https://www.stylist.co.uk/sitemap/1.xml
+    - https://www.stylist.co.uk/sitemap/108.xml
+    - https://en.wikipedia.org/wiki/Stylist_(magazine)
+  notes: >-
+    Free women's weekly (2009, The Stylist Group, DC Thomson). robots.txt notice: automated
+    collection, including scraping and data mining, is "prohibited except (1) for the purpose
+    of search engine indexing or artificial intelligence retrieval augmented generation or
+    (2) with express written permission": tdm_all, open in GB under s.29A(5). Our UA is
+    allowed (GPTBot, ClaudeBot, CCBot and others are blocked by name); no tdmrep.json (404).
+    No site terms page beyond competition, advertising and subscription terms. URL sections
+    are topics (/fashion/, /beauty/, /life/, /people/, /relationships/); columns sit under
+    /people/<columnist>/ and interviews under /people/interviews-and-profiles/ in the
+    2010-2011 sitemap only, and no opinion section shows in the 2026 sitemap: no crawl
+    config (genre would need the page). Not followed up.
+
+- id: gb-cosmopolitan-uk
+  name: Cosmopolitan UK (cosmopolitan.com/uk, Hearst UK)
+  country: GB
+  source_type: magazine
+  url: https://www.cosmopolitan.com/uk/
+  access: free
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [other]
+  access_method: scrape
+  licence: Hearst UK terms (personal, non-commercial use)
+  tdm_opt_out: "unknown"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.hearst.co.uk/terms-and-conditions/
+    - https://www.cosmopolitan.com/robots.txt
+    - https://www.cosmopolitan.com/uk/sitemap_index.xml
+  notes: >-
+    Same Hearst UK terms as gb-good-housekeeping-uk (personal, non-commercial use; no TDM or
+    AI clause), copyright_boilerplate. robots.txt blocks anthropic-ai and other AI crawlers
+    by name, allows our UA; no tdmrep.json (404). The UK index lists dated .xml.gz content
+    sitemaps; article URLs (/uk/<section>/a<id>/<slug>/) name topics, not genre. Not
+    followed up: no opinion section seen, and the Hearst women's titles were judged service
+    journalism in Task 4a. year_start 2026 = newest index date only (archive not read).
+
+- id: gb-gq-uk
+  name: British GQ (gq-magazine.co.uk, Condé Nast)
+  country: GB
+  source_type: magazine
+  url: https://www.gq-magazine.co.uk/
+  access: free
+  year_start: 2021
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: Condé Nast UK terms (the terms link redirects to condenast.com; not read)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "monthly sitemaps 2021-12 to 2026-11 (60)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.gq-magazine.co.uk/robots.txt
+    - https://www.gq-magazine.co.uk/sitemap.xml
+  notes: >-
+    Men's monthly. The footer terms link (condenast.co.uk/terms) redirects to the
+    condenast.com home page, so the terms were not read (scope unknown); WebFetch is refused
+    by the site. robots.txt blocks cohere-ai and Scrapy, allows our UA; no tdmrep.json (404).
+    The sitemap index lists monthly sitemaps from 2021-12 only, so the archive it exposes
+    starts in 2021. Not followed up (no pre-2021 reach; genre not checked).
+
+- id: gb-grazia
+  name: Grazia UK (graziadaily.co.uk, Bauer)
+  country: GB
+  source_type: magazine
+  url: https://graziadaily.co.uk/
+  access: free
+  year_start: 2014
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, other]
+  access_method: scrape
+  licence: Bauer terms (not read; the terms page answered 402 to WebFetch)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "260 article sitemap pages of up to 200 URLs (2014-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://graziadaily.co.uk/robots.txt
+    - https://graziadaily.co.uk/sitemap_index.xml
+    - https://graziadaily.co.uk/sitemap_articles.xml?page=1
+    - https://graziadaily.co.uk/sitemap_articles.xml?page=260
+  notes: >-
+    Women's fashion and current-affairs weekly (Bauer). www redirects to graziadaily.co.uk;
+    robots.txt blocks anthropic-ai, cohere-ai and Scrapy by name, allows our UA; tdmrep.json
+    not read (the redirect used up the probe budget). Article URLs are
+    /<section>/<sub>/<slug>/ with sections life, fashion, beauty-hair, celebrity: opinion
+    pieces sit under /life/ with features and news, so the URL gives no genre: no crawl
+    config (would need the page). Oldest sitemap page lastmod 2014-01.
+
+- id: gb-the-white-review
+  name: The White Review (thewhitereview.org)
+  country: GB
+  source_type: magazine
+  url: https://www.thewhitereview.org/
+  access: free
+  year_start: 2011
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, other]
+  access_method: scrape
+  licence: no terms page found (About page only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "514 features (essays and interviews, 2011-2024)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.thewhitereview.org/robots.txt
+    - https://www.thewhitereview.org/sitemap_index.xml
+    - https://www.thewhitereview.org/feature-sitemap.xml
+    - https://www.thewhitereview.org/feature/gay-madonnas-in-montevergine-the-feast-of-mamma-schiavona/
+  notes: >-
+    Literary and arts quarterly (2011). No terms page linked; scope unknown. robots.txt has
+    no rules, allows our UA; tdmrep.json answered 403 (no reservation read). Essays and
+    interviews share /feature/<slug>/ and the page has only a Yoast WebPage date and a
+    "Features" breadcrumb, so the genre is not in the URL or the page metadata; about 40
+    pieces a year. No crawl config (small; would need a hand-written genre rule).
+
+- id: gb-the-skinny
+  name: The Skinny (theskinny.co.uk)
+  country: GB
+  source_type: magazine
+  url: https://www.theskinny.co.uk/
+  access: free
+  year_start: 2005
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: Radge Media terms of use (personal, non-commercial use)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.theskinny.co.uk/about/terms-and-conditions
+    - https://www.theskinny.co.uk/robots.txt
+    - https://www.theskinny.co.uk/about/archive
+    - https://en.wikipedia.org/wiki/The_Skinny_(magazine)
+  notes: >-
+    Free Scottish culture monthly (Radge Media; first issue May 2005; last print issue
+    September 2026, Wikipedia). Terms: "You may retrieve and view the contents of the
+    Website ... for your own personal, non-commercial use"; "you may not reproduce, modify
+    or in any way exploit" otherwise; no TDM or AI clause, so copyright_boilerplate.
+    robots.txt allows our UA, has no Sitemap line; no tdmrep.json (404). URLs carry the
+    kind: /<section>/interviews/<slug>, /<section>/features/, /<section>/news/. With no
+    sitemap, discovery would need the section listings (a hand-written paged adapter): not
+    built. year_start from Wikipedia.
+
+- id: gb-lrb
+  name: London Review of Books (lrb.co.uk, incl. LRB Blog)
+  country: GB
+  source_type: magazine
+  url: https://www.lrb.co.uk/
+  access: partial_paywall
+  year_start: 1979
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, letters, other]
+  access_method: scrape
+  licence: LRB terms (subscriber-only content for personal use; no storing or reproducing articles without permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.lrb.co.uk/terms
+    - https://www.lrb.co.uk/robots.txt
+  notes: >-
+    Literary and ideas fortnightly. Terms: subscriber-only content is "strictly for the
+    personal use of each individual user"; "you may not download, store, disseminate,
+    republish, post, reproduce, translate or adapt such material" without permission; no
+    TDM or AI clause, so copyright_boilerplate. robots.txt blocks AI agents by name, allows
+    our UA, has no Sitemap line; no tdmrep.json (404). Most of the archive is for
+    subscribers (partial_paywall); the free LRB Blog (since 2007) would need a listing
+    adapter (no sitemap). Not followed up.
+
+- id: gb-the-arts-desk
+  name: The Arts Desk (theartsdesk.com)
+  country: GB
+  source_type: magazine
+  url: https://theartsdesk.com/
+  access: free
+  year_start: 2009
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: no terms page found (privacy policy only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://theartsdesk.com/robots.txt
+    - https://theartsdesk.com/
+  notes: >-
+    Arts criticism site by former newspaper critics (2009). Mostly reviews of single works,
+    which the pool leaves out; some Q&A interviews. No terms page linked; robots.txt (Drupal
+    defaults) allows our UA, has no Sitemap line; no tdmrep.json (404). No sitemap, so no
+    crawl config; not followed up.
+
+- id: gb-londonist
+  name: Londonist (londonist.com)
+  country: GB
+  source_type: magazine
+  url: https://londonist.com/
+  access: free
+  year_start: 2004
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [other]
+  access_method: scrape
+  licence: no terms page found (about and privacy pages only)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "3 page sitemaps and a category sitemap"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://londonist.com/robots.txt
+    - https://londonist.com/sitemap.xml
+  notes: >-
+    London city-life site (2004). robots.txt has no rules for our UA (it comments on AI
+    search assistants); no tdmrep.json (404); no terms page linked. Content is listings,
+    guides and what's-on news; no opinion or interview section found, so no crawl config.
+    Not followed up.
+
+- id: gb-the-ecologist
+  name: The Ecologist (theecologist.org)
+  country: GB
+  source_type: magazine
+  url: https://theecologist.org/
+  access: free
+  year_start: 2009
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: Resurgence Trust terms (single personal copy; some articles Creative Commons)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://theecologist.org/terms_and_conditions
+    - https://theecologist.org/robots.txt
+    - https://theecologist.org/
+    - https://en.wikipedia.org/wiki/The_Ecologist
+  notes: >-
+    Environmental magazine (1970; online-only since July 2009, Wikipedia), published by the
+    Resurgence Trust. Terms: reproduction "is not permitted, except for making a single copy
+    for personal use", or "where articles are published under a Creative Commons licence and
+    labelled as such"; no TDM or AI clause, so copyright_boilerplate. www redirects to
+    theecologist.org; robots.txt (Drupal defaults) allows our UA, has no Sitemap line; no
+    tdmrep.json (404). URLs are dated (/YYYY/mon/DD/slug), but with no sitemap and no
+    opinion marker in the URL, no crawl config. Not followed up.
+
+- id: gb-the-oldie
+  name: The Oldie (theoldie.co.uk)
+  country: GB
+  source_type: magazine
+  url: https://www.theoldie.co.uk/
+  access: restricted
+  year_start: 1992
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [columns, opinion]
+  access_method: scrape
+  licence: not read (robots.txt unusable)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.theoldie.co.uk/robots.txt
+  notes: >-
+    Excluded: robots.txt answers 403 to our UA, which counts as disallow-all, so nothing on
+    the site may be fetched (access restricted). Humorous monthly for older readers (1992),
+    columns-led.
+
+- id: gb-wales-arts-review
+  name: Wales Arts Review (walesartsreview.org)
+  country: GB
+  source_type: magazine
+  url: https://www.walesartsreview.org/
+  access: restricted
+  year_start: 2012
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [en]
+  genres: [opinion, interview, other]
+  access_method: scrape
+  licence: not read (the domain no longer serves the magazine)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.walesartsreview.org/robots.txt
+  notes: >-
+    Excluded: robots.txt and /.well-known/tdmrep.json redirect (302) through a link
+    shortener to an unrelated registration page, so the domain no longer serves the magazine
+    (access restricted). Welsh arts and essays magazine (2012).
+
 # ---------------------------------------------------------------- GR
 
 - id: gr-nlg-efimeris

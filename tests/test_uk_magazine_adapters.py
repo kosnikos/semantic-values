@@ -1,22 +1,24 @@
-"""The UK magazine adapters (Task 8e) against synthetic fixture pages, with crawl configs
-written here (the registry rows are checked in ``test_uk_magazine_sources``). No network."""
+"""The UK magazine and culture sources (Task 8e): the hand-written adapters against synthetic
+fixture pages with crawl configs written here, and the registry rows (whose genre rules must be
+the ones tested here). No network."""
 
 from datetime import date
 
 import pytest
 
 from conftest import make_source
-from semval.sampling.adapters import CONFIGURED, GenericAdapter
+from semval.sampling.adapters import CONFIGURED, GenericAdapter, adapters_for
 from semval.sampling.adapters.ekklesia import Ekklesia
 from semval.sampling.adapters.lwlies import LittleWhiteLies
 from semval.sampling.adapters.newhumanist import NewHumanist, article_types
 from semval.sampling.adapters.premier import PremierChristianity, rfc822_date
 from semval.sampling.article import NOT_SAMPLED, Genre, ParseError
 from semval.sampling.crawl_config import CrawlConfig, GenreRule
+from semval.sampling.depth import UrlRules
 from semval.sampling.fetch import paywall_marked
 from semval.sampling.parsing import soup
-from semval.sources import Source
-from test_adapters import page
+from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
+from test_adapters import REGISTRY, page
 
 
 def source(sid: str, url: str) -> Source:
@@ -33,7 +35,7 @@ NH_RULES = rules(
     (r"^article_type-(book|film|art-review|tv-review|theatre-review|podcast)$", NOT_SAMPLED),
     (r"^/articles/(book|film|tv|theatre|art)-review-", NOT_SAMPLED),
     (r"^article_type-qanda$", Genre.INTERVIEW),
-    (r"^/(articles|\d{4}/\d\d/\d\d)/", Genre.OPINION),
+    (r"^/(articles|20\d\d/\d\d/\d\d)/", Genre.OPINION),
 )
 
 
@@ -203,8 +205,8 @@ def test_rfc822_date() -> None:
 # -- Little White Lies ------------------------------------------------------------------------
 
 LW_RULES = rules(
-    (r"^/(interviews|in-conversation)/", Genre.INTERVIEW),
-    (r"^/(first-person|long-read)/", Genre.OPINION),
+    (r"^/(interviews|in-conversation|first-person)/", Genre.INTERVIEW),
+    (r"^/long-read/", Genre.OPINION),
 )
 
 
@@ -237,7 +239,7 @@ def test_lwlies_genre_from_the_path() -> None:
     cases = {
         "/interviews/x": Genre.INTERVIEW,
         "/in-conversation/x": Genre.INTERVIEW,
-        "/first-person/x": Genre.OPINION,
+        "/first-person/x": Genre.INTERVIEW,
         "/long-read/x": Genre.OPINION,
         "/reviews/x": NOT_SAMPLED,  # single-film reviews are not in the pool
         "/cannes-film-festival/x": NOT_SAMPLED,
@@ -245,3 +247,84 @@ def test_lwlies_genre_from_the_path() -> None:
     }
     for path, genre in cases.items():
         assert lwlies().parse("https://www.lwlies.com" + path, html).genre == genre, path
+
+
+# -- Registry rows ----------------------------------------------------------------------------
+
+CONFIGURED_ROWS = {
+    "gb-the-quietus": 2008,
+    "gb-line-of-best-fit": 2007,
+    "gb-new-humanist": 2007,
+    "gb-ekklesia": 2006,
+    "gb-premier-christianity": 2008,
+    "gb-little-white-lies": 2013,
+}
+UNCONFIGURED_ROWS = (
+    "gb-pinknews", "gb-clash", "gb-huck", "gb-dazed", "gb-stylist", "gb-cosmopolitan-uk",
+    "gb-gq-uk", "gb-grazia", "gb-the-white-review", "gb-the-skinny", "gb-lrb",
+    "gb-the-arts-desk", "gb-londonist", "gb-the-ecologist",
+)  # fmt: skip
+EXCLUDED_ROWS = ("gb-the-oldie", "gb-wales-arts-review")
+
+
+def registry() -> dict[str, Source]:
+    return {s.id: s for s in load_sources(REGISTRY)}
+
+
+def test_registry_rows() -> None:
+    rows = registry()
+    for sid, year in CONFIGURED_ROWS.items():
+        src = rows[sid]
+        assert src.country == "GB" and is_open(src) and src.access in USABLE_ACCESS, sid
+        assert src.crawl is not None and src.crawl.min_delay_s == 5, sid
+        assert src.year_start == year, sid
+    for sid in UNCONFIGURED_ROWS:
+        assert rows[sid].crawl is None, sid
+    for sid in EXCLUDED_ROWS:
+        assert rows[sid].access == "restricted" and rows[sid].crawl is None, sid
+
+
+@pytest.mark.parametrize(
+    ("sid", "tested"),
+    [
+        ("gb-new-humanist", NH_RULES),
+        ("gb-ekklesia", EK_RULES),
+        ("gb-premier-christianity", PC_RULES),
+        ("gb-little-white-lies", LW_RULES),
+    ],
+)
+def test_registry_genre_rules_are_the_tested_ones(sid: str, tested: list[GenreRule]) -> None:
+    crawl = registry()[sid].crawl
+    assert crawl is not None
+    assert [(r.pattern, r.genre) for r in crawl.genre_rules] == [
+        (r.pattern, r.genre) for r in tested
+    ]
+
+
+def test_generic_sources_genres_from_the_path() -> None:
+    rows = registry()
+    cases = {
+        "gb-the-quietus": {
+            "https://thequietus.com/opinion-and-essays/black-sky-thinking/x/": True,
+            "https://thequietus.com/interviews/bakers-dozen/x/": True,
+            "https://thequietus.com/interviews/x/": True,
+            "https://thequietus.com/opinion-and-essays/anniversary/x/": False,
+            "https://thequietus.com/quietus-reviews/x/": False,
+            "https://thequietus.com/subscriber-area/low-culture-essay/x/": False,
+            "https://thequietus.com/news/x/": False,
+        },
+        "gb-line-of-best-fit": {
+            "https://www.thelineofbestfit.com/features/interviews/x": True,
+            "https://www.thelineofbestfit.com/features/opinion/x": True,
+            "https://www.thelineofbestfit.com/reviews/albums/x": False,
+            "https://www.thelineofbestfit.com/features/articles/x": False,
+            "https://www.thelineofbestfit.com/news/x": False,
+        },
+    }
+    for sid, urls in cases.items():
+        crawl = rows[sid].crawl
+        assert crawl is not None
+        url_rules = UrlRules(crawl)
+        for url, opinion in urls.items():
+            assert url_rules.classify(url)[1] is opinion, url
+    assert adapters_for([rows["gb-the-quietus"]])["gb-the-quietus"].__class__ is GenericAdapter

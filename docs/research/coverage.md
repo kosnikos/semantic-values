@@ -19,7 +19,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | GR | 1 | 1 | 3 | 37 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
-| GB | 0 | 1 | 10 | 32 |
+| GB | 0 | 1 | 12 | 51 |
 
 ## Usable and not opted out
 
@@ -38,7 +38,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | GR | 1 | 1 | 3 | 35 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
-| GB | 0 | 1 | 9 | 31 |
+| GB | 0 | 1 | 11 | 50 |
 
 ## Open questions
 
@@ -96,6 +96,28 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-open-rights-group: llm_api_allowed
 - gb-counterfire: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gb-weekly-worker: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-the-quietus: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-line-of-best-fit: llm_api_allowed
+- gb-new-humanist: per_text_publish_allowed
+- gb-ekklesia: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-premier-christianity: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-little-white-lies: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-pinknews: llm_api_allowed
+- gb-clash: llm_api_allowed
+- gb-huck: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-dazed: llm_api_allowed
+- gb-stylist: llm_api_allowed, per_text_publish_allowed
+- gb-cosmopolitan-uk: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
+- gb-gq-uk: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-grazia: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-the-white-review: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-the-skinny: llm_api_allowed
+- gb-lrb: llm_api_allowed
+- gb-the-arts-desk: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-londonist: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-the-ecologist: llm_api_allowed, per_text_publish_allowed
+- gb-the-oldie: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-wales-arts-review: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-nlg-efimeris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kathimerini-historical-archive: llm_api_allowed, per_text_publish_allowed, restriction_scope
 - gr-tovima-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out

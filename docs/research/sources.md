@@ -572,6 +572,80 @@ for 2005-2006: no post from before 2007 was seen. Left Foot Forward is not count
 no opinion there. The 2005 count rests on Slugger, whose 2005 posts were not seen (its
 numbered sitemaps are not in date order); the next depth run settles it.
 
+### Lifestyle, culture and magazine sources (Task 8e, 2026-11-25)
+
+The owner wants fewer political voices in the pool. Every UK year already had four or more
+free sources (the Guardian, spiked, CapX, The Conversation and political group blogs), so this
+task looked for diversity of voice: music, film, culture, ideas, humanist and religious titles.
+Method as in Task 4a: robots.txt for our user-agent, `tdmrep.json`, the home page's
+`tdm-reservation` meta and the sitemaps through `PoliteFetcher`; terms via WebFetch; and a
+parse check through `IndexedFetcher` (so those pages count toward the pool). No host had a
+`tdmrep.json` reservation or a `tdm-reservation` meta. The pool takes opinion (columns, essays,
+ideas pieces, letters, editorials) and interviews; reviews of a single film, book or record,
+news, listings and podcasts stay out. Already settled and not re-assessed: Prospect, the New
+Statesman, the Spectator, The Critic, UnHerd, Good Housekeeping UK, OK!.
+
+Two site-wide changes came with it. Pages behind the Steady membership paywall (used by The
+Quietus and Little White Lies) carry no `isAccessibleForFree` flag, only the plugin's cut
+marker, an empty `<div id="steady_paywall">`; the fetcher now treats that marker as not free.
+`GenericAdapter` has a `page_date` hook, so a source's adapter can add a date fallback.
+
+| Source | Decision | Discovery | Genre marker | Earliest opinion/interview year (basis) | Volume per year (rough) | Parse check (IndexedFetcher) |
+|---|---|---|---|---|---|---|
+| `gb-the-quietus` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-35, oldest first | path: `/opinion-and-essays/` (Anniversary series out), `/interviews/` | 2008 (observed: first post sitemap 2008-03; a 2008-04 essay parsed) | ~190 in 2008, ~550 in 2024 (187 per 1,000-URL sitemap, ~3 sitemaps a year) | 5/5 ok: opinion 2008, 2013, 2024; interview 2013, 2024 |
+| `gb-line-of-best-fit` | `crawl:` (generic) | sitemap: 176 article sitemaps, newest first, undated | path: `/features/interviews/`, `/features/opinion/` | 2007 (observed: 2007-11 pages parsed) | ~350 interviews now (47 in 7 weeks); 35 in the oldest 411-URL sitemap | 4/4 ok: opinion 2007; interview 2007, 2017, 2026 |
+| `gb-new-humanist` | `crawl:` + adapter (genre from the page) | sitemap: WordPress `wp-sitemap` (articles, posts) | page: `article_type-` class (opinion, qanda; reviews out); untyped essays and blog posts are opinion | 2007 (observed; the print back catalogue was loaded on 2007-05-31) | ~150 magazine pieces incl. reviews; ~70 blog posts (2013-) | 3/4 ok: opinion 2007, 2013; interview 2026; 1 book review wrong genre |
+| `gb-ekklesia` | `crawl:` + adapter (WebPage date) | sitemap: Yoast blog and post sitemaps | path `/blog/` (commentaries, 2006-2021); section Commentary (2021-2025, not seen) | 2006 (observed: a 2006-06-15 commentary parsed) | ~150-200 commentaries a year to 2021 | 3/5 ok: opinion 2006, 2012, 2012; 2 posts (2021, 2023) wrong genre |
+| `gb-premier-christianity` | `crawl:` + adapter (meta pubdate, own body) | sitemap: yearly `googlesitemap.aspx?year=YYYY` | path: `/opinion/`, `/columnists/`, `/interviews/`, `/magazine-editorial/` | 2016 (observed, a few); 2021 in volume (older stories moved to `/home/` with no section) | 2025: ~450; 2021: ~250; 2020: 19 | 3/4 ok: columns 2021, opinion 2025, interview 2025; 1 `/home/` story (2012) wrong genre |
+| `gb-little-white-lies` | `crawl:` + adapter (WebSite date) | sitemap: 19 article sitemaps, newest first, undated | path: `/interviews/`, `/in-conversation/`, `/first-person/` (interview), `/long-read/` (opinion) | 2013 (observed: a 2013-10 first-person piece parsed) | ~25-30 | 4/4 ok: interview 2013, 2014, 2026; opinion 2026 |
+| `gb-pinknews` | open, no crawl | none | none: `/YYYY/MM/DD/slug`, topic `articleSection` | 2005 (observed) | n/a | 2 pages read, both news |
+| `gb-clash` | open, no crawl | none | none: interviews and lists share `/features/` ("Features") | 2008 (observed) | n/a | 2 pages read |
+| `gb-huck` | open, no crawl | none | none: every piece is `/article/<slug>` | 2023 (observed lastmod) | n/a | not run |
+| `gb-dazed` | open, no crawl | none | none: `/<section>/article/<id>/`; fashion-led | 2004 (observed) | n/a | not run |
+| `gb-stylist` | open, no crawl (`tdm_all`, robots notice) | none | topic sections only | 2010 (observed) | n/a | not run |
+| `gb-cosmopolitan-uk` | open, no crawl | none | topic sections only | 2026 (observed) | n/a | not run |
+| `gb-gq-uk` | open, no crawl | none | not checked; sitemaps from 2021-12 only | 2021 (observed) | n/a | not run |
+| `gb-grazia` | open, no crawl | none | none: opinion under `/life/` | 2014 (observed) | n/a | not run |
+| `gb-the-white-review` | open, no crawl | none | none: essays and interviews share `/feature/` | 2011 (observed) | ~40 | 1 page read |
+| `gb-the-skinny` | open, no crawl | none | `/<section>/interviews/`, but no sitemap | 2005 (unknown) | n/a | not run |
+| `gb-lrb` | open, no crawl (`partial_paywall`) | none | no sitemap; only the LRB Blog is free | 1979 (unknown) | n/a | not run |
+| `gb-the-arts-desk` | open, no crawl | none | no sitemap; mostly single-work reviews | 2009 (unknown) | n/a | not run |
+| `gb-londonist` | open, no crawl | none | listings and guides, no opinion section | 2004 (unknown) | n/a | not run |
+| `gb-the-ecologist` | open, no crawl | none | no sitemap | 2009 (unknown) | n/a | not run |
+| `gb-the-oldie` | excluded | none | robots.txt answers 403 (disallow all) | n/a | n/a | not run |
+| `gb-wales-arts-review` | excluded | none | the domain redirects to an unrelated page | n/a | n/a | not run |
+
+Terms: The Line of Best Fit, Dazed, The Skinny, the LRB and the Ecologist have
+`copyright_boilerplate` terms. PinkNews and Clash ban data-mining tools, and Stylist's
+robots.txt notice reserves data mining (`tdm_all`, open in GB under s.29A(5)). The Quietus
+sets Content-Signal `ai-train=no` (`ai_training_only`). New Humanist's robots.txt welcomes AI
+training and AI input (scope `none`). Ekklesia, Premier Christianity, Little White Lies, Huck,
+The White Review and others link no terms page (`unknown`, open until checked). Cosmopolitan
+UK falls under Task 4a's Hearst UK terms; the Condé Nast UK and Bauer terms pages could not be
+read.
+
+Dating: the sitemaps of The Line of Best Fit and Little White Lies carry no publication date
+and their URLs none, so depth dates each child sitemap by one of its pieces. The Quietus and
+Ekklesia post sitemaps are chronological (dated by `lastmod` and a sampled piece). New
+Humanist's `/articles/` URLs are undated, and its WordPress sitemaps hold 2,000 mixed-year
+entries each, so depth counts them as undated until their pages are fetched. Premier's
+sitemaps are dated by year.
+
+UK lifestyle, culture and magazine sources with a crawl config, by year (opinion or interview
+URLs that depth can find; `~` = few, `?` = expected but not seen):
+
+| Years | Sources | Count |
+|---|---|---|
+| 2005 | none (Ekklesia's 2005 items are news) | 0 |
+| 2006 | Ekklesia | 1 |
+| 2007 | Ekklesia, The Line of Best Fit, New Humanist | 3 |
+| 2008-2012 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus | 4 |
+| 2013-2015 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus, Little White Lies | 5 |
+| 2016-2020 | the same five, Premier Christianity~ | 5 (+1~) |
+| 2021 | the same five, Premier Christianity | 6 |
+| 2022-2024 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, Ekklesia? | 5 (+1?) |
+| 2025-2026 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity | 5 |
+
 ## FR
 
 **2005–now.** The big French dailies are closed to us. lefigaro.fr's robots.txt says any
