@@ -28,6 +28,7 @@ from semval.sampling.parsing import soup
 __all__ = [
     "DatedListing",
     "PagedListing",
+    "PagedSections",
     "dated_spread",
     "fetch_soup",
     "paged_spread",
@@ -71,6 +72,18 @@ class PagedListing(Protocol):
     def page_items(self, page: BeautifulSoup) -> list[Item]:
         """The article URLs (absolute) on a listing page, newest first, each with the date the
         listing shows for it (or the date in its URL path), else None."""
+        ...
+
+
+@runtime_checkable
+class PagedSections(Protocol):
+    """A source with several paginated listings (sections), each read as a ``PagedListing``.
+
+    ``semval depth --methods paged`` reads every section; a URL listed by two counts once.
+    """
+
+    def paged_listings(self) -> list[PagedListing]:
+        """The source's section listings."""
         ...
 
 

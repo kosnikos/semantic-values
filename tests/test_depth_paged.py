@@ -336,3 +336,54 @@ def test_cli_accepts_paged() -> None:
     assert args.paged_pages_per_year == 12
     args = build_parser().parse_args(["depth", "--paged-pages-per-year", "6"])
     assert args.paged_pages_per_year == 6
+
+
+class FakeSection(FakePaged):
+    def __init__(self, base: str) -> None:
+        self.base = base
+
+    def page_url(self, n: int) -> str:
+        return self.base if n == 1 else f"{self.base}?page={n}"
+
+
+class FakeSections:
+    """A source with two section listings (as LiFO: opinion and interviews)."""
+
+    source_id = "gr-paged"
+
+    def paged_listings(self) -> list[PagedListing]:
+        return [FakeSection(BASE), FakeSection("https://p.test/opinion/talks")]
+
+    def list_candidates(self, fetcher, since, until):
+        return iter(())
+
+    def parse(self, url: str, html: str) -> ParsedArticle:
+        raise ParseError("never fetched in these tests")
+
+
+def test_depth_paged_reads_every_section(tmp_path: Path) -> None:
+    from semval.sampling.listing import PagedSections
+
+    since, until = date(2024, 1, 1), date(2024, 12, 31)
+    day = date(2024, 6, 1)
+    both = ("https://p.test/opinion/shared", day)
+    pages = {
+        BASE: listing_page([("https://p.test/opinion/a", day), both]),
+        "https://p.test/opinion/talks": listing_page(
+            [("https://p.test/opinion/talk-b", day), both]
+        ),
+    }
+    src = paged_source()
+
+    def factory(gate: HostGate) -> PoliteFetcher:
+        return PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http",
+                             transport=CountingTransport(pages), clock=NoClock(), host_gate=gate)  # fmt: skip
+
+    assert isinstance(FakeSections(), PagedSections)
+    adapters = {**adapters_for([src]), src.id: FakeSections()}
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        report = run_depth([src], adapters, since, until, index=index, fetcher_factory=factory,
+                           methods=[PAGED])  # fmt: skip
+    (res,) = report.sources
+    assert (res.paged, res.paged_urls) == ("ok", 3)  # the shared URL counts once
+    assert (res.years[2024].urls, res.years[2024].opinion) == (3, 3)

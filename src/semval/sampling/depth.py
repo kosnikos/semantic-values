@@ -48,7 +48,7 @@ from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict
 
-from semval.sampling.adapters import ADAPTERS, apply_politeness
+from semval.sampling.adapters import ADAPTERS, CONFIGURED, apply_politeness
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
 from semval.sampling.archive import ArchiveStatus
 from semval.sampling.article import MIN_TEXT_CHARS, NOT_SAMPLED
@@ -72,7 +72,7 @@ from semval.sampling.index import (
     UrlIndex,
     date_kind_rank,
 )
-from semval.sampling.listing import DatedListing, PagedListing
+from semval.sampling.listing import DatedListing, PagedListing, PagedSections
 from semval.sampling.urls import canonical_url
 from semval.sources import EXCLUDED_SOURCE_TYPES, USABLE_ACCESS, AccessLevel, Source, is_open
 
@@ -643,27 +643,36 @@ class _SourceRun:
         self.take_found(found)
 
     def discover_paged(self) -> None:
-        """The URLs of the source's paginated listing, if its adapter has one."""
-        if not isinstance(self.adapter, PagedListing):
+        """The URLs of the source's paginated listing(s), if its adapter has any."""
+        if isinstance(self.adapter, PagedSections):
+            listings = list(self.adapter.paged_listings())
+        elif isinstance(self.adapter, PagedListing):
+            listings = [self.adapter]
+        else:
             self.paged = "n/a"
             return
         # as for sitemaps: depth counts all URLs, so it applies include itself
         config = self.config.model_copy(update={"include": []})
-        discovery = PagedDiscovery(self.adapter, pages_per_year=self.opts.paged_pages_per_year)
-        found = list(
-            discovery.discover(
+        found: list[DiscoveredUrl] = []
+        self.paged = "ok"
+        for listing in listings:
+            discovery = PagedDiscovery(listing, pages_per_year=self.opts.paged_pages_per_year)
+            found += discovery.discover(
                 self.src, config, self.indexed.fetcher, self.opts.since, self.opts.until
             )
-        )
-        self.paged = discovery.status
-        self.paged_urls, self.paged_pages = discovery.urls_found, discovery.pages_read
-        self.paged_undated, self.paged_cut_year = discovery.undated, discovery.cut_year
-        log.info(
-            "%s: paged listing gave %d URLs (%d undated) from %d pages, last page %d "
-            "(%s, %d requests)",
-            self.src.id, discovery.urls_found, discovery.undated, discovery.pages_read,
-            discovery.last_page, discovery.status, discovery.requests,
-        )  # fmt: skip
+            if discovery.status == "error":
+                self.paged = "error"
+                self.paged_cut_year = self.paged_cut_year or discovery.cut_year
+            self.paged_pages += discovery.pages_read
+            log.info(
+                "%s: paged listing %s gave %d URLs (%d undated) from %d pages, last page %d "
+                "(%s, %d requests)",
+                self.src.id, listing.page_url(1), discovery.urls_found, discovery.undated,
+                discovery.pages_read, discovery.last_page, discovery.status, discovery.requests,
+            )  # fmt: skip
+        urls = {canonical_url(d.url) for d in found}
+        self.paged_urls = len(urls)
+        self.paged_undated = len(urls - {canonical_url(d.url) for d in found if d.date})
         self.take_found(found)
 
     def take_found(self, items: list[DiscoveredUrl]) -> None:
@@ -929,7 +938,7 @@ def _source_depth(
         name=src.name,
         country=src.country,
         access=src.access,
-        adapter="hand-written" if src.id in ADAPTERS else "generic",
+        adapter="hand-written" if src.id in ADAPTERS or src.id in CONFIGURED else "generic",
         status=status,
         sitemaps_read=sitemaps_read,
         years={y: b for y, b in sorted((years or {}).items()) if y is not None},
