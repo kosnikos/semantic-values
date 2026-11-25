@@ -1,0 +1,7860 @@
+{
+  "generated": "2026-11-25",
+  "depth": "data/depth/2026-11-25-sitemap+listing.json",
+  "countries": [
+    "GR",
+    "GB"
+  ],
+  "since": 2005,
+  "until": 2026,
+  "per_year": 300,
+  "max_source_share": 0.4,
+  "include_partial_paywall": false,
+  "cap_exempt_thin": false,
+  "thin_threshold": 50,
+  "delays": {
+    "gb-guardian-website": 5.0,
+    "gb-evening-standard": 5.0,
+    "gb-conversation-uk": 5.0,
+    "gb-capx": 10.0,
+    "gb-spiked": 5.0,
+    "gb-labourlist": 10.0,
+    "gb-walesonline": 10.0,
+    "gb-conservativehome": 5.0,
+    "gb-politicalbetting": 5.0,
+    "gb-slugger-otoole": 5.0,
+    "gb-left-foot-forward": 5.0,
+    "gb-bella-caledonia": 5.0,
+    "gr-tovima-website": 5.0,
+    "gr-tanea-website": 5.0,
+    "gr-efsyn-website": 5.0,
+    "gr-rizospastis-website": 5.0,
+    "gr-eleftherostypos": 5.0,
+    "gr-capital": 5.0,
+    "gr-huffpost-gr": 5.0,
+    "gr-dimokratia": 10.0,
+    "gr-estia": 5.0,
+    "gr-ot": 5.0,
+    "gr-liberal": 5.0,
+    "gr-eleftheria-larissa": 5.0,
+    "gr-haniotika-nea": 5.0
+  },
+  "years": [
+    {
+      "country": "GR",
+      "year": 2005,
+      "expected": 4673.88,
+      "target": 0,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": true,
+      "sources": {
+        "gr-tanea-website": {
+          "expected": 2513.88,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3094,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-rizospastis-website": {
+          "expected": 2160.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 143,
+          "held": 1,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2006,
+      "expected": 5213.12,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tanea-website": {
+          "expected": 2452.12,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3018,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-rizospastis-website": {
+          "expected": 2601.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 171,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 120
+        },
+        "gr-capital": {
+          "expected": 160.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 160,
+          "held": 0,
+          "target": 60,
+          "months": {
+            "5": 8,
+            "6": 8,
+            "7": 7,
+            "8": 7,
+            "9": 8,
+            "10": 7,
+            "11": 7,
+            "12": 8
+          },
+          "pages": 60
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2007,
+      "expected": 5141.06,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tanea-website": {
+          "expected": 2162.06,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2661,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-rizospastis-website": {
+          "expected": 2738.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 180,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 120
+        },
+        "gr-capital": {
+          "expected": 241.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 241,
+          "held": 0,
+          "target": 60,
+          "months": {
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 60
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2008,
+      "expected": 5581.01,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 402.3,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 447,
+          "held": 0,
+          "target": 26,
+          "months": {
+            "11": 13,
+            "12": 13
+          },
+          "pages": 29
+        },
+        "gr-tanea-website": {
+          "expected": 2058.06,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2533,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-rizospastis-website": {
+          "expected": 2425.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 160,
+          "held": 1,
+          "target": 120,
+          "months": {
+            "1": 11,
+            "2": 10,
+            "3": 11,
+            "4": 10,
+            "5": 12,
+            "6": 11,
+            "7": 12,
+            "8": 10,
+            "9": 12,
+            "11": 12,
+            "12": 9
+          },
+          "pages": 119
+        },
+        "gr-capital": {
+          "expected": 537.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 537,
+          "held": 0,
+          "target": 34,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 34
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 158.65,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2009,
+      "expected": 9816.88,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 4034.7,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 4483,
+          "held": 1,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 133
+        },
+        "gr-tanea-website": {
+          "expected": 1727.38,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2126,
+          "held": 0,
+          "target": 59,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 73
+        },
+        "gr-rizospastis-website": {
+          "expected": 2479.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 163,
+          "held": 0,
+          "target": 85,
+          "months": {
+            "1": 7,
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 8,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "11": 7,
+            "12": 7
+          },
+          "pages": 85
+        },
+        "gr-capital": {
+          "expected": 1007.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1007,
+          "held": 0,
+          "target": 35,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 35
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 326.8,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 242.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 3,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "11": 1
+          },
+          "pages": 3
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2010,
+      "expected": 9231.09,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 4050.0,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 4500,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 134
+        },
+        "gr-tanea-website": {
+          "expected": 1825.69,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2247,
+          "held": 0,
+          "target": 73,
+          "months": {
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 6
+          },
+          "pages": 90
+        },
+        "gr-rizospastis-website": {
+          "expected": 1947.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 128,
+          "held": 0,
+          "target": 77,
+          "months": {
+            "1": 7,
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "12": 7
+          },
+          "pages": 77
+        },
+        "gr-capital": {
+          "expected": 751.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 751,
+          "held": 0,
+          "target": 30,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 30
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 657.4,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2011,
+      "expected": 15571.59,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 4656.6,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 5174,
+          "held": 1,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 133
+        },
+        "gr-tanea-website": {
+          "expected": 1858.19,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2287,
+          "held": 0,
+          "target": 72,
+          "months": {
+            "1": 6,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 6
+          },
+          "pages": 89
+        },
+        "gr-rizospastis-website": {
+          "expected": 2038.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 135,
+          "held": 1,
+          "target": 79,
+          "months": {
+            "2": 8,
+            "3": 8,
+            "4": 8,
+            "6": 8,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 7,
+            "11": 8,
+            "12": 8
+          },
+          "pages": 78
+        },
+        "gr-capital": {
+          "expected": 729.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 729,
+          "held": 0,
+          "target": 29,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 29
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 326.8,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 5963.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 2,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2012,
+      "expected": 25094.59,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 5384.7,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 5983,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 134
+        },
+        "gr-tanea-website": {
+          "expected": 1932.94,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 2379,
+          "held": 0,
+          "target": 67,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 6,
+            "10": 5,
+            "11": 5,
+            "12": 6
+          },
+          "pages": 83
+        },
+        "gr-rizospastis-website": {
+          "expected": 2181.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 143,
+          "held": 0,
+          "target": 75,
+          "months": {
+            "1": 6,
+            "2": 7,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 7
+          },
+          "pages": 75
+        },
+        "gr-capital": {
+          "expected": 999.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 999,
+          "held": 0,
+          "target": 34,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 34
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 665.95,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 4,
+          "held": 3,
+          "target": 3,
+          "months": {
+            "1": 1,
+            "4": 1,
+            "8": 1
+          },
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 13931.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 4,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 3
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2013,
+      "expected": 27677.76,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 4127.4,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 4586,
+          "held": 0,
+          "target": 119,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 133
+        },
+        "gr-tanea-website": {
+          "expected": 2922.56,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3597,
+          "held": 0,
+          "target": 84,
+          "months": {
+            "1": 7,
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "11": 7,
+            "12": 7
+          },
+          "pages": 104
+        },
+        "gr-rizospastis-website": {
+          "expected": 1947.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 128,
+          "held": 0,
+          "target": 56,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 5,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "9": 6,
+            "11": 5,
+            "12": 6
+          },
+          "pages": 56
+        },
+        "gr-capital": {
+          "expected": 1319.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1319,
+          "held": 0,
+          "target": 38,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 38
+        },
+        "gr-dimokratia": {
+          "expected": 632.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "1": 1,
+            "7": 1
+          },
+          "pages": 2
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 782.8,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 15947.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 4,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "1": 1
+          },
+          "pages": 3
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2014,
+      "expected": 14700.01,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 3529.8,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 3922,
+          "held": 0,
+          "target": 115,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 10,
+            "10": 9,
+            "11": 9,
+            "12": 10
+          },
+          "pages": 128
+        },
+        "gr-tanea-website": {
+          "expected": 3098.06,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3813,
+          "held": 0,
+          "target": 101,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 8,
+            "4": 9,
+            "5": 9,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8,
+            "12": 9
+          },
+          "pages": 125
+        },
+        "gr-efsyn-website": {
+          "expected": 520.15,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-rizospastis-website": {
+          "expected": 1156.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 76,
+          "held": 0,
+          "target": 38,
+          "months": {
+            "1": 4,
+            "3": 4,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 38
+        },
+        "gr-capital": {
+          "expected": 1354.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1354,
+          "held": 0,
+          "target": 44,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 44
+        },
+        "gr-dimokratia": {
+          "expected": 430.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "7": 1,
+            "8": 1
+          },
+          "pages": 2
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 1140.0,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 3472.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 2,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2015,
+      "expected": 19113.86,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 3590.1,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 3989,
+          "held": 0,
+          "target": 109,
+          "months": {
+            "1": 9,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 9,
+            "10": 9,
+            "11": 9,
+            "12": 9
+          },
+          "pages": 122
+        },
+        "gr-tanea-website": {
+          "expected": 2980.25,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3668,
+          "held": 0,
+          "target": 90,
+          "months": {
+            "1": 7,
+            "2": 8,
+            "3": 7,
+            "4": 8,
+            "5": 8,
+            "6": 8,
+            "7": 7,
+            "8": 7,
+            "9": 8,
+            "10": 7,
+            "11": 7,
+            "12": 8
+          },
+          "pages": 111
+        },
+        "gr-efsyn-website": {
+          "expected": 3430.01,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 2,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "9": 1
+          },
+          "pages": 2
+        },
+        "gr-rizospastis-website": {
+          "expected": 1323.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 87,
+          "held": 0,
+          "target": 40,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 40
+        },
+        "gr-capital": {
+          "expected": 1901.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1901,
+          "held": 0,
+          "target": 58,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 4,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 58
+        },
+        "gr-dimokratia": {
+          "expected": 629.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "5": 1,
+            "7": 1
+          },
+          "pages": 2
+        },
+        "gr-liberal": {
+          "expected": 214.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 1567.5,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 3479.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 4,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2016,
+      "expected": 23719.97,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 3099.6,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 3444,
+          "held": 0,
+          "target": 105,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 9,
+            "7": 8,
+            "8": 9,
+            "9": 9,
+            "10": 8,
+            "11": 9,
+            "12": 9
+          },
+          "pages": 117
+        },
+        "gr-tanea-website": {
+          "expected": 2802.31,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 3449,
+          "held": 0,
+          "target": 95,
+          "months": {
+            "1": 7,
+            "2": 8,
+            "3": 8,
+            "4": 8,
+            "5": 8,
+            "6": 8,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8,
+            "12": 8
+          },
+          "pages": 117
+        },
+        "gr-efsyn-website": {
+          "expected": 2772.2,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 3,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "6": 1,
+            "9": 1
+          },
+          "pages": 3
+        },
+        "gr-rizospastis-website": {
+          "expected": 1083.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 71,
+          "held": 0,
+          "target": 37,
+          "months": {
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "6": 4,
+            "7": 3,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 37
+        },
+        "gr-eleftherostypos": {
+          "expected": 989.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "8": 1,
+            "12": 1
+          },
+          "pages": 2
+        },
+        "gr-capital": {
+          "expected": 1606.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1606,
+          "held": 0,
+          "target": 55,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 5,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 55
+        },
+        "gr-dimokratia": {
+          "expected": 1507.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 3,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "1": 1,
+            "5": 1,
+            "8": 1
+          },
+          "pages": 3
+        },
+        "gr-liberal": {
+          "expected": 2715.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 1180.85,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 5965.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 5,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "11": 1
+          },
+          "pages": 5
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2017,
+      "expected": 18503.39,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 2495.7,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 2773,
+          "held": 0,
+          "target": 84,
+          "months": {
+            "1": 7,
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "11": 7,
+            "12": 7
+          },
+          "pages": 94
+        },
+        "gr-tanea-website": {
+          "expected": 3472.62,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 4274,
+          "held": 0,
+          "target": 116,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 10,
+            "9": 10,
+            "10": 9,
+            "11": 9,
+            "12": 10
+          },
+          "pages": 143
+        },
+        "gr-efsyn-website": {
+          "expected": 2691.42,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 3,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "3": 1,
+            "8": 1
+          },
+          "pages": 3
+        },
+        "gr-rizospastis-website": {
+          "expected": 1156.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 76,
+          "held": 0,
+          "target": 39,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "10": 4,
+            "11": 4
+          },
+          "pages": 39
+        },
+        "gr-eleftherostypos": {
+          "expected": 1779.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "7": 1
+          },
+          "pages": 1
+        },
+        "gr-capital": {
+          "expected": 1604.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1604,
+          "held": 0,
+          "target": 54,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 4,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 5,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 54
+        },
+        "gr-dimokratia": {
+          "expected": 868.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "1": 1,
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gr-liberal": {
+          "expected": 3442.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "6": 1,
+            "11": 1
+          },
+          "pages": 2
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 994.65,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2018,
+      "expected": 38280.47,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1942.2,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 2158,
+          "held": 0,
+          "target": 70,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 5,
+            "11": 6,
+            "12": 6
+          },
+          "pages": 78
+        },
+        "gr-tanea-website": {
+          "expected": 4877.44,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 6003,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 2861.23,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 2,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "2": 1
+          },
+          "pages": 2
+        },
+        "gr-rizospastis-website": {
+          "expected": 1019.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 67,
+          "held": 0,
+          "target": 37,
+          "months": {
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "9": 4,
+            "11": 4
+          },
+          "pages": 37
+        },
+        "gr-eleftherostypos": {
+          "expected": 2222.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-capital": {
+          "expected": 1669.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1669,
+          "held": 0,
+          "target": 61,
+          "months": {
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 61
+        },
+        "gr-dimokratia": {
+          "expected": 3566.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 4,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "2": 1,
+            "8": 1,
+            "10": 1,
+            "12": 1
+          },
+          "pages": 4
+        },
+        "gr-estia": {
+          "expected": 688.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 5,
+          "held": 0,
+          "target": 5,
+          "months": {
+            "4": 1,
+            "7": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 5
+        },
+        "gr-liberal": {
+          "expected": 4113.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "2": 1
+          },
+          "pages": 1
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 2420.6,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 12902.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 3,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 3
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2019,
+      "expected": 29259.2,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1568.7,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1743,
+          "held": 0,
+          "target": 62,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 69
+        },
+        "gr-tanea-website": {
+          "expected": 5477.88,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 6742,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 3044.23,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 3,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "6": 1,
+            "9": 1
+          },
+          "pages": 3
+        },
+        "gr-rizospastis-website": {
+          "expected": 1019.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 67,
+          "held": 0,
+          "target": 40,
+          "months": {
+            "1": 5,
+            "3": 6,
+            "5": 6,
+            "7": 6,
+            "9": 6,
+            "11": 6,
+            "12": 5
+          },
+          "pages": 40
+        },
+        "gr-eleftherostypos": {
+          "expected": 1957.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 4,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "1": 1,
+            "4": 1,
+            "10": 1,
+            "11": 1
+          },
+          "pages": 4
+        },
+        "gr-capital": {
+          "expected": 1602.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1602,
+          "held": 0,
+          "target": 64,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 5,
+            "4": 6,
+            "5": 5,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 6
+          },
+          "pages": 64
+        },
+        "gr-dimokratia": {
+          "expected": 2025.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 1
+        },
+        "gr-estia": {
+          "expected": 935.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 6,
+          "held": 0,
+          "target": 6,
+          "months": {
+            "2": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "10": 1
+          },
+          "pages": 6
+        },
+        "gr-liberal": {
+          "expected": 3994.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "9": 1
+          },
+          "pages": 1
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 2158.4,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 5478.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 2,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2020,
+      "expected": 27118.02,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1952.1,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 2169,
+          "held": 0,
+          "target": 69,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "8": 6,
+            "9": 6,
+            "10": 5,
+            "11": 6,
+            "12": 6
+          },
+          "pages": 77
+        },
+        "gr-tanea-website": {
+          "expected": 5947.5,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 7320,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 3603.12,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 6,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "5": 2,
+            "10": 1,
+            "12": 1
+          },
+          "pages": 5
+        },
+        "gr-rizospastis-website": {
+          "expected": 1083.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 71,
+          "held": 0,
+          "target": 38,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 38
+        },
+        "gr-eleftherostypos": {
+          "expected": 1947.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 4,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "3": 1,
+            "8": 2,
+            "10": 1
+          },
+          "pages": 4
+        },
+        "gr-capital": {
+          "expected": 1568.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1568,
+          "held": 0,
+          "target": 56,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 4,
+            "8": 5,
+            "9": 5,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 56
+        },
+        "gr-dimokratia": {
+          "expected": 266.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-estia": {
+          "expected": 772.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 7,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "1": 1,
+            "3": 1,
+            "5": 1,
+            "7": 1,
+            "9": 1,
+            "10": 2
+          },
+          "pages": 7
+        },
+        "gr-liberal": {
+          "expected": 3726.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "2": 1
+          },
+          "pages": 1
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 1286.3,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 2,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gr-haniotika-nea": {
+          "expected": 4967.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2021,
+      "expected": 30777.64,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1888.2,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 2098,
+          "held": 0,
+          "target": 60,
+          "months": {
+            "1": 5,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 67
+        },
+        "gr-tanea-website": {
+          "expected": 5594.88,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 6886,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 3850.42,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 8,
+          "held": 0,
+          "target": 6,
+          "months": {
+            "1": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 8
+        },
+        "gr-rizospastis-website": {
+          "expected": 873.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 55,
+          "held": 0,
+          "target": 28,
+          "months": {
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "6": 4,
+            "8": 4,
+            "10": 4,
+            "12": 4
+          },
+          "pages": 28
+        },
+        "gr-eleftherostypos": {
+          "expected": 1991.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "1": 1,
+            "7": 1
+          },
+          "pages": 2
+        },
+        "gr-capital": {
+          "expected": 1281.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1281,
+          "held": 0,
+          "target": 40,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 40
+        },
+        "gr-dimokratia": {
+          "expected": 403.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "4": 1
+          },
+          "pages": 1
+        },
+        "gr-estia": {
+          "expected": 494.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 5,
+          "held": 0,
+          "target": 5,
+          "months": {
+            "2": 1,
+            "4": 1,
+            "6": 1,
+            "7": 1,
+            "10": 1
+          },
+          "pages": 5
+        },
+        "gr-ot": {
+          "expected": 1141.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1141,
+          "held": 0,
+          "target": 36,
+          "months": {
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 36
+        },
+        "gr-liberal": {
+          "expected": 2606.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 719.15,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 9936.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 6,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "2": 1,
+            "9": 1
+          },
+          "pages": 5
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2022,
+      "expected": 18325.32,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1518.3,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1687,
+          "held": 0,
+          "target": 47,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 53
+        },
+        "gr-tanea-website": {
+          "expected": 4216.06,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 5189,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 3402.81,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 4,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "7": 1,
+            "8": 1,
+            "9": 1
+          },
+          "pages": 4
+        },
+        "gr-rizospastis-website": {
+          "expected": 1004.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 66,
+          "held": 0,
+          "target": 31,
+          "months": {
+            "2": 4,
+            "4": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 31
+        },
+        "gr-eleftherostypos": {
+          "expected": 2177.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "7": 1,
+            "10": 1
+          },
+          "pages": 2
+        },
+        "gr-capital": {
+          "expected": 1186.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1186,
+          "held": 0,
+          "target": 37,
+          "months": {
+            "1": 3,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 37
+        },
+        "gr-dimokratia": {
+          "expected": 350.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-estia": {
+          "expected": 488.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 3,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "4": 1,
+            "6": 1,
+            "8": 1
+          },
+          "pages": 3
+        },
+        "gr-ot": {
+          "expected": 1828.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1828,
+          "held": 0,
+          "target": 56,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 4,
+            "8": 5,
+            "9": 5,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 56
+        },
+        "gr-liberal": {
+          "expected": 1322.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 833.15,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 2,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "5": 1
+          },
+          "pages": 2
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2023,
+      "expected": 17159.83,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 981.9,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1091,
+          "held": 0,
+          "target": 34,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 38
+        },
+        "gr-tanea-website": {
+          "expected": 3787.88,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 4662,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 148
+        },
+        "gr-efsyn-website": {
+          "expected": 3014.55,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 3,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "6": 1,
+            "7": 1
+          },
+          "pages": 3
+        },
+        "gr-rizospastis-website": {
+          "expected": 1095.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 72,
+          "held": 0,
+          "target": 38,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 38
+        },
+        "gr-eleftherostypos": {
+          "expected": 2013.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "10": 1
+          },
+          "pages": 1
+        },
+        "gr-capital": {
+          "expected": 1286.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1286,
+          "held": 0,
+          "target": 44,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 44
+        },
+        "gr-dimokratia": {
+          "expected": 272.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-estia": {
+          "expected": 610.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 3,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "5": 1,
+            "10": 1,
+            "12": 1
+          },
+          "pages": 3
+        },
+        "gr-ot": {
+          "expected": 1246.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1246,
+          "held": 0,
+          "target": 43,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 43
+        },
+        "gr-liberal": {
+          "expected": 431.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 218,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "7": 2,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 15
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 2422.5,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2024,
+      "expected": 21999.05,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1080.0,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1204,
+          "held": 4,
+          "target": 38,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 38
+        },
+        "gr-tanea-website": {
+          "expected": 4558.12,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 5610,
+          "held": 4,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 143
+        },
+        "gr-efsyn-website": {
+          "expected": 3726.77,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 6,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "3": 1,
+            "5": 1,
+            "8": 1,
+            "9": 1
+          },
+          "pages": 5
+        },
+        "gr-rizospastis-website": {
+          "expected": 839.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 55,
+          "held": 0,
+          "target": 30,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "5": 4,
+            "7": 3,
+            "9": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 30
+        },
+        "gr-eleftherostypos": {
+          "expected": 1827.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "9": 1,
+            "12": 1
+          },
+          "pages": 2
+        },
+        "gr-capital": {
+          "expected": 1332.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1332,
+          "held": 0,
+          "target": 47,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 47
+        },
+        "gr-dimokratia": {
+          "expected": 285.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "12": 1
+          },
+          "pages": 1
+        },
+        "gr-estia": {
+          "expected": 675.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 7,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "7": 1,
+            "8": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 7
+        },
+        "gr-ot": {
+          "expected": 949.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 949,
+          "held": 0,
+          "target": 34,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 34
+        },
+        "gr-liberal": {
+          "expected": 493.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 493,
+          "held": 0,
+          "target": 17,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 17
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 2258.15,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 3976.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 3,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2025,
+      "expected": 17814.75,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 1429.2,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1254,
+          "held": 4,
+          "target": 43,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 44
+        },
+        "gr-tanea-website": {
+          "expected": 3851.25,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 4740,
+          "held": 4,
+          "target": 116,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 10,
+            "9": 10,
+            "10": 9,
+            "11": 9,
+            "12": 10
+          },
+          "pages": 138
+        },
+        "gr-efsyn-website": {
+          "expected": 2958.5,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 6,
+          "held": 0,
+          "target": 4,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "7": 1
+          },
+          "pages": 5
+        },
+        "gr-rizospastis-website": {
+          "expected": 913.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 60,
+          "held": 0,
+          "target": 28,
+          "months": {
+            "1": 2,
+            "3": 3,
+            "5": 3,
+            "6": 3,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 3,
+            "12": 3
+          },
+          "pages": 28
+        },
+        "gr-eleftherostypos": {
+          "expected": 1842.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "4": 1
+          },
+          "pages": 1
+        },
+        "gr-capital": {
+          "expected": 1398.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1398,
+          "held": 0,
+          "target": 42,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 42
+        },
+        "gr-huffpost-gr": {
+          "expected": 626.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 0,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-dimokratia": {
+          "expected": 824.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 3,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "2": 1,
+            "7": 1,
+            "10": 1
+          },
+          "pages": 3
+        },
+        "gr-estia": {
+          "expected": 603.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 5,
+          "held": 0,
+          "target": 5,
+          "months": {
+            "5": 1,
+            "7": 1,
+            "9": 1,
+            "10": 1,
+            "12": 1
+          },
+          "pages": 5
+        },
+        "gr-ot": {
+          "expected": 1035.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1035,
+          "held": 0,
+          "target": 31,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 31
+        },
+        "gr-liberal": {
+          "expected": 906.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 906,
+          "held": 0,
+          "target": 27,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 27
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 1428.8,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GR",
+      "year": 2026,
+      "expected": 24911.39,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gr-tovima-website": {
+          "expected": 2149.2,
+          "loss": 0.09999999999999998,
+          "yield_rate": 0.9,
+          "candidates": 1329,
+          "held": 6,
+          "target": 41,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 4
+          },
+          "pages": 39
+        },
+        "gr-tanea-website": {
+          "expected": 5201.62,
+          "loss": 0.1875,
+          "yield_rate": 0.8125,
+          "candidates": 6402,
+          "held": 5,
+          "target": 100,
+          "months": {
+            "1": 9,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 9,
+            "10": 9,
+            "11": 9
+          },
+          "pages": 117
+        },
+        "gr-efsyn-website": {
+          "expected": 3247.01,
+          "loss": 0.17567567567567566,
+          "yield_rate": 0.8243,
+          "candidates": 15,
+          "held": 13,
+          "target": 14,
+          "months": {
+            "3": 1,
+            "4": 1,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 2
+        },
+        "gr-rizospastis-website": {
+          "expected": 685.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 50,
+          "held": 0,
+          "target": 13,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 13
+        },
+        "gr-eleftherostypos": {
+          "expected": 1290.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 5,
+          "held": 3,
+          "target": 5,
+          "months": {
+            "11": 5
+          },
+          "pages": 2
+        },
+        "gr-capital": {
+          "expected": 1305.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1305,
+          "held": 3,
+          "target": 25,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 3,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 22
+        },
+        "gr-huffpost-gr": {
+          "expected": 1303.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 8,
+          "held": 3,
+          "target": 8,
+          "months": {
+            "1": 2,
+            "11": 6
+          },
+          "pages": 5
+        },
+        "gr-dimokratia": {
+          "expected": 2331.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 62,
+          "held": 3,
+          "target": 45,
+          "months": {
+            "4": 1,
+            "11": 44
+          },
+          "pages": 42
+        },
+        "gr-estia": {
+          "expected": 438.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 43,
+          "held": 3,
+          "target": 9,
+          "months": {
+            "9": 3,
+            "10": 3,
+            "11": 3
+          },
+          "pages": 6
+        },
+        "gr-ot": {
+          "expected": 925.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 925,
+          "held": 3,
+          "target": 18,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1
+          },
+          "pages": 15
+        },
+        "gr-liberal": {
+          "expected": 1125.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1125,
+          "held": 3,
+          "target": 22,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 19
+        },
+        "gr-eleftheria-larissa": {
+          "expected": 920.55,
+          "loss": 0.050000000000000044,
+          "yield_rate": 0.95,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gr-haniotika-nea": {
+          "expected": 3991.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 2,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2005,
+      "expected": 3942.64,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-spiked": {
+          "expected": 370.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 712,
+          "held": 0,
+          "target": 90,
+          "months": {
+            "1": 7,
+            "2": 8,
+            "3": 7,
+            "4": 8,
+            "5": 8,
+            "6": 8,
+            "7": 7,
+            "8": 7,
+            "9": 8,
+            "10": 7,
+            "11": 7,
+            "12": 8
+          },
+          "pages": 174
+        },
+        "gb-conservativehome": {
+          "expected": 63.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 123,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "9": 3,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 31
+        },
+        "gb-politicalbetting": {
+          "expected": 306.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 589,
+          "held": 1,
+          "target": 74,
+          "months": {
+            "1": 6,
+            "2": 7,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 6,
+            "10": 6,
+            "11": 6,
+            "12": 6
+          },
+          "pages": 141
+        },
+        "gb-slugger-otoole": {
+          "expected": 3202.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 6158,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 231
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2006,
+      "expected": 7659.0,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4380.92,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 535,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "3": 12,
+            "4": 12,
+            "5": 12,
+            "6": 12,
+            "7": 12,
+            "8": 12,
+            "9": 12,
+            "10": 12,
+            "11": 12,
+            "12": 12
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 366.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 705,
+          "held": 0,
+          "target": 20,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 39
+        },
+        "gb-conservativehome": {
+          "expected": 749.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1442,
+          "held": 0,
+          "target": 41,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 79
+        },
+        "gb-politicalbetting": {
+          "expected": 296.92,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 571,
+          "held": 1,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-slugger-otoole": {
+          "expected": 1864.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3586,
+          "held": 0,
+          "target": 103,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 9,
+            "10": 8,
+            "11": 8,
+            "12": 9
+          },
+          "pages": 199
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2007,
+      "expected": 9053.44,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 5633.92,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 688,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 485.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 933,
+          "held": 0,
+          "target": 26,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 50
+        },
+        "gb-conservativehome": {
+          "expected": 879.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1692,
+          "held": 0,
+          "target": 46,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 89
+        },
+        "gb-politicalbetting": {
+          "expected": 423.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 814,
+          "held": 1,
+          "target": 22,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 41
+        },
+        "gb-slugger-otoole": {
+          "expected": 1628.12,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3129,
+          "held": 2,
+          "target": 86,
+          "months": {
+            "1": 7,
+            "2": 8,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 8,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "11": 7,
+            "12": 7
+          },
+          "pages": 162
+        },
+        "gb-bella-caledonia": {
+          "expected": 3.12,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 6,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2008,
+      "expected": 9453.09,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 5854.69,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 713,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 482.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 927,
+          "held": 0,
+          "target": 24,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 47
+        },
+        "gb-conservativehome": {
+          "expected": 986.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1898,
+          "held": 0,
+          "target": 49,
+          "months": {
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 95
+        },
+        "gb-politicalbetting": {
+          "expected": 569.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1095,
+          "held": 0,
+          "target": 29,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 56
+        },
+        "gb-slugger-otoole": {
+          "expected": 1553.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2987,
+          "held": 0,
+          "target": 78,
+          "months": {
+            "1": 6,
+            "2": 7,
+            "3": 6,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 7,
+            "10": 6,
+            "11": 6,
+            "12": 7
+          },
+          "pages": 150
+        },
+        "gb-bella-caledonia": {
+          "expected": 6.76,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 13,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2009,
+      "expected": 9187.5,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4168.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 509,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 445.12,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 856,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-labourlist": {
+          "expected": 713.67,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2135,
+          "held": 0,
+          "target": 26,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 78
+        },
+        "gb-conservativehome": {
+          "expected": 1354.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2604,
+          "held": 0,
+          "target": 49,
+          "months": {
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 95
+        },
+        "gb-politicalbetting": {
+          "expected": 620.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1194,
+          "held": 0,
+          "target": 22,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 43
+        },
+        "gb-slugger-otoole": {
+          "expected": 1855.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3569,
+          "held": 0,
+          "target": 66,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 5,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 6,
+            "10": 5,
+            "11": 5,
+            "12": 6
+          },
+          "pages": 127
+        },
+        "gb-bella-caledonia": {
+          "expected": 29.64,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 57,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2010,
+      "expected": 9333.26,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4266.77,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 521,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 451.36,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 868,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-labourlist": {
+          "expected": 889.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2668,
+          "held": 3,
+          "target": 31,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 84
+        },
+        "gb-conservativehome": {
+          "expected": 1372.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2639,
+          "held": 1,
+          "target": 49,
+          "months": {
+            "1": 4,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 93
+        },
+        "gb-politicalbetting": {
+          "expected": 648.44,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1247,
+          "held": 0,
+          "target": 23,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 45
+        },
+        "gb-slugger-otoole": {
+          "expected": 1631.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3137,
+          "held": 0,
+          "target": 58,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 5,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 4,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 112
+        },
+        "gb-bella-caledonia": {
+          "expected": 73.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 142,
+          "held": 0,
+          "target": 3,
+          "months": {
+            "2": 1,
+            "6": 1,
+            "12": 1
+          },
+          "pages": 6
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2011,
+      "expected": 9038.73,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 3726.15,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 455,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 446.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 858,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-labourlist": {
+          "expected": 886.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2659,
+          "held": 0,
+          "target": 30,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 90
+        },
+        "gb-conservativehome": {
+          "expected": 1972.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3794,
+          "held": 1,
+          "target": 67,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 6,
+            "4": 6,
+            "5": 6,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 6,
+            "10": 5,
+            "11": 5,
+            "12": 6
+          },
+          "pages": 127
+        },
+        "gb-politicalbetting": {
+          "expected": 559.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1075,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 37
+        },
+        "gb-slugger-otoole": {
+          "expected": 1258.92,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2421,
+          "held": 0,
+          "target": 43,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 83
+        },
+        "gb-bella-caledonia": {
+          "expected": 189.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 364,
+          "held": 2,
+          "target": 6,
+          "months": {
+            "2": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 8
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2012,
+      "expected": 9341.1,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4220.46,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 514,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-spiked": {
+          "expected": 462.8,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 890,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-labourlist": {
+          "expected": 775.0,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2325,
+          "held": 0,
+          "target": 27,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 81
+        },
+        "gb-conservativehome": {
+          "expected": 2204.8,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4240,
+          "held": 1,
+          "target": 78,
+          "months": {
+            "1": 6,
+            "2": 7,
+            "3": 6,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 6,
+            "8": 6,
+            "9": 7,
+            "10": 6,
+            "11": 6,
+            "12": 7
+          },
+          "pages": 149
+        },
+        "gb-politicalbetting": {
+          "expected": 554.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1067,
+          "held": 0,
+          "target": 20,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 39
+        },
+        "gb-slugger-otoole": {
+          "expected": 910.52,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1751,
+          "held": 0,
+          "target": 32,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 3,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 62
+        },
+        "gb-bella-caledonia": {
+          "expected": 212.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 409,
+          "held": 1,
+          "target": 7,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 12
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2013,
+      "expected": 10508.02,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4880.62,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 596,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-conversation-uk": {
+          "expected": 907.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1745,
+          "held": 0,
+          "target": 29,
+          "months": {
+            "1": 29
+          },
+          "pages": 56
+        },
+        "gb-spiked": {
+          "expected": 485.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 934,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-labourlist": {
+          "expected": 664.0,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1992,
+          "held": 0,
+          "target": 21,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 63
+        },
+        "gb-walesonline": {
+          "expected": 203.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 392,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 14
+        },
+        "gb-conservativehome": {
+          "expected": 1943.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3737,
+          "held": 0,
+          "target": 62,
+          "months": {
+            "1": 5,
+            "2": 6,
+            "3": 5,
+            "4": 5,
+            "5": 5,
+            "6": 6,
+            "7": 5,
+            "8": 5,
+            "9": 5,
+            "10": 5,
+            "11": 5,
+            "12": 5
+          },
+          "pages": 120
+        },
+        "gb-politicalbetting": {
+          "expected": 533.52,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1026,
+          "held": 0,
+          "target": 17,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 33
+        },
+        "gb-slugger-otoole": {
+          "expected": 625.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1202,
+          "held": 0,
+          "target": 20,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 39
+        },
+        "gb-bella-caledonia": {
+          "expected": 264.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 509,
+          "held": 0,
+          "target": 8,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 16
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2014,
+      "expected": 13056.72,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4553.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 556,
+          "held": 0,
+          "target": 113,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 9,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 9,
+            "10": 9,
+            "11": 9,
+            "12": 10
+          },
+          "pages": 210
+        },
+        "gb-conversation-uk": {
+          "expected": 2384.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4586,
+          "held": 0,
+          "target": 59,
+          "months": {
+            "1": 59
+          },
+          "pages": 114
+        },
+        "gb-capx": {
+          "expected": 998.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "7": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 500.76,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 963,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 24
+        },
+        "gb-labourlist": {
+          "expected": 884.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2653,
+          "held": 0,
+          "target": 22,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 66
+        },
+        "gb-walesonline": {
+          "expected": 310.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 598,
+          "held": 0,
+          "target": 8,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 16
+        },
+        "gb-conservativehome": {
+          "expected": 1691.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3252,
+          "held": 0,
+          "target": 42,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 81
+        },
+        "gb-politicalbetting": {
+          "expected": 553.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1064,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 27
+        },
+        "gb-slugger-otoole": {
+          "expected": 753.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1449,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 37
+        },
+        "gb-bella-caledonia": {
+          "expected": 426.92,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 821,
+          "held": 0,
+          "target": 10,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 20
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2015,
+      "expected": 13472.96,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4184.38,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 511,
+          "held": 0,
+          "target": 109,
+          "months": {
+            "1": 9,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 9,
+            "10": 9,
+            "11": 9,
+            "12": 9
+          },
+          "pages": 203
+        },
+        "gb-conversation-uk": {
+          "expected": 2326.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4474,
+          "held": 0,
+          "target": 60,
+          "months": {
+            "1": 60
+          },
+          "pages": 116
+        },
+        "gb-capx": {
+          "expected": 1988.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "11": 1,
+            "12": 1
+          },
+          "pages": 2
+        },
+        "gb-spiked": {
+          "expected": 496.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 954,
+          "held": 0,
+          "target": 13,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 25
+        },
+        "gb-labourlist": {
+          "expected": 937.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2812,
+          "held": 0,
+          "target": 24,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 72
+        },
+        "gb-walesonline": {
+          "expected": 212.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 408,
+          "held": 0,
+          "target": 6,
+          "months": {
+            "2": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 12
+        },
+        "gb-conservativehome": {
+          "expected": 1624.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3124,
+          "held": 0,
+          "target": 42,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 81
+        },
+        "gb-politicalbetting": {
+          "expected": 575.64,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1107,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-slugger-otoole": {
+          "expected": 781.56,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1503,
+          "held": 0,
+          "target": 20,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 39
+        },
+        "gb-bella-caledonia": {
+          "expected": 346.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 667,
+          "held": 0,
+          "target": 9,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 18
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2016,
+      "expected": 11947.9,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4294.77,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 523,
+          "held": 0,
+          "target": 117,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 10,
+            "9": 10,
+            "10": 9,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 218
+        },
+        "gb-evening-standard": {
+          "expected": 5.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 11,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gb-conversation-uk": {
+          "expected": 2124.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4086,
+          "held": 0,
+          "target": 58,
+          "months": {
+            "1": 58
+          },
+          "pages": 112
+        },
+        "gb-capx": {
+          "expected": 1000.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "7": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 524.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1009,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 27
+        },
+        "gb-labourlist": {
+          "expected": 850.67,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2552,
+          "held": 0,
+          "target": 23,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 69
+        },
+        "gb-walesonline": {
+          "expected": 75.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 145,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "2": 1,
+            "6": 1
+          },
+          "pages": 4
+        },
+        "gb-conservativehome": {
+          "expected": 1445.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2779,
+          "held": 0,
+          "target": 40,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 77
+        },
+        "gb-politicalbetting": {
+          "expected": 564.2,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1085,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-slugger-otoole": {
+          "expected": 683.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1314,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 37
+        },
+        "gb-bella-caledonia": {
+          "expected": 379.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 730,
+          "held": 0,
+          "target": 10,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 20
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2017,
+      "expected": 12010.78,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 4504.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 550,
+          "held": 0,
+          "target": 120,
+          "months": {
+            "1": 10,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 10,
+            "8": 10,
+            "9": 10,
+            "10": 10,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 223
+        },
+        "gb-evening-standard": {
+          "expected": 0.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 1,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gb-conversation-uk": {
+          "expected": 1980.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3809,
+          "held": 0,
+          "target": 55,
+          "months": {
+            "1": 55
+          },
+          "pages": 106
+        },
+        "gb-capx": {
+          "expected": 1000.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "9": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 630.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1212,
+          "held": 0,
+          "target": 17,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 33
+        },
+        "gb-labourlist": {
+          "expected": 780.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2341,
+          "held": 0,
+          "target": 21,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 63
+        },
+        "gb-walesonline": {
+          "expected": 40.56,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 78,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1453.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2795,
+          "held": 0,
+          "target": 40,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 77
+        },
+        "gb-politicalbetting": {
+          "expected": 540.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1039,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-slugger-otoole": {
+          "expected": 688.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1324,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 37
+        },
+        "gb-bella-caledonia": {
+          "expected": 392.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 754,
+          "held": 0,
+          "target": 11,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 22
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2018,
+      "expected": 10361.62,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 3677.15,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 449,
+          "held": 0,
+          "target": 117,
+          "months": {
+            "1": 9,
+            "2": 10,
+            "3": 10,
+            "4": 10,
+            "5": 10,
+            "6": 10,
+            "7": 9,
+            "8": 10,
+            "9": 10,
+            "10": 9,
+            "11": 10,
+            "12": 10
+          },
+          "pages": 218
+        },
+        "gb-evening-standard": {
+          "expected": 2.0,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 4,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gb-conversation-uk": {
+          "expected": 1855.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3569,
+          "held": 0,
+          "target": 59,
+          "months": {
+            "1": 59
+          },
+          "pages": 114
+        },
+        "gb-capx": {
+          "expected": 1000.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "9": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 521.56,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1003,
+          "held": 0,
+          "target": 17,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 33
+        },
+        "gb-labourlist": {
+          "expected": 500.67,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1502,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 48
+        },
+        "gb-walesonline": {
+          "expected": 66.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 127,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "2": 1,
+            "6": 1
+          },
+          "pages": 4
+        },
+        "gb-conservativehome": {
+          "expected": 1474.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2836,
+          "held": 0,
+          "target": 47,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 91
+        },
+        "gb-politicalbetting": {
+          "expected": 496.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 955,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-slugger-otoole": {
+          "expected": 492.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 948,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-bella-caledonia": {
+          "expected": 274.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 527,
+          "held": 0,
+          "target": 9,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 18
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2019,
+      "expected": 10181.02,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 3349.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 409,
+          "held": 0,
+          "target": 109,
+          "months": {
+            "1": 9,
+            "2": 9,
+            "3": 9,
+            "4": 9,
+            "5": 9,
+            "6": 10,
+            "7": 9,
+            "8": 9,
+            "9": 9,
+            "10": 9,
+            "11": 9,
+            "12": 9
+          },
+          "pages": 203
+        },
+        "gb-evening-standard": {
+          "expected": 1.0,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 2,
+          "held": 0,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gb-conversation-uk": {
+          "expected": 1585.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3049,
+          "held": 0,
+          "target": 52,
+          "months": {
+            "1": 52
+          },
+          "pages": 100
+        },
+        "gb-capx": {
+          "expected": 1000.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "9": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 684.32,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1316,
+          "held": 0,
+          "target": 22,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 43
+        },
+        "gb-labourlist": {
+          "expected": 549.67,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1649,
+          "held": 0,
+          "target": 18,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 54
+        },
+        "gb-walesonline": {
+          "expected": 61.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 119,
+          "held": 0,
+          "target": 2,
+          "months": {
+            "2": 1,
+            "6": 1
+          },
+          "pages": 4
+        },
+        "gb-conservativehome": {
+          "expected": 1610.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3098,
+          "held": 0,
+          "target": 52,
+          "months": {
+            "1": 4,
+            "2": 5,
+            "3": 4,
+            "4": 5,
+            "5": 4,
+            "6": 5,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 5
+          },
+          "pages": 100
+        },
+        "gb-politicalbetting": {
+          "expected": 548.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1055,
+          "held": 0,
+          "target": 18,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 35
+        },
+        "gb-slugger-otoole": {
+          "expected": 499.2,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 960,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-bella-caledonia": {
+          "expected": 290.68,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 559,
+          "held": 0,
+          "target": 10,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 20
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2020,
+      "expected": 10765.08,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 3317.46,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 404,
+          "held": 0,
+          "target": 102,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 8,
+            "4": 9,
+            "5": 9,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 9,
+            "10": 8,
+            "11": 8,
+            "12": 9
+          },
+          "pages": 190
+        },
+        "gb-evening-standard": {
+          "expected": 46.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 93,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conversation-uk": {
+          "expected": 1624.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3124,
+          "held": 0,
+          "target": 50,
+          "months": {
+            "1": 50
+          },
+          "pages": 97
+        },
+        "gb-capx": {
+          "expected": 999.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "10": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 897.52,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1726,
+          "held": 0,
+          "target": 27,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 52
+        },
+        "gb-labourlist": {
+          "expected": 887.0,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 2661,
+          "held": 0,
+          "target": 27,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 81
+        },
+        "gb-walesonline": {
+          "expected": 38.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 74,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1526.2,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2935,
+          "held": 0,
+          "target": 47,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 4,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 91
+        },
+        "gb-politicalbetting": {
+          "expected": 498.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 958,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-slugger-otoole": {
+          "expected": 506.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 974,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-bella-caledonia": {
+          "expected": 423.8,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 815,
+          "held": 0,
+          "target": 13,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 25
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2021,
+      "expected": 9992.25,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 2964.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 362,
+          "held": 0,
+          "target": 98,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 8,
+            "4": 8,
+            "5": 8,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8,
+            "12": 8
+          },
+          "pages": 182
+        },
+        "gb-evening-standard": {
+          "expected": 461.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 923,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 30
+        },
+        "gb-conversation-uk": {
+          "expected": 1520.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2924,
+          "held": 0,
+          "target": 50,
+          "months": {
+            "1": 50
+          },
+          "pages": 97
+        },
+        "gb-capx": {
+          "expected": 998.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "12": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 926.12,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1781,
+          "held": 0,
+          "target": 31,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2,
+            "12": 3
+          },
+          "pages": 60
+        },
+        "gb-labourlist": {
+          "expected": 589.0,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1767,
+          "held": 0,
+          "target": 20,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 60
+        },
+        "gb-walesonline": {
+          "expected": 30.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 58,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1344.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2586,
+          "held": 0,
+          "target": 45,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 4,
+            "12": 4
+          },
+          "pages": 87
+        },
+        "gb-politicalbetting": {
+          "expected": 446.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 858,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-slugger-otoole": {
+          "expected": 360.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 694,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 24
+        },
+        "gb-bella-caledonia": {
+          "expected": 351.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 675,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 24
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2022,
+      "expected": 8732.63,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 2849.54,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 348,
+          "held": 0,
+          "target": 98,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 8,
+            "4": 8,
+            "5": 8,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8,
+            "12": 8
+          },
+          "pages": 182
+        },
+        "gb-evening-standard": {
+          "expected": 696.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 1393,
+          "held": 0,
+          "target": 24,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 48
+        },
+        "gb-conversation-uk": {
+          "expected": 1530.36,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2943,
+          "held": 0,
+          "target": 52,
+          "months": {
+            "1": 52
+          },
+          "pages": 100
+        },
+        "gb-spiked": {
+          "expected": 726.96,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1398,
+          "held": 0,
+          "target": 25,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 49
+        },
+        "gb-labourlist": {
+          "expected": 547.67,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1643,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 2,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 57
+        },
+        "gb-walesonline": {
+          "expected": 28.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 54,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1242.28,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2389,
+          "held": 0,
+          "target": 43,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 83
+        },
+        "gb-politicalbetting": {
+          "expected": 462.8,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 890,
+          "held": 0,
+          "target": 16,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 31
+        },
+        "gb-slugger-otoole": {
+          "expected": 443.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 852,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-bella-caledonia": {
+          "expected": 205.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 395,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 14
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2023,
+      "expected": 9560.1,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 2874.31,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 351,
+          "held": 0,
+          "target": 101,
+          "months": {
+            "1": 8,
+            "2": 9,
+            "3": 8,
+            "4": 9,
+            "5": 9,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8,
+            "12": 9
+          },
+          "pages": 188
+        },
+        "gb-evening-standard": {
+          "expected": 663.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 1327,
+          "held": 0,
+          "target": 23,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 46
+        },
+        "gb-conversation-uk": {
+          "expected": 1744.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3355,
+          "held": 0,
+          "target": 61,
+          "months": {
+            "1": 61
+          },
+          "pages": 118
+        },
+        "gb-capx": {
+          "expected": 999.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "3": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 724.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1394,
+          "held": 0,
+          "target": 25,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 49
+        },
+        "gb-labourlist": {
+          "expected": 344.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1033,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 36
+        },
+        "gb-walesonline": {
+          "expected": 34.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 67,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1198.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2304,
+          "held": 0,
+          "target": 42,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 81
+        },
+        "gb-politicalbetting": {
+          "expected": 408.2,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 785,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 27
+        },
+        "gb-slugger-otoole": {
+          "expected": 373.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 719,
+          "held": 0,
+          "target": 13,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 25
+        },
+        "gb-bella-caledonia": {
+          "expected": 194.48,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 374,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 14
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2024,
+      "expected": 9605.16,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 1781.77,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 219,
+          "held": 3,
+          "target": 62,
+          "months": {
+            "1": 7,
+            "2": 8,
+            "3": 8,
+            "4": 8,
+            "9": 8,
+            "10": 7,
+            "11": 8,
+            "12": 8
+          },
+          "pages": 110
+        },
+        "gb-evening-standard": {
+          "expected": 596.5,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 1193,
+          "held": 5,
+          "target": 21,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 2,
+            "9": 2,
+            "10": 1,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 32
+        },
+        "gb-conversation-uk": {
+          "expected": 2124.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4086,
+          "held": 0,
+          "target": 74,
+          "months": {
+            "1": 74
+          },
+          "pages": 143
+        },
+        "gb-capx": {
+          "expected": 1000.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 1,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 1
+        },
+        "gb-spiked": {
+          "expected": 728.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1400,
+          "held": 0,
+          "target": 25,
+          "months": {
+            "1": 2,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 49
+        },
+        "gb-labourlist": {
+          "expected": 408.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1225,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 42
+        },
+        "gb-walesonline": {
+          "expected": 28.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 55,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1227.2,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2360,
+          "held": 0,
+          "target": 43,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 4,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 83
+        },
+        "gb-politicalbetting": {
+          "expected": 405.6,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 780,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 27
+        },
+        "gb-slugger-otoole": {
+          "expected": 430.56,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 828,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-left-foot-forward": {
+          "expected": 656.0,
+          "loss": 0.0,
+          "yield_rate": 0.4,
+          "candidates": 1637,
+          "held": 0,
+          "target": 23,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 58
+        },
+        "gb-bella-caledonia": {
+          "expected": 217.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 419,
+          "held": 0,
+          "target": 7,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 14
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2025,
+      "expected": 9389.45,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 2522.15,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 313,
+          "held": 5,
+          "target": 83,
+          "months": {
+            "1": 6,
+            "2": 7,
+            "3": 7,
+            "4": 7,
+            "5": 7,
+            "6": 7,
+            "7": 7,
+            "8": 7,
+            "9": 7,
+            "10": 7,
+            "11": 7,
+            "12": 7
+          },
+          "pages": 145
+        },
+        "gb-evening-standard": {
+          "expected": 244.0,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 488,
+          "held": 7,
+          "target": 8,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 2
+        },
+        "gb-conversation-uk": {
+          "expected": 2132.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 4100,
+          "held": 1,
+          "target": 70,
+          "months": {
+            "1": 69,
+            "12": 1
+          },
+          "pages": 133
+        },
+        "gb-capx": {
+          "expected": 823.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 19,
+          "held": 0,
+          "target": 19,
+          "months": {
+            "4": 1,
+            "10": 1,
+            "12": 17
+          },
+          "pages": 19
+        },
+        "gb-spiked": {
+          "expected": 717.08,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1379,
+          "held": 0,
+          "target": 23,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2,
+            "12": 2
+          },
+          "pages": 45
+        },
+        "gb-labourlist": {
+          "expected": 356.33,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1069,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 36
+        },
+        "gb-walesonline": {
+          "expected": 43.16,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 83,
+          "held": 0,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 2
+        },
+        "gb-conservativehome": {
+          "expected": 1193.4,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 2295,
+          "held": 0,
+          "target": 39,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 4,
+            "7": 3,
+            "8": 3,
+            "9": 3,
+            "10": 3,
+            "11": 3,
+            "12": 4
+          },
+          "pages": 75
+        },
+        "gb-politicalbetting": {
+          "expected": 331.76,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 638,
+          "held": 0,
+          "target": 11,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 22
+        },
+        "gb-slugger-otoole": {
+          "expected": 447.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 861,
+          "held": 0,
+          "target": 15,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 2
+          },
+          "pages": 29
+        },
+        "gb-left-foot-forward": {
+          "expected": 349.0,
+          "loss": 0.0,
+          "yield_rate": 0.2,
+          "candidates": 1743,
+          "held": 0,
+          "target": 11,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1,
+            "12": 1
+          },
+          "pages": 55
+        },
+        "gb-bella-caledonia": {
+          "expected": 229.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 442,
+          "held": 0,
+          "target": 8,
+          "months": {
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "8": 1,
+            "9": 1,
+            "12": 1
+          },
+          "pages": 16
+        }
+      }
+    },
+    {
+      "country": "GB",
+      "year": 2026,
+      "expected": 6862.95,
+      "target": 300,
+      "uncapped": 300,
+      "cap_exempt": false,
+      "thin": false,
+      "sources": {
+        "gb-guardian-website": {
+          "expected": 2040.23,
+          "loss": 0.46153846153846156,
+          "yield_rate": 0.5385,
+          "candidates": 311,
+          "held": 6,
+          "target": 89,
+          "months": {
+            "1": 8,
+            "2": 8,
+            "3": 8,
+            "4": 8,
+            "5": 8,
+            "6": 9,
+            "7": 8,
+            "8": 8,
+            "9": 8,
+            "10": 8,
+            "11": 8
+          },
+          "pages": 155
+        },
+        "gb-evening-standard": {
+          "expected": 66.0,
+          "loss": 0.5,
+          "yield_rate": 0.5,
+          "candidates": 132,
+          "held": 1,
+          "target": 3,
+          "months": {
+            "2": 1,
+            "4": 1,
+            "6": 1
+          },
+          "pages": 4
+        },
+        "gb-conversation-uk": {
+          "expected": 1807.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 3475,
+          "held": 12,
+          "target": 79,
+          "months": {
+            "1": 67,
+            "2": 1,
+            "3": 1,
+            "5": 2,
+            "6": 1,
+            "7": 1,
+            "8": 2,
+            "9": 1,
+            "10": 1,
+            "11": 2
+          },
+          "pages": 129
+        },
+        "gb-capx": {
+          "expected": 4.0,
+          "loss": 0.0,
+          "yield_rate": 1.0,
+          "candidates": 2837,
+          "held": 3,
+          "target": 0,
+          "months": {},
+          "pages": 0
+        },
+        "gb-spiked": {
+          "expected": 632.84,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1217,
+          "held": 3,
+          "target": 28,
+          "months": {
+            "1": 2,
+            "2": 3,
+            "3": 3,
+            "4": 3,
+            "5": 3,
+            "6": 3,
+            "7": 2,
+            "8": 2,
+            "9": 3,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 49
+        },
+        "gb-labourlist": {
+          "expected": 470.0,
+          "loss": 0.6666666666666667,
+          "yield_rate": 0.3333,
+          "candidates": 1410,
+          "held": 0,
+          "target": 21,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 2,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 2,
+            "8": 2,
+            "9": 2,
+            "10": 2,
+            "11": 2
+          },
+          "pages": 63
+        },
+        "gb-walesonline": {
+          "expected": 27.04,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 52,
+          "held": 3,
+          "target": 1,
+          "months": {
+            "6": 1
+          },
+          "pages": 0
+        },
+        "gb-conservativehome": {
+          "expected": 967.72,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 1861,
+          "held": 0,
+          "target": 42,
+          "months": {
+            "1": 3,
+            "2": 4,
+            "3": 4,
+            "4": 4,
+            "5": 4,
+            "6": 4,
+            "7": 4,
+            "8": 4,
+            "9": 4,
+            "10": 3,
+            "11": 4
+          },
+          "pages": 81
+        },
+        "gb-politicalbetting": {
+          "expected": 318.24,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 612,
+          "held": 0,
+          "target": 14,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 1,
+            "6": 2,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1
+          },
+          "pages": 27
+        },
+        "gb-slugger-otoole": {
+          "expected": 269.88,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 519,
+          "held": 0,
+          "target": 12,
+          "months": {
+            "1": 1,
+            "2": 2,
+            "3": 1,
+            "4": 2,
+            "5": 2,
+            "6": 2,
+            "7": 1,
+            "8": 1
+          },
+          "pages": 24
+        },
+        "gb-bella-caledonia": {
+          "expected": 260.0,
+          "loss": 0.48,
+          "yield_rate": 0.52,
+          "candidates": 500,
+          "held": 0,
+          "target": 11,
+          "months": {
+            "1": 1,
+            "2": 1,
+            "3": 1,
+            "4": 1,
+            "5": 1,
+            "6": 1,
+            "7": 1,
+            "8": 1,
+            "9": 1,
+            "10": 1,
+            "11": 1
+          },
+          "pages": 22
+        }
+      }
+    }
+  ],
+  "groups": [
+    {
+      "sources": [
+        "gb-guardian-website"
+      ],
+      "pages": 4211,
+      "seconds": 21055.0
+    },
+    {
+      "sources": [
+        "gb-evening-standard"
+      ],
+      "pages": 164,
+      "seconds": 820.0
+    },
+    {
+      "sources": [
+        "gb-conversation-uk"
+      ],
+      "pages": 1535,
+      "seconds": 7675.0
+    },
+    {
+      "sources": [
+        "gb-capx"
+      ],
+      "pages": 30,
+      "seconds": 300.0
+    },
+    {
+      "sources": [
+        "gb-spiked"
+      ],
+      "pages": 1001,
+      "seconds": 5005.0
+    },
+    {
+      "sources": [
+        "gb-labourlist"
+      ],
+      "pages": 1143,
+      "seconds": 11430.0
+    },
+    {
+      "sources": [
+        "gb-walesonline"
+      ],
+      "pages": 68,
+      "seconds": 680.0
+    },
+    {
+      "sources": [
+        "gb-conservativehome"
+      ],
+      "pages": 1966,
+      "seconds": 9830.0
+    },
+    {
+      "sources": [
+        "gb-politicalbetting"
+      ],
+      "pages": 838,
+      "seconds": 4190.0
+    },
+    {
+      "sources": [
+        "gb-slugger-otoole"
+      ],
+      "pages": 1568,
+      "seconds": 7840.0
+    },
+    {
+      "sources": [
+        "gb-left-foot-forward"
+      ],
+      "pages": 113,
+      "seconds": 565.0
+    },
+    {
+      "sources": [
+        "gb-bella-caledonia"
+      ],
+      "pages": 291,
+      "seconds": 1455.0
+    },
+    {
+      "sources": [
+        "gr-tovima-website"
+      ],
+      "pages": 1660,
+      "seconds": 8300.0
+    },
+    {
+      "sources": [
+        "gr-tanea-website"
+      ],
+      "pages": 2665,
+      "seconds": 13325.0
+    },
+    {
+      "sources": [
+        "gr-efsyn-website"
+      ],
+      "pages": 45,
+      "seconds": 225.0
+    },
+    {
+      "sources": [
+        "gr-rizospastis-website"
+      ],
+      "pages": 1167,
+      "seconds": 5835.0
+    },
+    {
+      "sources": [
+        "gr-eleftherostypos"
+      ],
+      "pages": 21,
+      "seconds": 105.0
+    },
+    {
+      "sources": [
+        "gr-capital"
+      ],
+      "pages": 944,
+      "seconds": 4720.0
+    },
+    {
+      "sources": [
+        "gr-huffpost-gr"
+      ],
+      "pages": 5,
+      "seconds": 25.0
+    },
+    {
+      "sources": [
+        "gr-dimokratia"
+      ],
+      "pages": 63,
+      "seconds": 630.0
+    },
+    {
+      "sources": [
+        "gr-estia"
+      ],
+      "pages": 47,
+      "seconds": 235.0
+    },
+    {
+      "sources": [
+        "gr-ot"
+      ],
+      "pages": 215,
+      "seconds": 1075.0
+    },
+    {
+      "sources": [
+        "gr-liberal"
+      ],
+      "pages": 83,
+      "seconds": 415.0
+    },
+    {
+      "sources": [
+        "gr-eleftheria-larissa"
+      ],
+      "pages": 4,
+      "seconds": 20.0
+    },
+    {
+      "sources": [
+        "gr-haniotika-nea"
+      ],
+      "pages": 22,
+      "seconds": 110.0
+    }
+  ],
+  "pages": 19869,
+  "archive_seconds": 19870.0,
+  "hours": 11.37
+}
