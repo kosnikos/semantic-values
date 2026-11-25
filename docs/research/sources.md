@@ -202,12 +202,12 @@ through `IndexedFetcher`, so those pages count toward the pool.
 | `gr-haniotika-nea` | crawl (`opaque_urls`, genre from the page's section) | Συνεργασίες and Σχόλια (opinion), Επιστολές (letters); all else wrong genre | 2009 (observed, oldest sitemap) | 2009-2012: unknown share of ~10,000 posts a year | 2/3 opinion (2010); the third is local news, rejected as intended |
 | `gr-athensvoice` (existing) | open, no crawl | before ~2015 columns sit in `/stiles/archive/` with news; page section "Αρχείο" | 2009 (observed) | not countable as opinion | 1 page read (news, section Αρχείο) |
 | `gr-thepressproject` (existing) | open, no crawl | old posts are `article_type` tpp-legacy, no section | 2009 (observed) | not countable as opinion | 1 page read (tpp-legacy) |
-| `gr-imerisia` | open, no crawl | sitemap starts 2020 (site relaunch) | 2020 (observed) | none | not run |
-| `gr-voria` | open, no crawl | no sitemap; paginated section listing only | unknown | not countable | not run |
-| `gr-topontiki` | open, no crawl | sitemaps hold the last 5 days only; no section in URLs | unknown | not countable | not run |
-| `gr-real-news` | open, no crawl | only news/page/local sitemaps; Crawl-delay 10 | unknown | not countable | not run |
-| `gr-neakriti` | open, no crawl | only "latest" sitemaps | unknown | not countable | not run |
-| `gr-kerkyrapress` | open, no crawl | robots.txt unreachable (connection error) | unknown | n/a | not run |
+| `gr-imerisia` | open, no crawl | `copyright_boilerplate` (terms read); sitemap starts 2020 (site relaunch) | 2020 (observed) | none | not run |
+| `gr-voria` | excluded (fix round 1) | no terms page found, so not assessed; also no sitemap, paginated section listing only | unknown | not countable | not run |
+| `gr-topontiki` | open, no crawl | `copyright_boilerplate` (terms read); sitemaps hold the last 5 days only; no section in URLs | unknown | not countable | not run |
+| `gr-real-news` | open, no crawl | `copyright_boilerplate` (terms read); only news/page/local sitemaps; Crawl-delay 10 | unknown | not countable | not run |
+| `gr-neakriti` | open, no crawl | `copyright_boilerplate` (terms read); only "latest" sitemaps | unknown | not countable | not run |
+| `gr-kerkyrapress` | excluded (fix round 1) | robots.txt unreachable (connection error), terms not read | unknown | n/a | not run |
 | `gr-ependytis` | excluded | no site (7-byte home page, robots 404) | unknown | n/a | not run |
 | `gr-eleftherotypia-enet` | excluded | enet.gr is a placeholder page; the archive is offline | unknown | n/a | not run |
 | `gr-epohi` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
@@ -216,8 +216,9 @@ through `IndexedFetcher`, so those pages count toward the pool.
 The other followed-up rows (Protagon 2009, LiFO, Avgi, in.gr, Proto Thema, Naftemporiki,
 Makedonia 2011, Documento 2016, CNN Greece 2015) have no route to 2005-2012 that depth can
 count; their notes say why. Protagon's hand-written adapter (dates from the page body) was not
-built: it starts in 2009, and 2009-2012 already have enough sources. The four excluded rows have
-access `restricted`, as `gr-agelioforos` does.
+built: it starts in 2009, and 2009-2012 already have enough sources. The six excluded rows have
+access `restricted`, as `gr-agelioforos` does (Voria and Kerkyra Press because their terms
+could not be read).
 
 Free, open GR sources with about 60 or more opinion URLs a year that depth can count
 (sitemaps or a day listing), 2005-2012, after this task:

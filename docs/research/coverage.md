@@ -16,7 +16,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 39 |
+| GR | 1 | 1 | 3 | 37 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
 | GB | 0 | 1 | 10 | 32 |
@@ -35,7 +35,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 37 |
+| GR | 1 | 1 | 3 | 35 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
 | GB | 0 | 1 | 9 | 31 |
@@ -134,16 +134,16 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gr-kreport: llm_api_allowed
 - gr-eleftheria-larissa: llm_api_allowed, tdm_opt_out
 - gr-haniotika-nea: llm_api_allowed
-- gr-imerisia: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-imerisia: llm_api_allowed, per_text_publish_allowed
 - gr-voria: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kerkyrapress: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-ependytis: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
-- gr-topontiki: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
-- gr-real-news: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-topontiki: llm_api_allowed, per_text_publish_allowed
+- gr-real-news: llm_api_allowed, per_text_publish_allowed
 - gr-eleftherotypia-enet: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-epohi: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-patris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
-- gr-neakriti: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-neakriti: llm_api_allowed, per_text_publish_allowed
 - fr-gallica-presse: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - fr-retronews: per_text_publish_allowed
 - fr-lemonde-website: llm_api_allowed, per_text_publish_allowed

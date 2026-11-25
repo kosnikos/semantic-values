@@ -55,6 +55,23 @@ def test_tovima_parse() -> None:
     assert tovima.genre_of("https://www.tovima.gr/2025/03/04/politics/x/") == NOT_SAMPLED
 
 
+def test_tovima_bulk_import_of_2008_11_24_25_is_out_of_scope() -> None:
+    # The pre-relaunch archive was imported on 2008-11-24/25: those URLs and pages carry the
+    # import date, not the publication date, so they are never sampled or dated.
+    adapter = ADAPTERS["gr-tovima-website"]
+    html = page("tovima_article.html")
+    with pytest.raises(OutOfScope):
+        adapter.parse("https://www.tovima.gr/2008/11/25/opinions/proto-arthro/", html)
+    imported = html.replace("2025-03-04", "2008-11-24")
+    assert "2008-11-24" in imported
+    with pytest.raises(OutOfScope):
+        adapter.parse("https://www.tovima.gr/2025/03/04/opinions/proto-arthro/", imported)
+    # the day after the import is an ordinary date
+    later = html.replace("2025-03-04", "2008-11-26")
+    url = "https://www.tovima.gr/2008/11/26/opinions/proto-arthro/"
+    assert adapter.parse(url, later).date == date(2008, 11, 26)
+
+
 def test_tovima_listing() -> None:
     assert tovima.page_items(soup(page("tovima_listing.html"))) == [
         ("https://www.tovima.gr/2025/03/04/opinions/proto-arthro/", date(2025, 3, 4)),

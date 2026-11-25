@@ -6,7 +6,7 @@ from datetime import date
 
 from bs4 import BeautifulSoup
 
-from semval.sampling.article import NOT_SAMPLED, Genre, NotSampled, ParsedArticle
+from semval.sampling.article import NOT_SAMPLED, Genre, NotSampled, OutOfScope, ParsedArticle
 from semval.sampling.fetch import PoliteFetcher
 from semval.sampling.jsonld import find_typed
 from semval.sampling.listing import Item, paged_spread
@@ -18,6 +18,10 @@ N_PAGES = 8
 _SECTION = re.compile(r"^https://www\.tovima\.gr/(?:\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/")
 _GENRES = {"opinions": Genre.OPINION, "stiles": Genre.COLUMNS}
 _DROP = ".whsk_parent__div, .google-preferred-source, script, style"
+# The pre-relaunch archive was bulk-imported on these days: its URLs and pages carry the
+# import date, not the publication date (registry notes, Task 8c).
+IMPORT_DAYS = frozenset({date(2008, 11, 24), date(2008, 11, 25)})
+_IMPORT_PATH = re.compile(r"/2008/11/2[45]/")
 
 
 def genre_of(url: str) -> Genre | NotSampled:
@@ -51,9 +55,12 @@ class ToVima:
     def parse(self, url: str, html: str) -> ParsedArticle:
         page = soup(html)
         art = find_typed(html, {"NewsArticle", "OpinionNewsArticle", "Article"}) or {}
+        day = iso_date(art.get("datePublished")) or url_date(url)
+        if _IMPORT_PATH.search(url) or day in IMPORT_DAYS:
+            raise OutOfScope(f"bulk-imported archive page, real date unknown: {url}")
         return ParsedArticle(
             title=clean(str(art.get("headline") or text_of(page, "h1") or "")),
-            date=iso_date(art.get("datePublished")) or url_date(url),
+            date=day,
             genre=genre_of(url),
             text=paragraphs(page.select_one("div.post-body.main-content"), drop=_DROP),
         )

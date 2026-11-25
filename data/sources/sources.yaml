@@ -4268,15 +4268,16 @@
   languages: [el]
   genres: [opinion, news]
   access_method: scrape
-  licence: not read (no route to 2005-2012)
-  tdm_opt_out: "unknown"
-  restriction_scope: unknown
+  licence: imerisia.gr Όροι χρήσης (no reproduction or commercial use without written permission)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: "Drupal sitemap: 68 pages; page 1 = 2020-2021 (23 /opinions/ URLs in 2,000)"
   verified_on: 2026-11-25
   evidence_urls:
+    - https://www.imerisia.gr/oroi-hrisis
     - https://www.imerisia.gr/robots.txt
     - https://www.imerisia.gr/sitemap.xml
     - https://www.imerisia.gr/sitemap.xml?page=1
@@ -4285,15 +4286,24 @@
     tdmrep.json (404). Opinion under /opinions/ID_slug. The Drupal sitemap's 68 pages run
     oldest first: page 1 holds 2020-2021 URLs with article IDs from 572, page 68 is
     Oct-Nov 2026. The site was relaunched about 2020 and older articles are not in the
-    sitemap, so it cannot reach 2005-2012. Terms not read. Open, no crawl config (out of
+    sitemap, so it cannot reach 2005-2012. Open, no crawl config (out of
     the 2005-2012 target; a config for 2020 on would be a separate task).
+    Fix round 1 (2026-11-25): terms read (/oroi-hrisis, through PoliteFetcher).
+    "ΑΠΑΓΟΡΕΥΣΗ ΑΝΑΔΗΜΟΣΙΕΥΣΗΣ": "η αντιγραφή για εμπορικούς σκοπούς, τροποποίηση ή
+    αναπαραγωγή ... ή η ενσωμάτωση σε άλλες ιστοσελίδες, των συστημάτων ηλεκτρονικής
+    ανάκτησης, απαγορεύεται"; any reproduction or other use "επιτρέπεται μόνο κατόπιν
+    προηγούμενης γραπτής άδειας". No TDM, robot, scraping or AI clause, so
+    copyright_boilerplate (the "electronic retrieval systems" wording is read like
+    Capital's database-building ban: an owner question, not re-opened here). One
+    /opinions/ article (2026) fetched through IndexedFetcher: no isAccessibleForFree
+    flag and no subscription or paywall markers, so access stays free.
 
 - id: gr-voria
   name: Voria.gr (Thessaloniki; online heir of Typos tis Thessalonikis)
   country: GR
   source_type: newspaper_archive
   url: https://www.voria.gr/article/section/apopsi
-  access: free
+  access: restricted
   year_start: 2026
   year_start_basis: unknown
   year_end: null
@@ -4316,15 +4326,20 @@
     Thessaloniki economic e-paper. robots.txt allows our UA, no Sitemap line, no
     Crawl-delay; /sitemap.xml is 404; no tdmrep.json (404). Opinion is the section listing
     /article/section/apopsi (paginated). With no sitemap and no day listing, depth cannot
-    count it (a paginated-only listing is not countable), so open, no crawl config.
-    year_start 2026 placeholder (no article fetched). Terms not read.
+    count it (a paginated-only listing is not countable), so no crawl config.
+    year_start 2026 placeholder (no article fetched).
+    Fix round 1 (2026-11-25): no terms page found (none linked from the home page; a web
+    search found none), so its terms could not be assessed; access set to restricted
+    (not usable) until they are read, so coverage does not count it as open. One
+    article-section page fetched through IndexedFetcher showed no isAccessibleForFree
+    flag and no paywall markers.
 
 - id: gr-kerkyrapress
   name: Kerkyra Press (kerkyrapress.gr, Corfu)
   country: GR
   source_type: newspaper_archive
   url: https://www.kerkyrapress.gr/
-  access: free
+  access: restricted
   year_start: 2026
   year_start_basis: unknown
   year_end: null
@@ -4344,8 +4359,10 @@
     - https://www.kerkyrapress.gr/robots.txt
   notes: >-
     Corfu news site. robots.txt could not be read on 2026-11-25 (connection error, no HTTP
-    answer), so our fetcher treats the host as disallowed and probing stopped. Open in the
-    registry until checked, no crawl config. year_start 2026 placeholder.
+    answer), so our fetcher treats the host as disallowed and probing stopped. No crawl config. year_start 2026 placeholder.
+    Fix round 1 (2026-11-25): with robots.txt unreachable its terms could not be read
+    either; access set to restricted (not usable) until they are, so coverage does not
+    count it as open.
 
 - id: gr-ependytis
   name: Ependytis (ependytis.gr)
@@ -4390,15 +4407,16 @@
   languages: [el]
   genres: [opinion, news]
   access_method: scrape
-  licence: not read (no countable route)
-  tdm_opt_out: "unknown"
-  restriction_scope: unknown
+  licence: topontiki.gr Όροι Χρήσης (all rights reserved; no copying or reproduction)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: "sitemapgk.xml: the last 1,000 posts (5 days)"
   verified_on: 2026-11-25
   evidence_urls:
+    - https://www.topontiki.gr/ori-chrisis
     - https://www.topontiki.gr/robots.txt
     - https://www.topontiki.gr/sitemapgk.xml
     - https://www.topontiki.gr/news.xml
@@ -4407,7 +4425,12 @@
     Sitemap lines sitemapgk.xml and news.xml; no tdmrep.json (404). Both sitemaps are
     recent only (sitemapgk.xml: 1,000 URLs, lastmods 2026-11-19 to 11-24); URLs are
     /YYYY/MM/DD/slug/ with no section, so opinion is not identifiable by URL. No
-    full-history sitemap found, so open, no crawl config. Terms not read.
+    full-history sitemap found, so open, no crawl config.
+    Fix round 1 (2026-11-25): terms read (/ori-chrisis, through PoliteFetcher): "κανένα
+    εξ αυτών δύναται να αποτελέσει εν όλω ή εν μέρει αντικείμενο πώλησης, αντιγραφής,
+    τροποποίησης, αναπαραγωγής, αναδημοσίευσης ή να φορτωθεί"; no TDM, robot, scraping
+    or AI clause, so copyright_boilerplate. One article (2026-11-25) fetched through
+    IndexedFetcher: no isAccessibleForFree flag and no paywall markers, so access free.
 
 - id: gr-real-news
   name: Real News (real.gr)
@@ -4422,15 +4445,16 @@
   languages: [el]
   genres: [opinion, news]
   access_method: scrape
-  licence: not read (no countable route)
-  tdm_opt_out: "unknown"
-  restriction_scope: unknown
+  licence: real.gr Όροι χρήσης (all rights reserved; partial personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: "news sitemap 274 URLs / 2 days"
   verified_on: 2026-11-25
   evidence_urls:
+    - https://www.real.gr/oroi_xrisis/
     - https://www.real.gr/robots.txt
     - https://www.real.gr/sitemap_index.xml
     - https://www.real.gr/news-sitemap.xml
@@ -4438,7 +4462,13 @@
     Sunday paper (since 2008) and news site. robots.txt allows our UA with "Crawl-delay:
     10"; no tdmrep.json (404). sitemap_index.xml lists only page, news and local sitemaps;
     the news sitemap covers 2 days (URLs /<section>/arthro/slug-ID/, news sections). No
-    full-history sitemap, so open, no crawl config. Terms not read.
+    full-history sitemap, so open, no crawl config.
+    Fix round 1 (2026-11-25): terms read (/oroi_xrisis/, through PoliteFetcher):
+    "Απαγορεύεται ρητά η οποιαδήποτε χρήση, αναπαραγωγή, αναδημοσίευση, αντιγραφή,
+    αποθήκευση ... χωρίς την προηγούμενη έγγραφη άδειά της εταιρείας REAL MEDIA Α.Ε.",
+    except storing parts "για αυστηρά προσωπική χρήση"; no TDM, robot, scraping or AI
+    clause, so copyright_boilerplate. One article (2026) fetched through IndexedFetcher:
+    no isAccessibleForFree flag and no paywall markers, so access free.
 
 - id: gr-eleftherotypia-enet
   name: Eleftherotypia archive (enet.gr)
@@ -4541,22 +4571,29 @@
   languages: [el]
   genres: [opinion, news]
   access_method: scrape
-  licence: not read (no countable route)
-  tdm_opt_out: "unknown"
-  restriction_scope: unknown
+  licence: neakriti.gr Όροι χρήσης (KYKLOS AE; all rights reserved; partial personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
   volume_estimate: "googlenews.xml 300 URLs / 2 days"
   verified_on: 2026-11-25
   evidence_urls:
+    - https://www.neakriti.gr/oroi-hrisis
     - https://www.neakriti.gr/robots.txt
     - https://www.neakriti.gr/googlenews.xml
   notes: >-
     Heraklion daily. robots.txt allows our UA (no Crawl-delay) and names only "latest"
     sitemaps (googlenews, latest-categories, -tags, -authors, -pages); /sitemap.xml is 404;
     no tdmrep.json (404). URLs are /<section>/ID_slug; the news sitemap's 300 URLs (2 days)
-    are news sections. No full-history sitemap, so open, no crawl config. Terms not read.
+    are news sections. No full-history sitemap, so open, no crawl config.
+    Fix round 1 (2026-11-25): terms read (/oroi-hrisis, through PoliteFetcher):
+    "απαγορεύεται ρητά η αναπαραγωγή, αναδημοσίευση, αντιγραφή, αποθήκευση ... χωρίς τη
+    ρητή προηγούμενη έγγραφη συναίνεση της Δικαιούχου", except storing parts "για
+    αυστηρά προσωπική χρήση"; no TDM, robot, scraping or AI clause, so
+    copyright_boilerplate. One article (2026) fetched through IndexedFetcher: no
+    isAccessibleForFree flag and no paywall markers, so access free.
 
 # ---------------------------------------------------------------- FR
 
