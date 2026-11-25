@@ -264,6 +264,21 @@ machine-readable article date for the generic parse; the header shows it, and th
 sub-listings link `?pg=N`, but every such page is page 1, the cards show no date, and the
 pieces sit under news paths with a news `articleSection`, so it stays without a crawl config.
 
+### Athens Voice retried (Task 8i, 2026-11-25)
+
+Still no crawl config, but a usable listing was found. The article pages carry no genre: a
+2026 opinion piece and an Edito column page both show the news section in the JSON-LD
+`articleSection`, the breadcrumb, the category label and the ad context (`article_type`
+"simplearticle", as for news), so the undated article sitemaps cannot be used with
+`opaque_urls` in any year. robots.txt lists a `TaxonomyColumns` sitemap (about 99 columns,
+`/stiles/<column>/`), and those column listings page with `?pg=N` (the `/apopseis/` ones do
+not): dated cards, newest first; `/stiles/edito/` (the publisher's editorial) reaches
+2008-10 on its last page (`?pg=40`, about 20 a year). Contributor pages page too but mix a
+writer's columns with interviews and travel pieces, and print-issue pages list articles by
+news section only. Because only the listing knows a piece is a column, using it needs a
+listing-carried genre in the pipeline (recorded at discovery, kept to the pool parse); that
+is left for a later task. Requests: 25 to www.athensvoice.gr (cap 30).
+
 ## GB
 
 **2005–now.** The UK has the most text but the strictest terms. The Guardian's free Open
@@ -645,6 +660,71 @@ URLs that depth can find; `~` = few, `?` = expected but not seen):
 | 2021 | the same five, Premier Christianity | 6 |
 | 2022-2024 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, Ekklesia? | 5 (+1?) |
 | 2025-2026 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity | 5 |
+
+### More UK magazines (Task 8i, 2026-11-25)
+
+The 14 open but unconfigured rows of Task 8e were revisited, and 12 new candidates were
+assessed (culture and arts, music, science, ideas, a Black British weekly, a student paper and
+a Christian news site). Method as in Task 8e (robots.txt for our user-agent, `tdmrep.json`,
+`tdm-reservation` meta, sitemaps through `PoliteFetcher`, terms via WebFetch, a page check
+through `IndexedFetcher`). No host had a `tdmrep.json` reservation or `tdm-reservation` meta.
+None of the new hosts belongs to a group whose terms were read before.
+
+`crawl:` gained `date_fallbacks` (opt-in per source): when a page has no article date, take
+the Yoast JSON-LD `WebPage` `datePublished` (`webpage`) or the page's first `<time datetime>`
+(`time`). The White Review has a hand-written adapter for its interview text.
+
+| Source | Decision | Discovery (`sampled_child`?) | Genre marker | Earliest pool-genre year (basis) | Volume per year (rough) | 3-page check (IndexedFetcher) |
+|---|---|---|---|---|---|---|
+| `gb-the-white-review` | `crawl:` + adapter (WebPage date, article-content text) | sitemap: one feature sitemap, undated, not a series (one sampled date for all) | slug: `interview-`, roundtable (interview), `editorial` (editorial), prize and books-of-the-year out, the rest essays (opinion) | 2011 (observed: a 2011-06 page date) | ~40 | 3/3 ok: essay 2013, interview 2015, editorial 2022 |
+| `gb-the-voice` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-18; URL dates | path: `/opinion/`, `/opinion/comment/`, Black British Voices opinion and interviews, `/lifestyle/interview/`, entertainment `interview-` slugs | 2019 (observed: the post sitemaps start in 2019; 34 older URLs) | ~100 | 3/3 ok: opinion 2019, 2026; interview 2019 |
+| `gb-loud-and-quiet` | `crawl:` (generic, WebPage date) | sitemap: one interview sitemap (706), undated, not a series (one sampled date for all) | post type `/interview/` | 2016 (observed: a 2016-06 interview) | ~70 | 3/3 ok: interview 2016, 2019, 2024 |
+| `gb-studio-international` | `crawl:` (generic, `<time>` date) | sitemap: 3 WordPress post sitemaps, undated (`sampled_child`, series by number) | slug `-interview` only (older interviews without it are missed) | 2014 (observed); site from 2001 or before | ~30-40 interviews | 4/4 ok: interview 2014, 2014, 2025, 2026 |
+| `gb-chemistry-world` | open, no crawl (`tdm_all` to be safe) | yearly sitemaps 2003-2026 | path `/opinion/` | 2004 (observed) | 35-180 | 3/3 not free (`isAccessibleForFree: false`, 2004, 2010, 2025) |
+| `gb-red-pepper` | open, no crawl | one post sitemap (763, 2023 relaunch) | none: topic `articleSection`; type taxonomy not on the page | 2014 (observed page date) | n/a | 2 pages read, no genre marker |
+| `gb-3am-magazine` | open, no crawl | 4 WordPress post sitemaps | none on the page; date as plain text only | 2005 (observed page date) | n/a | 2 pages read; generic parse finds no date |
+| `gb-physics-world` | open, no crawl | none (no Sitemap line) | n/a | unknown | n/a | not run: `Crawl-delay: 600` |
+| `gb-varsity` | open, no crawl (`ai_training_only`) | none (no sitemap) | `/comment` section | 1947 (unknown) | n/a | not run |
+| `gb-christian-today` | open, no crawl | sitemap of the newest 50 URLs only | n/a | unknown | n/a | not run |
+| `gb-louder-than-war` | open, no crawl | sitemap answered 403 | n/a | 2010 (unknown) | n/a | not run |
+| `gb-gigwise` | excluded | n/a | the domain now serves unrelated posts (sitemaps from 2023) | n/a | n/a | not run |
+| `gb-musicomh` | excluded | n/a | home page and sitemap answer 403 to our UA | n/a | n/a | not run |
+
+Of the Task 8e rows only The White Review became configurable (its slugs name the genre);
+the other 13 stay as they were (notes say why: no sitemap, topic-only sections, a mixed
+`/features/`, paywall, or not followed up).
+
+Terms: Varsity and Gigwise have personal, non-commercial-use terms with no TDM or AI clause;
+Varsity's robots.txt sets Content-Signal `ai-train=no` (`ai_training_only`). Chemistry
+World's terms allow one personal copy; the RSC reserves TDM rights for its publications
+(recorded `tdm_all`, open in GB under s.29A(5)). The Voice, Loud and Quiet, Studio
+International, Red Pepper, 3:AM and Christian Today link no terms page (`unknown`).
+
+Dating: The Voice's URLs carry the date. Studio International's three numbered post
+sitemaps are dated by sampled pieces (`sampled_child`, midpoints of the series). The White
+Review and Loud and Quiet each have a single undated sitemap, which depth dates by one
+sampled piece, so all their URLs fall in that one year until their pages are fetched; the
+pool plan will find few candidates for their other years (the page's own date still decides
+each piece's year).
+
+UK lifestyle, culture and magazine sources with a crawl config after Task 8i, by year (`~` =
+few, `?` = expected but not seen):
+
+| Years | Sources | Count |
+|---|---|---|
+| 2005 | none | 0 |
+| 2006 | Ekklesia | 1 |
+| 2007 | Ekklesia, The Line of Best Fit, New Humanist | 3 |
+| 2008-2010 | + The Quietus | 4 |
+| 2011-2012 | + The White Review | 5 |
+| 2013 | + Little White Lies | 6 |
+| 2014-2015 | + Studio International | 7 |
+| 2016-2018 | + Loud and Quiet, Premier Christianity~ | 8 (+1~) |
+| 2019-2020 | + The Voice | 9 (+1~) |
+| 2021 | the same nine, Premier Christianity | 10 |
+| 2022-2024 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, The White Review, Studio International, Loud and Quiet, The Voice, Ekklesia? | 9 (+1?) |
+| 2025 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, Studio International, Loud and Quiet, The Voice | 8 |
+| 2026 | the same, without Loud and Quiet? (its interview sitemap ends 2025-12) | 7 (+1?) |
 
 ## FR
 

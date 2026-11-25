@@ -19,7 +19,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | GR | 1 | 1 | 4 | 38 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
-| GB | 0 | 1 | 12 | 51 |
+| GB | 1 | 3 | 16 | 60 |
 
 ## Usable and not opted out
 
@@ -38,7 +38,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | GR | 1 | 1 | 4 | 36 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
-| GB | 0 | 1 | 11 | 50 |
+| GB | 1 | 3 | 15 | 59 |
 
 ## Open questions
 
@@ -118,6 +118,18 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-the-ecologist: llm_api_allowed, per_text_publish_allowed
 - gb-the-oldie: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gb-wales-arts-review: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-chemistry-world: llm_api_allowed, tdm_opt_out
+- gb-the-voice: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-loud-and-quiet: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-studio-international: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-red-pepper: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-3am-magazine: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-physics-world: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-varsity: llm_api_allowed
+- gb-christian-today: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-gigwise: llm_api_allowed
+- gb-musicomh: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gb-louder-than-war: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-nlg-efimeris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-kathimerini-historical-archive: llm_api_allowed, per_text_publish_allowed, restriction_scope
 - gr-tovima-website: llm_api_allowed, per_text_publish_allowed, tdm_opt_out

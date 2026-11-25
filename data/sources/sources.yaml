@@ -2974,6 +2974,10 @@
     ("Current Affairs", "Politics", "UK"; "Community", "Culture", "TV"), so comment pieces
     and interviews cannot be told from news by URL or section: no crawl config (needs a
     hand-written adapter or a listing). Two pages read (2006, 2014) were news, free.
+    Task 8i (2026-11-25): revisited, still not configured. Comment pieces are marked only in
+    the title ("Comment: ...") and the articleSection holds topics, so an opaque crawl would
+    fetch about 107,000 posts for a small opinion share (a title-prefix adapter could tell
+    them; not built).
 
 - id: gb-clash
   name: Clash (clashmusic.com)
@@ -3012,6 +3016,9 @@
     articleSection is just "Features": an interview cannot be told from a list by URL or
     section, so no crawl config. Two /features/ pages read (2008, 2012) were free.
     year_start 2008 = oldest page read (the sitemap's 1988 lastmod is a bad date).
+    Task 8i (2026-11-25): revisited, still not configured: the page's articleSection is
+    "Features" for interviews and lists alike, so neither URL nor page tells an interview
+    (Crawl-delay 20 also makes opaque fetching slow).
 
 - id: gb-huck
   name: Huck (huckmag.com)
@@ -3048,6 +3055,8 @@
     so the URL gives no genre: no crawl config (needs a listing adapter or a page check).
     year_start 2023 = oldest lastmod in the oldest article sitemap (a re-index date); the
     archive start was not established.
+    Task 8i (2026-11-25): revisited, not followed up: every piece is /article/<slug> and the
+    genre is grouped only on the /topic/interview hub; the sitemaps reach 2023 only.
 
 - id: gb-dazed
   name: Dazed (dazeddigital.com)
@@ -3084,6 +3093,8 @@
     life-culture, music, beauty: opinion and interviews are not marked in the URL, so no
     crawl config. Fashion-led (the owner excludes pure fashion titles); not followed up.
     year_start 2004 = oldest day sitemap after two stray 1995/1996 entries.
+    Task 8i (2026-11-25): revisited, not followed up (fashion-led; opinion and interviews
+    not marked in the URL).
 
 - id: gb-stylist
   name: Stylist (stylist.co.uk)
@@ -3123,6 +3134,8 @@
     /people/<columnist>/ and interviews under /people/interviews-and-profiles/ in the
     2010-2011 sitemap only, and no opinion section shows in the 2026 sitemap: no crawl
     config (genre would need the page). Not followed up.
+    Task 8i (2026-11-25): revisited, not followed up (topic sections only; would need a
+    page-genre check on 108 undated sitemaps).
 
 - id: gb-cosmopolitan-uk
   name: Cosmopolitan UK (cosmopolitan.com/uk, Hearst UK)
@@ -3156,6 +3169,8 @@
     sitemaps; article URLs (/uk/<section>/a<id>/<slug>/) name topics, not genre. Not
     followed up: no opinion section seen, and the Hearst women's titles were judged service
     journalism in Task 4a. year_start 2026 = newest index date only (archive not read).
+    Task 8i (2026-11-25): revisited, not followed up (service journalism; no opinion
+    section).
 
 - id: gb-gq-uk
   name: British GQ (gq-magazine.co.uk, Condé Nast)
@@ -3187,6 +3202,8 @@
     by the site. robots.txt blocks cohere-ai and Scrapy, allows our UA; no tdmrep.json (404).
     The sitemap index lists monthly sitemaps from 2021-12 only, so the archive it exposes
     starts in 2021. Not followed up (no pre-2021 reach; genre not checked).
+    Task 8i (2026-11-25): revisited, not followed up (archive reaches 2021 only; terms
+    unread).
 
 - id: gb-grazia
   name: Grazia UK (graziadaily.co.uk, Bauer)
@@ -3221,6 +3238,8 @@
     /<section>/<sub>/<slug>/ with sections life, fashion, beauty-hair, celebrity: opinion
     pieces sit under /life/ with features and news, so the URL gives no genre: no crawl
     config (would need the page). Oldest sitemap page lastmod 2014-01.
+    Task 8i (2026-11-25): revisited, not followed up (opinion mixed with news and features
+    under /life/; Bauer terms unread).
 
 - id: gb-the-white-review
   name: The White Review (thewhitereview.org)
@@ -3254,6 +3273,31 @@
     interviews share /feature/<slug>/ and the page has only a Yoast WebPage date and a
     "Features" breadcrumb, so the genre is not in the URL or the page metadata; about 40
     pieces a year. No crawl config (small; would need a hand-written genre rule).
+    Task 8i (2026-11-25): configured with a hand-written adapter (whitereview.py). The
+    feature sitemap's slugs name the kind: interview-with-... (181 of 514) and roundtables
+    (interview), editorial-... (editorial), books-of-the-year and prize announcements (not
+    sampled), the rest essays (opinion). The date is the Yoast WebPage datePublished
+    (date_fallbacks: [webpage]); it is the online publication date, so a print interview
+    put online later takes that later date. The adapter reads the text from the
+    div.article-content blocks, because an interview's questions and answers sit outside
+    what a main-text extractor keeps (2,981 of 19,671 chars). The single feature sitemap
+    is undated (lastmod 2017-2024 = the relaunch) and not a numbered series, so depth dates
+    it by one sampled piece; each page's own date decides its year. Check 2026-11-25
+    through IndexedFetcher: 3/3 ok (essay 2013-03-05, interview 2015-02-05, editorial
+    2022-06-09).
+  crawl:
+    sitemaps:
+      - https://www.thewhitereview.org/feature-sitemap.xml
+    include: ['^/feature/[^/]+/?$']
+    genre_rules:
+      - {pattern: '^/feature/(books-of-the-year|white-review-anthology|[^/]*prize)', genre: other}
+      - {pattern: '^/feature/(interview|[^/]*roundtable)', genre: interview}
+      - {pattern: '^/feature/([^/]*-)?editorial', genre: editorial}
+      - {pattern: '^/feature/', genre: opinion}
+    date_fallbacks: [webpage]
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/feature/']
 
 - id: gb-the-skinny
   name: The Skinny (theskinny.co.uk)
@@ -3290,6 +3334,8 @@
     kind: /<section>/interviews/<slug>, /<section>/features/, /<section>/news/. With no
     sitemap, discovery would need the section listings (a hand-written paged adapter): not
     built. year_start from Wikipedia.
+    Task 8i (2026-11-25): revisited, still not configured: no sitemap, so it needs a
+    hand-written paged listing adapter (not built in this task).
 
 - id: gb-lrb
   name: London Review of Books (lrb.co.uk, incl. LRB Blog)
@@ -3323,6 +3369,8 @@
     our UA, has no Sitemap line; no tdmrep.json (404). Most of the archive is for
     subscribers (partial_paywall); the free LRB Blog (since 2007) would need a listing
     adapter (no sitemap). Not followed up.
+    Task 8i (2026-11-25): revisited, still not configured: partial paywall and no sitemap
+    for the free LRB Blog.
 
 - id: gb-the-arts-desk
   name: The Arts Desk (theartsdesk.com)
@@ -3353,6 +3401,8 @@
     which the pool leaves out; some Q&A interviews. No terms page linked; robots.txt (Drupal
     defaults) allows our UA, has no Sitemap line; no tdmrep.json (404). No sitemap, so no
     crawl config; not followed up.
+    Task 8i (2026-11-25): revisited, still not configured: no sitemap; mostly single-work
+    reviews.
 
 - id: gb-londonist
   name: Londonist (londonist.com)
@@ -3383,6 +3433,7 @@
     search assistants); no tdmrep.json (404); no terms page linked. Content is listings,
     guides and what's-on news; no opinion or interview section found, so no crawl config.
     Not followed up.
+    Task 8i (2026-11-25): revisited, still not configured: no opinion or interview section.
 
 - id: gb-the-ecologist
   name: The Ecologist (theecologist.org)
@@ -3418,6 +3469,8 @@
     theecologist.org; robots.txt (Drupal defaults) allows our UA, has no Sitemap line; no
     tdmrep.json (404). URLs are dated (/YYYY/mon/DD/slug), but with no sitemap and no
     opinion marker in the URL, no crawl config. Not followed up.
+    Task 8i (2026-11-25): revisited, still not configured: no sitemap and no opinion marker
+    in the URL.
 
 - id: gb-the-oldie
   name: The Oldie (theoldie.co.uk)
@@ -3474,6 +3527,470 @@
     Excluded: robots.txt and /.well-known/tdmrep.json redirect (302) through a link
     shortener to an unrelated registration page, so the domain no longer serves the magazine
     (access restricted). Welsh arts and essays magazine (2012).
+
+- id: gb-chemistry-world
+  name: Chemistry World (chemistryworld.com, Royal Society of Chemistry)
+  country: GB
+  source_type: magazine
+  url: https://www.chemistryworld.com/opinion
+  access: partial_paywall
+  year_start: 2004
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, columns, letters, news, other]
+  access_method: scrape
+  licence: Chemistry World terms of use (one copy for personal, non-commercial use); the RSC reserves TDM rights for its publications
+  tdm_opt_out: "unknown"
+  restriction_scope: tdm_all
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "yearly sitemaps 2003-2026; /opinion/ 35 of 498 URLs in 2004, 113 of 838 in 2010, 166 of 1,299 in 2017, 180 of 1,051 in 2025"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.chemistryworld.com/terms-of-use
+    - https://www.rsc.org/publishing/product-information/product-catalogue/text-and-data-mining
+    - https://www.chemistryworld.com/robots.txt
+    - https://www.chemistryworld.com/GoogleSiteMapIndex.aspx
+    - https://www.chemistryworld.com/googlesitemap.aspx?year=2004
+    - https://www.chemistryworld.com/googlesitemap.aspx?year=2010
+    - https://www.chemistryworld.com/googlesitemap.aspx?year=2017
+    - https://www.chemistryworld.com/googlesitemap.aspx?year=2025
+  notes: >-
+    The Royal Society of Chemistry's monthly magazine (2004, succeeding Chemistry in
+    Britain), free to read online. Terms of use: "You may browse, download or print out one
+    copy of the material ... for your personal, non-commercial, non-public use", no further
+    copying "without our written consent"; no TDM, scraping or AI clause. The RSC's TDM page
+    "expressly reserves" its TDM rights (DSM Article 4) for its publications; it is not
+    clear that it covers the magazine's website, so recorded as tdm_all to be safe: open in
+    GB under s.29A(5). robots.txt allows our UA, no Crawl-delay (min_delay_s 5); no
+    tdmrep.json (404), no tdm meta on the home page. Same CMS as Premier Christianity
+    (yearly sitemaps googlesitemap.aspx?year=YYYY, story URLs
+    /<section>/<slug>/<id>.article): the section is in the path. /opinion/ holds comment
+    pieces, the regular columns (e.g. Totally synthetic), Flashback (history) and letters;
+    all are mapped to opinion. News, features, careers profiles, podcasts, puzzles and
+    webinars are not sampled. Not configured: all three /opinion/ pages fetched (2004,
+    2010, 2025) declared "isAccessibleForFree": false and were skipped as not free, so the
+    opinion section is behind the site's (registration) wall for us.
+
+- id: gb-the-voice
+  name: The Voice (voice-online.co.uk)
+  country: GB
+  source_type: magazine
+  url: https://www.voice-online.co.uk/section/opinion/
+  access: free
+  year_start: 2019
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, news, other]
+  access_method: scrape
+  licence: no terms page found
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 18 post sitemaps of 1,000 URLs (2019-2026); 34 opinion/interview URLs in the first, 18 of 294 in the newest (2 months)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.voice-online.co.uk/robots.txt
+    - https://www.voice-online.co.uk/sitemap_index.xml
+    - https://www.voice-online.co.uk/post-sitemap.xml
+    - https://www.voice-online.co.uk/post-sitemap18.xml
+    - https://www.voice-online.co.uk/category-sitemap.xml
+  notes: >-
+    Britain's Black weekly newspaper (1982). No terms page was found (scope unknown, open
+    until checked). robots.txt (8 rules) allows our UA and the article paths, no Crawl-delay
+    (min_delay_s 5); no tdmrep.json (404). URLs are /<section>/<sub>/YYYY/MM/DD/slug/, dated
+    by url_date_regex. Kept: /opinion/ and /opinion/comment/ (opinion), Black British Voices
+    opinion (opinion) and interviews, /lifestyle/interview/ (interview); news, sport,
+    entertainment, sponsored and jobs are not sampled. The current site's post sitemaps
+    start in 2019 (925 of the first 1,000 URLs are 2019; 34 older ones, 2011-2018, were
+    carried over), so year_start 2019. Pages: JSON-LD Article with datePublished and
+    articleSection (Comment, Film, ...), full text, no isAccessibleForFree flag. Check
+    2026-11-25 through IndexedFetcher: 3/3 ok (opinion 2019-03-14 and 2026-10-02, interview
+    2019-10-02; 6,633 to 7,541 chars).
+  crawl:
+    sitemaps:
+      - https://www.voice-online.co.uk/sitemap_index.xml
+    sitemap_exclude: ['/(page|post_video|posts_galleries|post_suppl|posts_competitions|posts_polls|post_jobs|category|video_category|suppl_category|author)-sitemap\d*\.xml$']
+    include: ['^/(opinion|black-british-voices/(opinion-black-british-voices|interviews)|lifestyle/interview)/', '^/entertainment/([a-z-]+/)?20\d\d/\d\d/\d\d/interview-']
+    url_date_regex: '/(?P<year>20\d\d)/(?P<month>\d\d)/(?P<day>\d\d)/'
+    genre_rules:
+      - {pattern: '^/(lifestyle/interview|black-british-voices/interviews)/', genre: interview}
+      - {pattern: '^/entertainment/([a-z-]+/)?20\d\d/\d\d/\d\d/interview-', genre: interview}
+      - {pattern: '^/(opinion|black-british-voices/opinion-black-british-voices)/', genre: opinion}
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/opinion/']
+
+- id: gb-loud-and-quiet
+  name: Loud and Quiet (loudandquiet.com)
+  country: GB
+  source_type: magazine
+  url: https://www.loudandquiet.com/interviews/
+  access: free
+  year_start: 2016
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: no terms page found
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "interview sitemap: 706 interviews (2016-2025)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.loudandquiet.com/robots.txt
+    - https://www.loudandquiet.com/sitemap_index.xml
+    - https://www.loudandquiet.com/interview-sitemap.xml
+  notes: >-
+    Free London music magazine (print since 2005). No terms page linked (scope unknown,
+    open until checked). robots.txt allows our UA, no Crawl-delay (min_delay_s 5); no
+    tdmrep.json (404). Interviews are their own post type, /interview/<slug>/, listed in
+    interview-sitemap.xml (706 URLs, lastmod 2016-2025; the 2005-2015 print archive is not
+    online). Reviews, the Listening Post, podcasts, shorts and the members' lounge (for
+    paying members) are not sampled. The single interview sitemap is undated (lastmod is
+    not a publication date) and not a numbered series, so depth dates it by one sampled
+    piece; the page's own date decides each piece's year. Pages: no article-type JSON-LD
+    and no article:published_time; the Yoast WebPage datePublished is the date
+    (date_fallbacks: [webpage]); no isAccessibleForFree flag, and the pages read carried
+    no Steady paywall marker. Check 2026-11-25 through IndexedFetcher: 3/3 interviews ok
+    (2016-06-21, 2019-01-16, 2024-03-13; 5,947 to 8,563 chars).
+  crawl:
+    sitemaps:
+      - https://www.loudandquiet.com/interview-sitemap.xml
+    include: ['^/interview/[^/]+/?$']
+    genre_rules:
+      - {pattern: '^/interview/', genre: interview}
+    date_fallbacks: [webpage]
+    language: en
+    min_delay_s: 5
+    archive_prefixes: ['/interview/']
+
+- id: gb-studio-international
+  name: Studio International (studiointernational.com)
+  country: GB
+  source_type: magazine
+  url: https://www.studiointernational.com/
+  access: free
+  year_start: 2001
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: no terms page found
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "WordPress core sitemaps: 3 post sitemaps (2,000 + 2,000 + 1,118 URLs); 117 and 243 URLs named interview in the first and third"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.studiointernational.com/robots.txt
+    - https://www.studiointernational.com/wp-sitemap.xml
+    - https://www.studiointernational.com/wp-sitemap-posts-post-1.xml
+    - https://www.studiointernational.com/wp-sitemap-posts-post-3.xml
+  notes: >-
+    Art and architecture magazine (founded 1893 in print; online since about 2001). No terms
+    page linked (scope unknown, open until checked). robots.txt (2 rules) allows our UA, no
+    Crawl-delay (min_delay_s 5); no tdmrep.json (404). WordPress core sitemaps: three post
+    sitemaps (2,000, 2,000 and 1,118 URLs), undated (lastmod is the modified date; one post
+    was modified in 2001, so the site holds pieces from 2001 or before). URLs are flat
+    (/<slug>/) and the page names no genre (no JSON-LD, no section), but interview slugs
+    carry the word: /<name>-interview-<...>/ (117 of 2,000 in the first sitemap, 243 of 1,118
+    in the third). Only those are sampled, as interviews; reviews of single shows and books
+    (slug -review-) and features are not. Some older interviews have slugs without the word
+    (e.g. /<artist-name>/) and are missed. The date is the page's only <time datetime>
+    (date_fallbacks: [time]). Check 2026-11-25 through IndexedFetcher: 4/4 interviews
+    parsed (2014-03-11, 2014-11-26, 2025-06-16, 2026-09-10; 892 to 25,879 chars; the
+    892-char one is a video interview with a short transcript).
+  crawl:
+    sitemaps:
+      - https://www.studiointernational.com/wp-sitemap.xml
+    sitemap_exclude: ['wp-sitemap-(posts-page|taxonomies|users)-']
+    include: ['^/[^/]*-interview(-[^/]*)?/?$']
+    genre_rules:
+      - {pattern: '^/[^/]*-interview(-[^/]*)?/?$', genre: interview}
+    date_fallbacks: [time]
+    language: en
+    min_delay_s: 5
+
+- id: gb-red-pepper
+  name: Red Pepper (redpepper.org.uk)
+  country: GB
+  source_type: magazine
+  url: https://www.redpepper.org.uk/
+  access: free
+  year_start: 2023
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, columns, interview, other]
+  access_method: scrape
+  licence: no terms page found
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "one post sitemap of 763 URLs (lastmod 2023-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.redpepper.org.uk/robots.txt
+    - https://www.redpepper.org.uk/sitemap_index.xml
+    - https://www.redpepper.org.uk/post-sitemap.xml
+    - https://www.redpepper.org.uk/type_of_article-sitemap.xml
+  notes: >-
+    Left political and cultural magazine (1995). No terms page linked (About pages only;
+    scope unknown). robots.txt allows our UA, no Crawl-delay; no tdmrep.json (404). Not
+    configured: the 2023 relaunch carried over only 763 posts (one post sitemap, lastmod
+    2023-2026; page dates go back at least to 2014), the URLs are
+    /<topic>/<subtopic>/<slug>/, and the page's JSON-LD articleSection holds topics only
+    (e.g. History, Labour Party, Work and Unions). The site's type taxonomy (feature,
+    interview, column, review; type_of_article-sitemap.xml) is not shown on the page, so a
+    column or interview cannot be told from a review or report. Two pages read (2014, 2021),
+    free, no genre marker.
+
+- id: gb-3am-magazine
+  name: 3:AM Magazine (3ammagazine.com)
+  country: GB
+  source_type: magazine
+  url: https://www.3ammagazine.com/3am/
+  access: free
+  year_start: 2006
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, opinion, other]
+  access_method: scrape
+  licence: no terms page found
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "WordPress core sitemaps: 4 post sitemaps of up to 2,000 URLs (lastmod 2006-2026)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.3ammagazine.com/3am/wp-sitemap.xml
+    - https://www.3ammagazine.com/3am/wp-sitemap-posts-post-1.xml
+    - https://www.3ammagazine.com/3am/wp-sitemap-taxonomies-category-1.xml
+  notes: >-
+    London-based literary magazine (online since 2000): interviews (incl. the philosophy
+    interviews), essays, criticism, fiction and poetry. No robots.txt (404, allow all) and no
+    terms page found (scope unknown); no tdmrep.json (404). WordPress core sitemaps: four post
+    sitemaps of up to 2,000 URLs, URLs /3am/<slug>/. Not configured: the pages have no JSON-LD,
+    no article:published_time and no <time datetime> (the date is plain text in the
+    Elementor post-info, e.g. "March 10, 2007"), and the category (interviews, nonfiction,
+    criticism, fiction, poetry) is not on the page, so neither the date nor the genre can be
+    read by the generic parse; a hand-written adapter (text date, slug or category check)
+    would be needed. Two pages read (2005, 2007), free.
+
+- id: gb-physics-world
+  name: Physics World (physicsworld.com, IOP Publishing)
+  country: GB
+  source_type: magazine
+  url: https://physicsworld.com/
+  access: free
+  year_start: 1988
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, columns, interview, news, other]
+  access_method: scrape
+  licence: not read
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://physicsworld.com/robots.txt
+  notes: >-
+    The Institute of Physics' monthly magazine (1988), with opinion columns and interviews.
+    Not configured: robots.txt sets "Crawl-delay: 600" for all agents (one request every
+    ten minutes) and has no Sitemap line, so even a sitemap read and a three-page check
+    would take about an hour per run; a probe run was still waiting on the delay when this
+    row was written. Terms not read. year_start is the magazine's founding (unknown online
+    reach).
+
+- id: gb-varsity
+  name: Varsity (varsity.co.uk, Cambridge student newspaper)
+  country: GB
+  source_type: magazine
+  url: https://www.varsity.co.uk/comment
+  access: free
+  year_start: 1947
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, interview, news, other]
+  access_method: scrape
+  licence: Varsity Publications Ltd terms of use (personal, non-commercial use)
+  tdm_opt_out: "no"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.varsity.co.uk/terms-of-use
+    - https://www.varsity.co.uk/robots.txt
+    - https://www.varsity.co.uk/sitemap.xml
+  notes: >-
+    Independent Cambridge student newspaper (1947) with a Comment section. Terms: "You may
+    not copy, reproduce, republish, download ... Varsity Online content ... except for your
+    own personal, non-commercial use"; no TDM or AI clause. robots.txt sets
+    "Content-Signal: search=yes,ai-train=no,use=reference" and blocks AI crawlers by name, so
+    ai_training_only; our UA is allowed; no tdmrep.json (404). Not configured: robots.txt
+    has no Sitemap line and /sitemap.xml is 404, so discovery would need the section
+    listings (a hand-written listing adapter). University-based; not followed up.
+
+- id: gb-christian-today
+  name: Christian Today (christiantoday.com)
+  country: GB
+  source_type: magazine
+  url: https://www.christiantoday.com/
+  access: free
+  year_start: 2000
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (About page only linked)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "sitemap.xml: the newest 50 news URLs only"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.christiantoday.com/robots.txt
+    - https://www.christiantoday.com/sitemap.xml
+  notes: >-
+    UK-based Christian news site with comment pieces. robots.txt has no rules and no
+    Sitemap line; tdmrep.json answered 403 (no reservation read); no terms page linked
+    beyond About. Not configured: /sitemap.xml lists only the latest 50 URLs (all /news/,
+    lastmod within a week), so there is no archive sitemap; discovery would need a listing
+    adapter. Not followed up.
+
+- id: gb-gigwise
+  name: Gigwise (gigwise.com)
+  country: GB
+  source_type: magazine
+  url: https://www.gigwise.com/
+  access: restricted
+  year_start: 2023
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [other]
+  access_method: scrape
+  licence: Gigwise terms of service (personal, non-commercial use)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.gigwise.com/terms-of-service/
+    - https://www.gigwise.com/robots.txt
+    - https://www.gigwise.com/sitemap_index.xml
+    - https://www.gigwise.com/post-sitemap.xml
+    - https://www.gigwise.com/category-sitemap.xml
+  notes: >-
+    Excluded: the domain of the former music magazine (2001-) now serves unrelated
+    lifestyle and celebrity-profile posts; its oldest post sitemap starts in 2023-11 and its
+    categories are people and topics (singers by decade, architecture, crafts), so the
+    magazine's interviews and features are not on the site (access restricted, like Wales
+    Arts Review). Terms: "You may view, read, and share the Content ... for personal,
+    non-commercial use"; no TDM or AI clause. robots.txt allows our UA; tdmrep.json 403.
+
+- id: gb-musicomh
+  name: musicOMH (musicomh.com)
+  country: GB
+  source_type: magazine
+  url: https://www.musicomh.com/
+  access: restricted
+  year_start: 1999
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, other]
+  access_method: scrape
+  licence: not read
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.musicomh.com/robots.txt
+  notes: >-
+    Excluded: London music and arts site (1999). robots.txt allows our UA (it blocks
+    anthropic-ai and sets Crawl-delay 20 for some named bots), but the home page,
+    sitemap_index.xml and tdmrep.json all answered 403 to our requests, so the site refuses
+    our crawler (access restricted; not worked around).
+
+- id: gb-louder-than-war
+  name: Louder Than War (louderthanwar.com)
+  country: GB
+  source_type: magazine
+  url: https://louderthanwar.com/
+  access: free
+  year_start: 2010
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [interview, opinion, other]
+  access_method: scrape
+  licence: not read (terms page linked)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://louderthanwar.com/robots.txt
+    - https://louderthanwar.com/sitemap_index.xml
+    - https://louderthanwar.com/terms-and-conditions/
+  notes: >-
+    Manchester music magazine (2010, John Robb). robots.txt allows our UA with
+    "Crawl-delay: 10" (30-60 s for named bots); the home page answered 200, but
+    sitemap_index.xml and tdmrep.json answered 403. Not configured: no readable sitemap, so
+    discovery would need the listings; terms not read.
 
 # ---------------------------------------------------------------- GR
 
@@ -4903,7 +5420,7 @@
   per_text_publish_allowed: "no"
   text_quality: born_digital
   volume_estimate: "810 numbered article sitemaps; news sitemap ~390 URLs / 3 days"
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://www.athensvoice.gr/oroi-hrisis/
     - https://www.athensvoice.gr/robots.txt
@@ -4911,6 +5428,12 @@
     - https://www.athensvoice.gr/sitemaps/Articles/Index/
     - https://www.athensvoice.gr/sitemaps/Articles/810/
     - https://www.athensvoice.gr/sitemaps/Articles/790/
+    - https://www.athensvoice.gr/sitemaps/TaxonomyColumns/Index/
+    - https://www.athensvoice.gr/stiles/edito/
+    - https://www.athensvoice.gr/stiles/edito/?pg=40
+    - https://www.athensvoice.gr/stiles/athens-voices/?pg=2
+    - https://www.athensvoice.gr/contributors/1998/fotis-georgeles/?pg=2
+    - https://www.athensvoice.gr/sitemaps/Issues/Index/
   notes: >-
     Athens free weekly (liberal) with columnists. Terms: "κανένα εξ αυτών δε δύναται να
     αποτελέσει ... αντικείμενο πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής" except a
@@ -4938,6 +5461,28 @@
     /contributors/ URL) hints at a column. So neither a listing nor the URL nor the page's
     section tells opinion from news: not discoverable for now (open, no crawl config).
     Interviews: not looked for.
+    Task 8i (2026-11-25): retried; still not configured, but a route is found. (1)
+    Page-level genre: no. A 2026 opinion piece from the /apopseis/ hub and the publisher's
+    2026 Edito column carry the news section everywhere on the page: JSON-LD NewsArticle
+    articleSection ("Πολιτική & Οικονομία", "Κόσμος"), the breadcrumb (Επικαιρότητα >
+    section), the category label and the ad context (category = the news section,
+    article_type "simplearticle" for opinion and the 2012 archive news item alike); no
+    column name or opinion label, so the sitemap route with opaque_urls cannot tell opinion
+    from news in any year. (2) Listings: robots.txt lists a TaxonomyColumns sitemap (7
+    children, about 99 columns, /stiles/<column>/), and these column listings page with
+    ?pg=N (unlike /apopseis/): each card has a <time datetime>, newest first; /stiles/edito/
+    (Fotis Georgeles' editorial) reaches 2008-10 on its last page, ?pg=40 (about 400 pieces,
+    20 a year), /stiles/athens-voices/ is a weekly column. Contributor pages
+    (/contributors/<id>/<slug>/?pg=N) page too (68 pages for Georgeles) but mix his
+    editorials, interviews and travel pieces. Print issue pages (/issues/paper/N/, 361 issue
+    sitemaps) list an issue's articles by news section only. So the genre is known only from
+    the column listing a URL appears on, while the pipeline takes a page's genre from its
+    URL or the page itself; using the columns needs a listing-carried genre (a column
+    adapter whose discovery records the column's genre for the URL, kept through the index
+    to the pool parse). Not built here. Opinion columns worth taking then: edito
+    (editorial), athens-voices, law-order, black-athena, simeioseis-enos-monomanoys,
+    gramma-apo-ti-latiniki-ameriki and similar; lifestyle columns (horoscopes, what to
+    watch, poems, sex advice, personal ads) left out.
 
 - id: gr-thepressproject
   name: The Press Project (thepressproject.gr)

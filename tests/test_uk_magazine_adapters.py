@@ -335,13 +335,25 @@ CONFIGURED_ROWS = {
     "gb-ekklesia": 2006,
     "gb-premier-christianity": 2008,
     "gb-little-white-lies": 2013,
+    "gb-the-white-review": 2011,  # Task 8i
+    "gb-the-voice": 2019,
+    "gb-loud-and-quiet": 2016,
+    "gb-studio-international": 2001,
 }
 UNCONFIGURED_ROWS = (
     "gb-pinknews", "gb-clash", "gb-huck", "gb-dazed", "gb-stylist", "gb-cosmopolitan-uk",
-    "gb-gq-uk", "gb-grazia", "gb-the-white-review", "gb-the-skinny", "gb-lrb",
-    "gb-the-arts-desk", "gb-londonist", "gb-the-ecologist",
+    "gb-gq-uk", "gb-grazia", "gb-the-skinny", "gb-lrb", "gb-the-arts-desk", "gb-londonist",
+    "gb-the-ecologist",
+    # Task 8i
+    "gb-chemistry-world", "gb-red-pepper", "gb-3am-magazine", "gb-physics-world",
+    "gb-varsity", "gb-christian-today", "gb-louder-than-war",
 )  # fmt: skip
-EXCLUDED_ROWS = ("gb-the-oldie", "gb-wales-arts-review")
+EXCLUDED_ROWS = ("gb-the-oldie", "gb-wales-arts-review", "gb-gigwise", "gb-musicomh")
+DATE_FALLBACKS = {
+    "gb-the-white-review": ["webpage"],
+    "gb-loud-and-quiet": ["webpage"],
+    "gb-studio-international": ["time"],
+}
 
 
 def registry() -> dict[str, Source]:
@@ -359,6 +371,9 @@ def test_registry_rows() -> None:
         assert rows[sid].crawl is None, sid
     for sid in EXCLUDED_ROWS:
         assert rows[sid].access == "restricted" and rows[sid].crawl is None, sid
+    for sid, fallbacks in DATE_FALLBACKS.items():
+        crawl = rows[sid].crawl
+        assert crawl is not None and crawl.date_fallbacks == fallbacks, sid
 
 
 @pytest.mark.parametrize(
@@ -368,6 +383,7 @@ def test_registry_rows() -> None:
         ("gb-ekklesia", EK_RULES),
         ("gb-premier-christianity", PC_RULES),
         ("gb-little-white-lies", LW_RULES),
+        ("gb-the-white-review", WR_RULES),
     ],
 )
 def test_registry_genre_rules_are_the_tested_ones(sid: str, tested: list[GenreRule]) -> None:
@@ -396,6 +412,32 @@ def test_generic_sources_genres_from_the_path() -> None:
             "https://www.thelineofbestfit.com/reviews/albums/x": False,
             "https://www.thelineofbestfit.com/features/articles/x": False,
             "https://www.thelineofbestfit.com/news/x": False,
+        },
+        "gb-the-voice": {
+            "https://www.voice-online.co.uk/opinion/comment/2019/06/13/x/": True,
+            "https://www.voice-online.co.uk/opinion/2019/09/02/x/": True,
+            "https://www.voice-online.co.uk/black-british-voices/opinion-black-british-voices/2023/01/02/x/": True,
+            "https://www.voice-online.co.uk/black-british-voices/interviews/2023/01/02/x/": True,
+            "https://www.voice-online.co.uk/lifestyle/interview/2022/03/04/x/": True,
+            "https://www.voice-online.co.uk/entertainment/film/2019/10/02/interview-x/": True,
+            "https://www.voice-online.co.uk/entertainment/2026/09/15/interview-x/": True,
+            "https://www.voice-online.co.uk/news/uk-news/2019/09/16/x-interviewed-by-police/": False,
+            "https://www.voice-online.co.uk/entertainment/film/2019/10/02/x-interview/": False,
+            "https://www.voice-online.co.uk/news/uk-news/2026/09/15/x/": False,
+            "https://www.voice-online.co.uk/sponsored-2/2026/09/15/x/": False,
+        },
+        "gb-loud-and-quiet": {
+            "https://www.loudandquiet.com/interview/x/": True,
+            "https://www.loudandquiet.com/interviews/": False,
+            "https://www.loudandquiet.com/reviews/x/": False,
+            "https://www.loudandquiet.com/members-lounge/x/": False,
+        },
+        "gb-studio-international": {
+            "https://www.studiointernational.com/x-interview-y-z/": True,
+            "https://www.studiointernational.com/x-y-video-interview/": True,
+            "https://www.studiointernational.com/x-y-review-gallery-london/": False,
+            "https://www.studiointernational.com/x-y/": False,
+            "https://www.studiointernational.com/contributors/": False,
         },
     }
     for sid, urls in cases.items():
