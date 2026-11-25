@@ -2662,12 +2662,14 @@
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
-  volume_estimate: unknown
+  volume_estimate: "numbered post sitemaps from late 2008, ~5 files a month, ~80 /opinions/ URLs per file"
   verified_on: 2026-11-18
   evidence_urls:
     - https://www.tovima.gr/oroi-xrisis/
     - https://www.tovima.gr/robots.txt
     - https://www.tovima.gr/post-sitemap1.xml
+    - https://www.tovima.gr/post-sitemap200.xml
+    - https://www.tovima.gr/post-sitemap300.xml
     - https://www.tovima.gr/2026/11/18/opinions/gyrologoi/
     - https://www.tovima.gr/print/opinions/esto-loipon-lepen/
     - https://www.tovima.gr/2024/09/20/media/to-vima-kalosorizei-tous-neous-syndromites-tou-me-mia-monadiki-prosfora/
@@ -2686,9 +2688,26 @@
     about the last twelve months; the unlisted /post-sitemap1.xml answers 301 (not followed), so
     older history is not reachable from sitemaps as far as checked. The crawl: block is for
     discovery only; the hand-written adapter still parses.
+    Task 8c (2026-11-25): the older numbered post sitemaps are served, as at Ta Nea.
+    /post-sitemap1.xml redirects to /post-sitemap.xml (followed by our fetcher), and
+    post-sitemap2, 100, 200, 300 and 430 answer 200 with 1,000 URLs each:
+    post-sitemap200 = 2009-05-12..17 (85 /opinions/), post-sitemap300 = 2011-01-25..31
+    (77 /opinions/), post-sitemap430 = 2013-10 (89 /opinions/). So the series is in date
+    order from late 2008, about 5 files a month, roughly 500 opinion URLs a month in
+    2009-2012. But post-sitemap2 to at least post-sitemap100 hold only URLs dated
+    2008/11/24 or 2008/11/25: a bulk import of the pre-relaunch archive, whose pages also
+    carry the import date (datePublished 2008-11-25 on /2008/11/25/opinions/kindynoi/), so
+    their real year is unknown. The exclude drops those two days so they are not counted as
+    2008. The crawl block now generates the numbered series with sitemap_ranges (start 2,
+    up to the first missing file; about 960 files, as for Ta Nea). Parse check 2026-11-25
+    through IndexedFetcher with the hand-written adapter: 3/3 ok (opinion; 2008-11-25
+    import, 2009-05-12, 2011-01-26; 1,955-2,632 chars).
   crawl:
     sitemaps:
       - https://www.tovima.gr/sitemap_index.xml
+    sitemap_ranges:
+      - {template: 'https://www.tovima.gr/post-sitemap{n}.xml', start: 2}
+    exclude: ['^/2008/11/2[45]/']
     sitemap_exclude: ['/(page|podcast_posts)-sitemap\d*\.xml$', '/sitemaps/(tag|editors|category)-sitemap\.xml$']
     include: ['^/(\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/']
     genre_rules:
@@ -3071,6 +3090,10 @@
     the crawl config was dropped: needs hand-written adapter (date from the page body or
     the sitemap lastmod). Open, no crawl config. When written, exclude the daily cartoon
     posts (/apopseis/DD-MM-YYYY-id).
+    Task 8c follow-up (2026-11-25): not re-probed. The archive starts in 2009, so it
+    cannot help 2005; 2009-2012 already have three or more free sources (Ta Nea,
+    Capital, Rizospastis, To Vima), so the hand-written adapter it needs (dates from the
+    page body) was not built (brief: only for a source that matters for 2005-2012).
 
 - id: gr-eleftherostypos
   name: Eleftheros Typos (eleftherostypos.gr)
@@ -3468,6 +3491,8 @@
     opinion section in JSON-LD or meta tags, so all were wrong_genre (the listing also links
     news in its sidebars). Crawl config dropped: needs hand-written adapter (genre only from
     the listing).
+    Task 8c follow-up (2026-11-25): not re-probed; the archive starts 2016-12, so it
+    cannot reach 2005-2012.
 
 - id: gr-in-gr
   name: in.gr
@@ -3505,6 +3530,8 @@
     wp.mgmt.in.gr, none of them opinion (0/100). Open, no crawl config: needs hand-written
     adapter (section listings, or reuse the To Vima adapter pattern). year_start 2026 =
     oldest page seen.
+    Task 8c follow-up (2026-11-25): not re-probed; no usable sitemap (index 404, news
+    sitemap on the CMS host), so no route to 2005-2012.
 
 - id: gr-protothema
   name: Proto Thema (protothema.gr)
@@ -3541,6 +3568,8 @@
     greece, world, politics, ...; none opinion). Columnists appear only as 230 blogger hub
     pages (/blogs/<name>/). Open, no crawl config: needs hand-written adapter (opinion
     reachable only through blogger hubs).
+    Task 8c follow-up (2026-11-25): not re-probed; opinion is reachable only through
+    blogger hub pages (paginated), which depth cannot count, so no route to 2005-2012.
 
 - id: gr-lifo
   name: LiFO (lifo.gr)
@@ -3577,6 +3606,8 @@
     sitemap is 134 undated pages (?page=N, all lastmod today), so no date window, and page 1
     held 1 /apopseis/ URL in 5,000. Open, no crawl config: needs hand-written adapter
     (section listings). Oldest sitemap lastmod seen 2019-11-07.
+    Task 8c follow-up (2026-11-25): not re-probed; the undated Drupal sitemap gives no
+    year (oldest lastmod seen 2019), so no route to 2005-2012.
 
 - id: gr-avgi
   name: Avgi (avgi.gr)
@@ -3612,6 +3643,9 @@
     home page and robots.txt names no sitemap. Open, no crawl config: needs hand-written
     adapter (no sitemap). year_start 2026 is a placeholder: no article page fetched (Avgi
     has printed since 1952; online archive depth unknown).
+    Task 8c follow-up (2026-11-25): not re-probed; with no sitemap and no day listing
+    found, depth cannot count it, so no route to 2005-2012 yet (a paginated listing is
+    not countable).
 
 - id: gr-naftemporiki
   name: Naftemporiki (naftemporiki.gr)
@@ -3648,6 +3682,9 @@
     post-sitemap1270 return 404: the sitemap is broken. Open, no crawl config: needs
     hand-written adapter (no usable sitemap). year_start 2026 is a placeholder (no article
     page fetched).
+    Task 8c follow-up (2026-11-25): sitemap_index.xml still names 1,270 post sitemaps
+    (lastmods 2026-11-18 to 11-24); the children were not re-tested (they were 404 or
+    near-empty on 2026-11-24), so no route to 2005-2012 and no crawl config.
 
 - id: gr-iefimerida
   name: iefimerida.gr
@@ -3756,7 +3793,7 @@
   source_type: magazine
   url: https://www.athensvoice.gr/apopseis/
   access: free
-  year_start: 2026
+  year_start: 2009
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
@@ -3776,6 +3813,8 @@
     - https://www.athensvoice.gr/robots.txt
     - https://www.athensvoice.gr/sitemaps/NewsArticles.xml/
     - https://www.athensvoice.gr/sitemaps/Articles/Index/
+    - https://www.athensvoice.gr/sitemaps/Articles/810/
+    - https://www.athensvoice.gr/sitemaps/Articles/790/
   notes: >-
     Athens free weekly (liberal) with columnists. Terms: "κανένα εξ αυτών δε δύναται να
     αποτελέσει ... αντικείμενο πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής" except a
@@ -3785,6 +3824,14 @@
     (sections epikairotita, look, life, politismos); the 810 article sitemaps are numbered,
     undated. Opinion only via the /apopseis/ listing. Open, no crawl config: needs
     hand-written adapter.
+    Task 8c follow-up (2026-11-25): the article sitemaps are numbered newest first; the
+    oldest, /sitemaps/Articles/810/, holds 59 URLs from 2009, and
+    /sitemaps/Articles/790/ is 2012 (731 URLs, 165 under /stiles/). Before about 2015
+    the columns sit in a legacy bucket /stiles/archive/ID/slug/ that also holds news
+    (the day's headlines, news reports); the 2012 news report /stiles/archive/20982/...
+    carries JSON-LD articleSection "Αρχείο" (archive), so neither the URL nor the page
+    names a genre. An /stiles/ rule would label news as opinion, so no crawl config for
+    2005-2012. year_start set to 2009 (oldest sitemap entry).
 
 - id: gr-thepressproject
   name: The Press Project (thepressproject.gr)
@@ -3820,6 +3867,13 @@
     Post URLs are flat slugs (/slug/) with no section, and genre is a taxonomy
     (article_type sitemap), not a path: open, no crawl config; needs hand-written adapter
     (or a check of page metadata). Earliest post sitemap lastmods 2010.
+    Task 8c follow-up (2026-11-25): post-sitemap.xml holds 1,000 posts from 2009-2010
+    (lastmods 2009: 113, 2010: 883) and post-sitemap10.xml is 2012, so the archive does
+    reach 2010-2012. But genre is the article_type taxonomy (editorial, analysis,
+    report, newsroom, ... and tpp-legacy), and old posts are tpp-legacy: the 2012 post
+    /paul-mason-lse/ carries the class article_type-tpp-legacy and no JSON-LD
+    articleSection. Neither URL nor page names a genre for 2010-2012 (the posts read as
+    news), so no crawl config.
 
 - id: gr-euro2day
   name: Euro2day (euro2day.gr)
@@ -3919,6 +3973,8 @@
     the /focus/apopseis and /focus/editorial listings (0 of 352 news-sitemap URLs carry an
     opinion marker). Open, no crawl config: needs hand-written adapter. Oldest content
     sitemap lastmod 2015-09-30.
+    Task 8c follow-up (2026-11-25): not re-probed; the content sitemaps start 2015-09,
+    so it cannot reach 2005-2012.
 
 - id: gr-ertnews
   name: ERTNews (ertnews.gr, public broadcaster)
@@ -4019,6 +4075,8 @@
     are flat slugs (/slug-ID) with no section; opinion only via the /apopseis and /gnomes
     listings. Open, no crawl config: needs hand-written adapter. Oldest sitemap entry
     lastmod 2011-12-14 (a single URL; 2013 has one file, then 2018 onwards).
+    Task 8c follow-up (2026-11-25): not re-probed; the yearly sitemaps hold one URL for
+    2011 and one file for 2013, then 2018 on, so no 2005-2012 volume.
 
 - id: gr-agelioforos
   name: Aggelioforos (agelioforos.gr, Thessaloniki)
@@ -4085,6 +4143,420 @@
     our UA; no tdmrep.json (404). Posts are /YYYY/MM/DD/slug/ with Greek slugs and no
     section; opinion only via the /arthrografia/ listing. Open, no crawl config: needs
     hand-written adapter. Oldest post sitemap entries 2021.
+
+# ---- Task 8c (2026-11-25): more Greek candidates for 2005-2012
+
+- id: gr-eleftheria-larissa
+  name: Eleftheria (eleftheria.gr, Larissa)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.eleftheria.gr/category/arthra/
+  access: free
+  year_start: 2008
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: eleftheria.gr Όροι χρήσης (all rights reserved; partial personal copy allowed); robots.txt Content-Signal ai-train=no
+  tdm_opt_out: "unknown"
+  restriction_scope: ai_training_only
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 427 post sitemaps, newest first; /arthra/ 34 URLs in 2008-2012, 44 in 2012-2016"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.eleftheria.gr/oroi-xrhshs/
+    - https://www.eleftheria.gr/robots.txt
+    - https://www.eleftheria.gr/sitemap_index.xml
+    - https://www.eleftheria.gr/post-sitemap427.xml
+    - https://www.eleftheria.gr/post-sitemap426.xml
+  notes: >-
+    Larissa (Thessaly) daily. Terms: "απαγορεύεται ρητά η αναπαραγωγή, αναδημοσίευση,
+    αντιγραφή, αποθήκευση ... χωρίς τη ρητή προηγούμενη έγγραφη συναίνεση", except storing
+    and copying parts "για αυστηρά προσωπική χρήση"; no TDM, scraping or AI clause. robots.txt
+    (Cloudflare managed) sets "Content-Signal: search=yes,ai-train=no,use=reference" and
+    blocks anthropic-ai, cohere-ai etc.: an AI-training reservation only, so ai_training_only
+    (open under the EU rule, as for Liberal). Our UA allowed; no Crawl-delay; no tdmrep.json
+    (404). Opinion: the "Άρθρα" category /arthra/slug/ (contributed articles and essays; the
+    page's JSON-LD articleSection and article:section say "Άρθρα"). Post sitemaps are newest
+    first: post-sitemap427 (the oldest) holds 319 URLs with lastmods 2008-01-08 to
+    2012-10-04, 34 of them /arthra/; post-sitemap426 runs 2012-2016 (44 /arthra/ in 1,000),
+    post-sitemap425 2016-2017. So the online archive reaches 2008, but with only a few dozen
+    opinion URLs before 2013: below the ~60 a year the 2005-2012 goal needs. URLs carry no
+    date; sitemap lastmods are dated by depth's child sampling.
+    Parse check 2026-11-25 through IndexedFetcher: 3/3 /arthra/ pages ok (opinion;
+    2012-01-09, 2012-04-03, 2012-08-01; 4,096-8,013 chars).
+  crawl:
+    sitemaps:
+      - https://www.eleftheria.gr/sitemap_index.xml
+    sitemap_exclude: ['/(category|post_tag|page|author)-sitemap\d*\.xml$']
+    include: ['^/arthra/[^/]+/?$']
+    genre_rules:
+      - {pattern: '^/arthra/', genre: opinion}
+    language: el
+    archive_prefixes: ['/arthra/']
+
+- id: gr-haniotika-nea
+  name: Chaniotika Nea (haniotika-nea.gr, Chania)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.haniotika-nea.gr/
+  access: free
+  year_start: 2009
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, letters, news]
+  access_method: scrape
+  licence: haniotika-nea.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
+  tdm_opt_out: "no"
+  restriction_scope: copyright_boilerplate
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "no"
+  text_quality: born_digital
+  volume_estimate: "Yoast index: 178 post sitemaps, newest first; 2010 sitemaps hold 2,500 URLs each"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.haniotika-nea.gr/oroi-xrisis/
+    - https://www.haniotika-nea.gr/media/2025/09/AI-Guide_Lines_X.N.pdf
+    - https://www.haniotika-nea.gr/robots.txt
+    - https://www.haniotika-nea.gr/sitemap_index.xml
+    - https://www.haniotika-nea.gr/post-sitemap178.xml
+    - https://www.haniotika-nea.gr/post-sitemap176.xml
+  notes: >-
+    Chania (Crete) daily. Terms: "κανένα εξ αυτών δε δύναται να αποτελέσει εν όλω ή εν μέρει
+    αντικείμενο πώλησης, αντιγραφής, τροποποίησης, αναπαραγωγής, αναδημοσίευσης" except a
+    single personal copy; no TDM, scraping or AI clause, so copyright_boilerplate. The
+    footer's "Χρήση Τεχνητής Νοημοσύνης" PDF is the paper's own code for its journalists'
+    use of AI tools, not a reservation against third parties. robots.txt: WordPress
+    defaults, no AI blocks, no Crawl-delay; no tdmrep.json (404). Post sitemaps are newest
+    first: post-sitemap178 (oldest) runs 2009-04-11 to 2010-01-22 (658 URLs), 177 and 176
+    are 2010 (2,500 URLs each). URLs are flat (/41693-apopsi/ then, /slug/ now) and name no
+    section, so genre comes from the page (opaque_urls): JSON-LD articleSection /
+    article:section, e.g. "Συνεργασίες" (contributed opinion) on /41693-apopsi/. Kept:
+    Συνεργασίες and Σχόλια (opinion), Επιστολές (letters); every other section (news,
+    "Μόνιμες στήλες" lifestyle columns) is wrong genre.
+    Parse check 2026-11-25 through IndexedFetcher: 2/2 Συνεργασίες pages ok (opinion;
+    2010-01-23, 2010-01-29; 2,025-2,217 chars); a third, /48890-epistoli-.../, a news item
+    about a letter, has section Τοπικά and was judged wrong genre, as intended. The
+    Επιστολές rule has not been seen on a page yet.
+  crawl:
+    sitemaps:
+      - https://www.haniotika-nea.gr/sitemap_index.xml
+    sitemap_exclude: ['/(category|post_tag|page|author)-sitemap\d*\.xml$']
+    include: ['^/[^/]+/?$']
+    opaque_urls: true
+    genre_rules:
+      - {pattern: '^Επιστολές$', genre: letters}
+      - {pattern: '^(Συνεργασίες|Σχόλια)$', genre: opinion}
+    language: el
+
+- id: gr-imerisia
+  name: Imerisia (imerisia.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.imerisia.gr/opinions
+  access: free
+  year_start: 2020
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (no route to 2005-2012)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "Drupal sitemap: 68 pages; page 1 = 2020-2021 (23 /opinions/ URLs in 2,000)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.imerisia.gr/robots.txt
+    - https://www.imerisia.gr/sitemap.xml
+    - https://www.imerisia.gr/sitemap.xml?page=1
+  notes: >-
+    Business daily. robots.txt allows our UA (no Sitemap line, no Crawl-delay); no
+    tdmrep.json (404). Opinion under /opinions/ID_slug. The Drupal sitemap's 68 pages run
+    oldest first: page 1 holds 2020-2021 URLs with article IDs from 572, page 68 is
+    Oct-Nov 2026. The site was relaunched about 2020 and older articles are not in the
+    sitemap, so it cannot reach 2005-2012. Terms not read. Open, no crawl config (out of
+    the 2005-2012 target; a config for 2020 on would be a separate task).
+
+- id: gr-voria
+  name: Voria.gr (Thessaloniki; online heir of Typos tis Thessalonikis)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.voria.gr/article/section/apopsi
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (no countable route)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.voria.gr/robots.txt
+    - https://www.voria.gr/
+  notes: >-
+    Thessaloniki economic e-paper. robots.txt allows our UA, no Sitemap line, no
+    Crawl-delay; /sitemap.xml is 404; no tdmrep.json (404). Opinion is the section listing
+    /article/section/apopsi (paginated). With no sitemap and no day listing, depth cannot
+    count it (a paginated-only listing is not countable), so open, no crawl config.
+    year_start 2026 placeholder (no article fetched). Terms not read.
+
+- id: gr-kerkyrapress
+  name: Kerkyra Press (kerkyrapress.gr, Corfu)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.kerkyrapress.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [el]
+  genres: [news, opinion]
+  access_method: scrape
+  licence: not read (site unreachable)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: unknown
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.kerkyrapress.gr/robots.txt
+  notes: >-
+    Corfu news site. robots.txt could not be read on 2026-11-25 (connection error, no HTTP
+    answer), so our fetcher treats the host as disallowed and probing stopped. Open in the
+    registry until checked, no crawl config. year_start 2026 placeholder.
+
+- id: gr-ependytis
+  name: Ependytis (ependytis.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.ependytis.gr/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [el]
+  genres: [news, opinion]
+  access_method: scrape
+  licence: n/a (no site)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: unknown
+  volume_estimate: none
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.ependytis.gr/
+    - https://www.ependytis.gr/robots.txt
+  notes: >-
+    Excluded: no newspaper site. On 2026-11-25 the home page answered 200 with a 7-byte
+    body, and robots.txt, sitemap.xml and tdmrep.json were all 404. Access is set to
+    restricted (not usable: there is no text to fetch). Older pages may exist only in web
+    archives; not checked.
+
+- id: gr-topontiki
+  name: To Pontiki (topontiki.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.topontiki.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (no countable route)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "sitemapgk.xml: the last 1,000 posts (5 days)"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.topontiki.gr/robots.txt
+    - https://www.topontiki.gr/sitemapgk.xml
+    - https://www.topontiki.gr/news.xml
+  notes: >-
+    Satirical-political weekly (since 1979). robots.txt allows our UA, no Crawl-delay,
+    Sitemap lines sitemapgk.xml and news.xml; no tdmrep.json (404). Both sitemaps are
+    recent only (sitemapgk.xml: 1,000 URLs, lastmods 2026-11-19 to 11-24); URLs are
+    /YYYY/MM/DD/slug/ with no section, so opinion is not identifiable by URL. No
+    full-history sitemap found, so open, no crawl config. Terms not read.
+
+- id: gr-real-news
+  name: Real News (real.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.real.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (no countable route)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "news sitemap 274 URLs / 2 days"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.real.gr/robots.txt
+    - https://www.real.gr/sitemap_index.xml
+    - https://www.real.gr/news-sitemap.xml
+  notes: >-
+    Sunday paper (since 2008) and news site. robots.txt allows our UA with "Crawl-delay:
+    10"; no tdmrep.json (404). sitemap_index.xml lists only page, news and local sitemaps;
+    the news sitemap covers 2 days (URLs /<section>/arthro/slug-ID/, news sections). No
+    full-history sitemap, so open, no crawl config. Terms not read.
+
+- id: gr-eleftherotypia-enet
+  name: Eleftherotypia archive (enet.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.enet.gr/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: n/a (archive offline)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: unknown
+  volume_estimate: none
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.enet.gr/
+    - https://www.enet.gr/robots.txt
+  notes: >-
+    Excluded: the archive is not online. enet.gr, Eleftherotypia's site, now serves a
+    424-byte placeholder page titled "ΕΛΕΥΘΕΡΟΤΥΠΙΑ" (robots.txt allows all, no Sitemap
+    line, no tdmrep.json). Access is set to restricted (no text to fetch). Its articles
+    may survive only in web archives (gr-greek-web-archive-portal, Wayback); not checked.
+
+- id: gr-epohi
+  name: I Epochi (epohi.gr)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.epohi.gr/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: unknown
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (robots.txt bars us)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.epohi.gr/robots.txt
+  notes: >-
+    Excluded: robots.txt answers 403 to our UA, which our fetcher reads as disallow-all, so
+    probing stopped. Access is set to restricted (not usable while robots bars us). Left
+    weekly.
+
+- id: gr-patris
+  name: Patris (patris.gr, Heraklion)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.patris.gr/
+  access: restricted
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (bot challenge)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: unknown
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.patris.gr/robots.txt
+    - https://www.patris.gr/sitemap_index.xml
+  notes: >-
+    Excluded: bot challenge. robots.txt (200) allows our UA and names sitemap_index.xml,
+    but that sitemap answered 403 with a challenge page on 2026-11-25, so probing stopped.
+    Access is set to restricted (our crawler may not work around a challenge). No
+    tdmrep.json (404).
+
+- id: gr-neakriti
+  name: Nea Kriti (neakriti.gr, Heraklion)
+  country: GR
+  source_type: newspaper_archive
+  url: https://www.neakriti.gr/
+  access: free
+  year_start: 2026
+  year_start_basis: unknown
+  year_end: null
+  year_end_basis: observed
+  languages: [el]
+  genres: [opinion, news]
+  access_method: scrape
+  licence: not read (no countable route)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "unknown"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "googlenews.xml 300 URLs / 2 days"
+  verified_on: 2026-11-25
+  evidence_urls:
+    - https://www.neakriti.gr/robots.txt
+    - https://www.neakriti.gr/googlenews.xml
+  notes: >-
+    Heraklion daily. robots.txt allows our UA (no Crawl-delay) and names only "latest"
+    sitemaps (googlenews, latest-categories, -tags, -authors, -pages); /sitemap.xml is 404;
+    no tdmrep.json (404). URLs are /<section>/ID_slug; the news sitemap's 300 URLs (2 days)
+    are news sections. No full-history sitemap, so open, no crawl config. Terms not read.
 
 # ---------------------------------------------------------------- FR
 

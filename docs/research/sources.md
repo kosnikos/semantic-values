@@ -183,6 +183,65 @@ Dimokratia, HuffPost, Liberal's numbered files), so even a narrow window walks t
 once; sitemaps are cached afterwards. Liberal's include list names its current columnists, so
 new columnists are missed until added.
 
+### More sources for 2005-2012 (Task 8c, 2026-11-25)
+
+Before this task, the free, open GR sources with opinion URLs that depth could count in
+2005-2012 were Ta Nea (every year) and Capital (2006-2012). Task 8c built a hand-written
+adapter for Rizospastis, opened To Vima's older sitemaps, followed up the unconfigured rows
+whose notes left work open, and assessed 12 new candidates (regional dailies, economic
+papers, weeklies, the Eleftherotypia archive). Method as in Task 4b: robots.txt for our
+user-agent, `tdmrep.json`, the sitemaps (through `PoliteFetcher`), terms pages (through
+`PoliteFetcher`, Greek text read), and a parse check of 3 article pages per configured source
+through `IndexedFetcher`, so those pages count toward the pool.
+
+| Source | Decision | Reason | Earliest year (basis) | 2005-2012 opinion volume (rough) | Parse check |
+|---|---|---|---|---|---|
+| `gr-rizospastis-website` (existing) | hand-written adapter (day listing) + discovery `crawl:` | KKE organ, one clearly labelled strand; the day listing is the issue's commentary page "Από μέρα σε μέρα" (`columnPage.do?columnId=161`); genre from the story page's own labels | 1997 (observed); commentary page seen 2005, 2008, 2011 | 8-12 a day, ~5 issues a week: ~2,500 a year | 3/3 (2005, 2008, 2011) |
+| `gr-tovima-website` (existing) | crawl extended (`sitemap_ranges` over the numbered post sitemaps) | the unlisted `post-sitemap{n}.xml` series is served from late 2008; the bulk import dated 2008-11-24/25 is excluded (its pages carry the import date) | 2008 (observed); real dates from about Dec 2008 | 2009-2012: ~500 a month (77-89 `/opinions/` per file, ~5 files a month) | 3/3 (2008 import, 2009, 2011) |
+| `gr-eleftheria-larissa` | crawl | `ai_training_only` (Content-Signal); "Άρθρα" section `/arthra/` | 2008 (observed, oldest sitemap) | 34 in 2008-2012 in all: too few | 3/3 (2012) |
+| `gr-haniotika-nea` | crawl (`opaque_urls`, genre from the page's section) | Συνεργασίες and Σχόλια (opinion), Επιστολές (letters); all else wrong genre | 2009 (observed, oldest sitemap) | 2009-2012: unknown share of ~10,000 posts a year | 2/3 opinion (2010); the third is local news, rejected as intended |
+| `gr-athensvoice` (existing) | open, no crawl | before ~2015 columns sit in `/stiles/archive/` with news; page section "Αρχείο" | 2009 (observed) | not countable as opinion | 1 page read (news, section Αρχείο) |
+| `gr-thepressproject` (existing) | open, no crawl | old posts are `article_type` tpp-legacy, no section | 2009 (observed) | not countable as opinion | 1 page read (tpp-legacy) |
+| `gr-imerisia` | open, no crawl | sitemap starts 2020 (site relaunch) | 2020 (observed) | none | not run |
+| `gr-voria` | open, no crawl | no sitemap; paginated section listing only | unknown | not countable | not run |
+| `gr-topontiki` | open, no crawl | sitemaps hold the last 5 days only; no section in URLs | unknown | not countable | not run |
+| `gr-real-news` | open, no crawl | only news/page/local sitemaps; Crawl-delay 10 | unknown | not countable | not run |
+| `gr-neakriti` | open, no crawl | only "latest" sitemaps | unknown | not countable | not run |
+| `gr-kerkyrapress` | open, no crawl | robots.txt unreachable (connection error) | unknown | n/a | not run |
+| `gr-ependytis` | excluded | no site (7-byte home page, robots 404) | unknown | n/a | not run |
+| `gr-eleftherotypia-enet` | excluded | enet.gr is a placeholder page; the archive is offline | unknown | n/a | not run |
+| `gr-epohi` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
+| `gr-patris` | excluded | sitemap behind a 403 bot challenge | unknown | n/a | not run (challenge) |
+
+The other followed-up rows (Protagon 2009, LiFO, Avgi, in.gr, Proto Thema, Naftemporiki,
+Makedonia 2011, Documento 2016, CNN Greece 2015) have no route to 2005-2012 that depth can
+count; their notes say why. Protagon's hand-written adapter (dates from the page body) was not
+built: it starts in 2009, and 2009-2012 already have enough sources. The four excluded rows have
+access `restricted`, as `gr-agelioforos` does.
+
+Free, open GR sources with about 60 or more opinion URLs a year that depth can count
+(sitemaps or a day listing), 2005-2012, after this task:
+
+| Year | Sources | Count |
+|---|---|---|
+| 2005 | Ta Nea, Rizospastis* | 2 |
+| 2006 | Ta Nea, Capital, Rizospastis? | 3 |
+| 2007 | Ta Nea, Capital, Rizospastis? | 3 |
+| 2008 | Ta Nea, Capital, Rizospastis*; To Vima? (December only) | 3 (4 if To Vima's December 2008 holds 60) |
+| 2009 | Ta Nea, Capital, Rizospastis?, To Vima* | 4 |
+| 2010 | Ta Nea, Capital, Rizospastis?, To Vima? | 4 |
+| 2011 | Ta Nea, Capital, Rizospastis*, To Vima* | 4 |
+| 2012 | Ta Nea, Capital, Rizospastis?, To Vima? | 4 |
+
+Ta Nea and Capital are measured by depth (`docs/research/archive-depth.md`); `*` = seen in
+this task (a day listing or sitemap of that year read); `?` = inferred: Rizospastis's
+commentary-page column id was the same in 2005, 2008 and 2011, and To Vima's 2010 and 2012
+lie between the sitemaps read for 2009, 2011 and 2013. Haniotika Nea (2009-2012) is not
+counted: its opinion share is unknown until depth samples it. Eleftheria is not counted (34
+opinion URLs in 2008-2012). 2005 stays short of 3: no other free source with countable 2005
+opinion was found (Eleftherotypia's archive is offline, Kathimerini is excluded, Capital's
+2005 URLs name no section).
+
 ## GB
 
 **2005–now.** The UK has the most text but the strictest terms. The Guardian's free Open
