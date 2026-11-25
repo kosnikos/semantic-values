@@ -594,10 +594,10 @@ marker, an empty `<div id="steady_paywall">`; the fetcher now treats that marker
 |---|---|---|---|---|---|---|
 | `gb-the-quietus` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-35, oldest first | path: `/opinion-and-essays/` (Anniversary series out), `/interviews/` | 2008 (observed: first post sitemap 2008-03; a 2008-04 essay parsed) | ~190 in 2008, ~550 in 2024 (187 per 1,000-URL sitemap, ~3 sitemaps a year) | 5/5 ok: opinion 2008, 2013, 2024; interview 2013, 2024 |
 | `gb-line-of-best-fit` | `crawl:` (generic) | sitemap: 176 article sitemaps, newest first, undated | path: `/features/interviews/`, `/features/opinion/` | 2007 (observed: 2007-11 pages parsed) | ~350 interviews now (47 in 7 weeks); 35 in the oldest 411-URL sitemap | 4/4 ok: opinion 2007; interview 2007, 2017, 2026 |
-| `gb-new-humanist` | `crawl:` + adapter (genre from the page) | sitemap: WordPress `wp-sitemap` (articles, posts) | page: `article_type-` class (opinion, qanda; reviews out); untyped essays and blog posts are opinion | 2007 (observed; the print back catalogue was loaded on 2007-05-31) | ~150 magazine pieces incl. reviews; ~70 blog posts (2013-) | 3/4 ok: opinion 2007, 2013; interview 2026; 1 book review wrong genre |
+| `gb-new-humanist` | `crawl:` + adapter (genre from the page) | sitemap: WordPress `wp-sitemap` (articles, posts) | page: `article_type-` class (opinion, qanda; reviews out); untyped essays and blog posts are opinion | 2007 (observed: sitemap entries of 2007-06..12; the 606 back-catalogue pieces carrying the 2007-05-31 load date are treated as undated and do not parse) | ~80-160 magazine pieces incl. reviews; ~70 blog posts (2013-) | 3/4 ok: opinion 2007 (a back-catalogue piece, read before the load-date rule), 2013; interview 2026; 1 book review wrong genre |
 | `gb-ekklesia` | `crawl:` + adapter (WebPage date) | sitemap: Yoast blog and post sitemaps | path `/blog/` (commentaries, 2006-2021); section Commentary (2021-2025, not seen) | 2006 (observed: a 2006-06-15 commentary parsed) | ~150-200 commentaries a year to 2021 | 3/5 ok: opinion 2006, 2012, 2012; 2 posts (2021, 2023) wrong genre |
 | `gb-premier-christianity` | `crawl:` + adapter (meta pubdate, own body) | sitemap: yearly `googlesitemap.aspx?year=YYYY` | path: `/opinion/`, `/columnists/`, `/interviews/`, `/magazine-editorial/` | 2016 (observed, a few); 2021 in volume (older stories moved to `/home/` with no section) | 2025: ~450; 2021: ~250; 2020: 19 | 3/4 ok: columns 2021, opinion 2025, interview 2025; 1 `/home/` story (2012) wrong genre |
-| `gb-little-white-lies` | `crawl:` + adapter (WebSite date) | sitemap: 19 article sitemaps, newest first, undated | path: `/interviews/`, `/in-conversation/`, `/first-person/` (interview), `/long-read/` (opinion) | 2013 (observed: a 2013-10 first-person piece parsed) | ~25-30 | 4/4 ok: interview 2013, 2014, 2026; opinion 2026 |
+| `gb-little-white-lies` | `crawl:` + adapter (WebSite date) | sitemap: 19 article sitemaps, newest first, undated | path: `/interviews/`, `/in-conversation/` (interview), `/first-person/`, `/long-read/` (opinion) | 2013 (observed: a 2013-10 first-person piece parsed) | ~25-30 | 4/4 ok: interview 2014, 2026; first-person 2013 (read as interview before fix round 1, now opinion); opinion 2026 |
 | `gb-pinknews` | open, no crawl | none | none: `/YYYY/MM/DD/slug`, topic `articleSection` | 2005 (observed) | n/a | 2 pages read, both news |
 | `gb-clash` | open, no crawl | none | none: interviews and lists share `/features/` ("Features") | 2008 (observed) | n/a | 2 pages read |
 | `gb-huck` | open, no crawl | none | none: every piece is `/article/<slug>` | 2023 (observed lastmod) | n/a | not run |
@@ -638,7 +638,7 @@ URLs that depth can find; `~` = few, `?` = expected but not seen):
 |---|---|---|
 | 2005 | none (Ekklesia's 2005 items are news) | 0 |
 | 2006 | Ekklesia | 1 |
-| 2007 | Ekklesia, The Line of Best Fit, New Humanist | 3 |
+| 2007 | Ekklesia, The Line of Best Fit, New Humanist (June-December; not its back catalogue) | 3 |
 | 2008-2012 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus | 4 |
 | 2013-2015 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus, Little White Lies | 5 |
 | 2016-2020 | the same five, Premier Christianity~ | 5 (+1~) |

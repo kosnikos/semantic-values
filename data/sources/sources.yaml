@@ -2651,7 +2651,7 @@
   llm_api_allowed: "yes"
   per_text_publish_allowed: "unknown"
   text_quality: born_digital
-  volume_estimate: "2,794 magazine pieces (/articles/, 2007-2026, incl. reviews) and 914 blog posts (2013-2026)"
+  volume_estimate: "2,794 magazine pieces (/articles/, incl. reviews; 606 back-catalogue pieces with the 2007-05-31 load date, undated; ~80-160 a year 2007-2026) and 914 blog posts (2013-2026)"
   verified_on: 2026-11-25
   evidence_urls:
     - https://newhumanist.org.uk/robots.txt
@@ -2677,10 +2677,15 @@
     (opinion, qanda, book, film, art-review, tv-review, theatre-review, podcast). Untyped
     pieces are features and essays, counted as opinion with the opinion type; qanda is
     interview; reviews and podcasts, and untyped /articles/<kind>-review-... slugs, are not
-    sampled; blog posts are commentary (opinion). Dates from article:published_time. The
-    oldest /articles/ entries all carry 2007-05-31 (the day the print back catalogue was
-    loaded), so 2007 counts hold older print pieces. Pages are free (no paywall markers,
-    full text).
+    sampled; blog posts are commentary (opinion). Dates from article:published_time, except
+    2007-05-31: the print back catalogue was loaded that day and every piece loaded then
+    carries it (606 of the 2,794 /articles/ sitemap entries have lastmod 2007-05-31), with no
+    other date on the page (no issue date or link), so the adapter takes such a page as
+    undated and it does not parse (a parse error): back-catalogue pieces stay out of the
+    pool rather than be counted as 2007. year_start 2007 rests on the 176 other 2007
+    entries (lastmod 2007-06..12; one not read). The 2007-05-31 piece parsed in the Task 8e
+    check was recorded OK with that date before this rule. Pages are free (no paywall
+    markers, full text).
   crawl:
     sitemaps:
       - https://newhumanist.org.uk/wp-sitemap.xml
@@ -2847,9 +2852,9 @@
     marker and served the full text, and walled pages are skipped by the fetcher. Hand-written
     adapter lwlies.py: the JSON-LD types each piece as WebSite (headline, author,
     datePublished) and there is no article date for the generic parse, so the WebSite
-    datePublished is the fallback. Sections in the path: /interviews/, /in-conversation/ and
-    /first-person/ (a film-maker's account in their own words) are interview, /long-read/
-    (essays) opinion; reviews, festival
+    datePublished is the fallback. Sections in the path: /interviews/ and /in-conversation/
+    are interview, /first-person/ (a film-maker's own essay) and /long-read/ (essays)
+    opinion; reviews, festival
     reports, "In praise of" and "Deep cuts" (each on one film), podcasts and news are not
     sampled. The article sitemaps (p1 newest .. p19 oldest, 2013-2014) carry no publication
     date (lastmod is a re-index date), so depth dates a child by one of its pieces.
@@ -2861,8 +2866,8 @@
     sitemap_exclude: ['-section-(brandIndex|contributor|features|genre|home|latest|magazine|magazineIssues|page|searchResults|stockists|talent|topic)-']
     include: ['^/(interviews|in-conversation|first-person|long-read)/']
     genre_rules:
-      - {pattern: '^/(interviews|in-conversation|first-person)/', genre: interview}
-      - {pattern: '^/long-read/', genre: opinion}
+      - {pattern: '^/(interviews|in-conversation)/', genre: interview}
+      - {pattern: '^/(first-person|long-read)/', genre: opinion}
     language: en
     min_delay_s: 5
     archive_prefixes: ['/interviews/', '/in-conversation/', '/first-person/', '/long-read/']

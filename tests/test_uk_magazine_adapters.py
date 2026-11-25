@@ -59,11 +59,22 @@ def test_new_humanist_parse() -> None:
     url = "https://newhumanist.org.uk/articles/an-invented-essay/"
     art = new_humanist().parse(url, page("newhumanist_article.html"))
     assert art.title == "An invented essay"
-    assert art.date == date(2007, 5, 31)
+    assert art.date == date(2009, 3, 12)
     assert art.genre == Genre.OPINION  # no type: a feature or essay
     assert "Invented paragraph number 1" in art.text
     assert "Invented paragraph number 8" in art.text
     assert "All content invented" not in art.text  # the footer
+
+
+def test_new_humanist_load_date_is_no_date() -> None:
+    """Back-catalogue pieces carry 2007-05-31 (the load date): undated, so they do not parse."""
+    url = "https://newhumanist.org.uk/articles/an-invented-essay/"
+    html = page("newhumanist_article.html")
+    loaded = html.replace("2009-03-12T10:00:00+00:00", "2007-05-31T12:03:03+01:00")
+    with pytest.raises(ParseError):
+        new_humanist().parse(url, loaded)
+    other_day = html.replace("2009-03-12T10:00:00+00:00", "2007-06-01T09:00:00+01:00")
+    assert new_humanist().parse(url, other_day).date == date(2007, 6, 1)
 
 
 def test_new_humanist_genre_from_the_article_type() -> None:
@@ -205,8 +216,8 @@ def test_rfc822_date() -> None:
 # -- Little White Lies ------------------------------------------------------------------------
 
 LW_RULES = rules(
-    (r"^/(interviews|in-conversation|first-person)/", Genre.INTERVIEW),
-    (r"^/long-read/", Genre.OPINION),
+    (r"^/(interviews|in-conversation)/", Genre.INTERVIEW),
+    (r"^/(first-person|long-read)/", Genre.OPINION),
 )
 
 
@@ -239,7 +250,7 @@ def test_lwlies_genre_from_the_path() -> None:
     cases = {
         "/interviews/x": Genre.INTERVIEW,
         "/in-conversation/x": Genre.INTERVIEW,
-        "/first-person/x": Genre.INTERVIEW,
+        "/first-person/x": Genre.OPINION,
         "/long-read/x": Genre.OPINION,
         "/reviews/x": NOT_SAMPLED,  # single-film reviews are not in the pool
         "/cannes-film-festival/x": NOT_SAMPLED,
