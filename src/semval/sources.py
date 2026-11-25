@@ -175,6 +175,7 @@ def _check_regexes(source_id: str, crawl: CrawlConfig) -> None:
     if crawl.url_date_regex is not None:
         patterns.append(("url_date_regex", crawl.url_date_regex))
     patterns += [("genre_rules", rule.pattern) for rule in crawl.genre_rules]
+    patterns += [("genre_from_page", p) for p in crawl.genre_from_page]
     for field, pattern in patterns:
         try:
             re.compile(pattern)

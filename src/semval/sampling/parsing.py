@@ -139,3 +139,25 @@ def greek_date(text: str | None) -> date | None:
         return date(int(m.group(3)), month, int(m.group(1)))
     except ValueError:
         return None
+
+
+_BLANK_LINE = re.compile(r"\n\s*\n")
+
+
+def br_paragraphs(container: Tag | None, drop: str | None = None) -> str:
+    """Text of ``container`` split into paragraphs at blank lines made by ``<br><br>`` (old
+    pages with no ``<p>`` tags), one paragraph per blank line. ``drop`` as for ``paragraphs``."""
+    if container is None:
+        raise ParseError("article body not found")
+    if drop:
+        for el in container.select(drop):
+            el.decompose()
+    for br in container.find_all("br"):
+        br.replace_with("\n")
+    for el in container.find_all(["script", "style"]):
+        el.decompose()
+    parts = [clean(block) for block in _BLANK_LINE.split(container.get_text(""))]
+    text = "\n\n".join(p for p in parts if p)
+    if not text:
+        raise ParseError("article body is empty")
+    return text

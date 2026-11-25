@@ -13,7 +13,8 @@ a sitemap or listing date always wins over it. Listing counts are scaled from th
 
 Opinion URLs are told from the URL path by the source's ``include`` and ``genre_rules``. For
 sources whose URLs do not name the section (``opaque_urls``), and for a year where the rules
-find no opinion URL at all, a few pages per year are fetched once, through the URL index, and
+find no opinion URL at all (such as a year of old URL shapes whose genre only the page tells,
+``genre_from_page``), a few pages per year are fetched once, through the URL index, and
 parsed by the source's adapter; the opinion count is then the year's URLs times the opinion
 share of the pages judged, marked as an estimate. These pages are recorded in the index like
 any other fetch, so they are never fetched again and count toward the pool. News URLs are
@@ -24,8 +25,11 @@ own PoliteFetcher (one HTTP cache), so the per-host delay and robots rules are a
 Archive requests all go to two hosts (web.archive.org, index.commoncrawl.org), so each archive
 method has one dedicated worker that asks for every source in turn and hands each source's
 URLs to its source worker; a source worker reads its sitemaps meanwhile and waits only for its
-own archive results. A rerun reads sitemaps and archive answers from the cache and sampled pages
-from the index: it requests nothing twice.
+own archive results. An archive-only source (``archive_only``: its site is gone) is found by
+the archives alone, and its sampled pages are its Wayback captures; so are the sampled pages
+of old URL shapes (``genre_from_page``) the site now answers 404 for. A rerun reads sitemaps
+and archive answers from the cache and sampled pages from the index: it requests nothing
+twice.
 
 The output is counts only (no URLs, no titles): ``data/depth/<date>-<methods>.json`` and the
 Markdown report rendered from it alone.
@@ -284,21 +288,34 @@ def host_groups(sources: Sequence[Source]) -> list[list[Source]]:
 
 
 class UrlRules:
-    """Is a URL an opinion-type URL, from its path alone? (include, then genre_rules)"""
+    """Is a URL an opinion-type URL, from its path alone (or path and query, with
+    ``match_query``)? (include, then genre_from_page, then genre_rules)"""
 
     def __init__(self, config: CrawlConfig) -> None:
+        self.config = config
         self.include = [re.compile(p) for p in config.include]
+        self.from_page_rules = [re.compile(p) for p in config.genre_from_page]
         self.rules = [(re.compile(r.pattern), str(r.genre)) for r in config.genre_rules]
 
     def classify(self, url: str) -> tuple[bool, bool | None]:
-        """``(candidate, opinion)``: candidate = passes include; opinion = None if unknown."""
-        path = urlsplit(url).path
+        """``(candidate, opinion)``: candidate = passes include; opinion = None if unknown
+        (no include and no rule, or a ``genre_from_page`` URL: its page decides)."""
+        path = self.config.rule_target(url)
         if self.include and not any(p.search(path) for p in self.include):
             return False, False
+        if any(p.search(path) for p in self.from_page_rules):
+            return True, None
         for pattern, genre in self.rules:
             if pattern.search(path):
                 return True, genre in _GENRES
         return True, True if self.include else None
+
+    def from_page(self, url: str) -> bool:
+        """A candidate whose genre only its fetched page can tell (``genre_from_page``)."""
+        path = self.config.rule_target(url)
+        if self.include and not any(p.search(path) for p in self.include):
+            return False
+        return any(p.search(path) for p in self.from_page_rules)
 
 
 # How a counted URL got its year: its own date (sitemap publication date or URL path), the
@@ -579,12 +596,19 @@ class _SourceRun:
     # -- discovery
 
     def discover(self) -> None:
-        if DiscoveryMethod.SITEMAP in self.opts.methods:
-            self.discover_sitemaps()
-        if DiscoveryMethod.LISTING in self.opts.methods:
-            self.discover_listing()
-        if DiscoveryMethod.PAGED in self.opts.methods:
-            self.discover_paged()
+        if self.config.archive_only:  # the site is gone: nothing is asked of its host
+            log.info("%s: archive-only source: site methods skipped", self.src.id)
+            if DiscoveryMethod.LISTING in self.opts.methods:
+                self.listing = "n/a"
+            if DiscoveryMethod.PAGED in self.opts.methods:
+                self.paged = "n/a"
+        else:
+            if DiscoveryMethod.SITEMAP in self.opts.methods:
+                self.discover_sitemaps()
+            if DiscoveryMethod.LISTING in self.opts.methods:
+                self.discover_listing()
+            if DiscoveryMethod.PAGED in self.opts.methods:
+                self.discover_paged()
         archived: list[DiscoveredUrl] = []
         for method, future in self.archives.items():
             result = future.result()  # waits for the archive worker to reach this source
@@ -794,7 +818,12 @@ class _SourceRun:
             return _Judged(row.genre in _GENRES, row.page_date)
         if self.adapter is None:
             return None
-        result = self.indexed.get(url)
+        if self.config.archive_only or self.rules.from_page(url):
+            # an archive-only page, or an old URL shape: its Wayback capture if the site has
+            # it no more (archive-only: never asked live)
+            result = self.indexed.get_or_archived(url)
+        else:
+            result = self.indexed.get(url)
         if result is None or result.outcome is not FetchOutcome.OK or result.html is None:
             return None
         try:
@@ -1056,7 +1085,8 @@ def run_depth(
     def work(group: list[Source]) -> None:
         fetcher = fetcher_factory(gate)
         apply_politeness(fetcher, group)
-        indexed = IndexedFetcher(fetcher, index)
+        # sampled pages of archive-only sources and old URL shapes may come from the archive
+        indexed = IndexedFetcher(fetcher, index, archive_sources=group)
         for src in group:
             results[src.id] = _measure(src, adapters.get(src.id), indexed, opts, futures[src.id])
 

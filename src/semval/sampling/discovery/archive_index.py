@@ -5,8 +5,10 @@ Archive discovery asks an archive's capture index for every capture under each o
 when the archive saw the page, not when it was published: a URL dated by its path keeps that
 date (``url_path``); any other gets the date of its earliest capture (``first_capture``), an
 upper bound on publication and an estimate. Captures are collapsed by canonical URL, keeping
-the earliest. Captures with a query string (paging, share and tracking variants), the prefix's
-own index page, and URLs failing the source's ``include``/``exclude`` are dropped.
+the earliest. Captures with a query string (paging, share and tracking variants; kept when the
+source's rules match the query, ``match_query``, for old sites whose article URLs are query
+strings), the prefix's own index page, and URLs failing the source's ``include``/``exclude``
+are dropped. A prefix may name its own host (an old host of the site).
 """
 
 import logging
@@ -41,6 +43,7 @@ class _Collected:
     """The best capture per canonical URL of one source."""
 
     def __init__(self, config: CrawlConfig, method: DiscoveryMethod, since: date, until: date):
+        self.config = config
         self.method = method
         self.since, self.until = since, until
         self.include = [re.compile(p) for p in config.include]
@@ -50,8 +53,10 @@ class _Collected:
 
     def offer(self, prefix: str, original: str, timestamp: str) -> None:
         parts = urlsplit(original)
-        path = parts.path
-        if parts.query or path.rstrip("/") == prefix.rstrip("/"):
+        if parts.query and not self.config.match_query:
+            return
+        path = self.config.rule_target(original)
+        if path.rstrip("/") == prefix.rstrip("/"):
             return
         if self.include and not any(p.search(path) for p in self.include):
             return
@@ -127,8 +132,8 @@ class ArchiveIndexDiscovery:
         before = fetcher.requests
         self.status = "ok"
         try:
-            for prefix in config.archive_prefixes:
-                for original, timestamp in self._captures(client, host + prefix, since, until):
+            for pattern, prefix in config.archive_patterns(host):
+                for original, timestamp in self._captures(client, pattern, since, until):
                     collected.offer(prefix, original, timestamp)
         except ArchiveUnavailable as err:
             self.status = self._stopped = err.status

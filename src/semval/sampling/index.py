@@ -18,7 +18,9 @@ ranks with ``sitemap``: a publication date of unknown precision, below ``publish
 A URL whose live page is gone can be fetched from its Wayback capture
 (``IndexedFetcher.get_or_archived``); the outcome is recorded under the original URL with
 ``archived`` set. While the archive gives no definite answer, the live outcome stays GONE and
-``archive_tries`` counts the attempts (NULL: no archive attempt is due).
+``archive_tries`` counts the attempts (NULL: no archive attempt is due). The URLs of an
+archive-only source (``crawl.archive_only``: its site is gone) are never requested live: they
+are recorded GONE without a request and fetched from the archive straight away.
 """
 
 import functools
@@ -44,6 +46,7 @@ from semval.sampling.archive import (
     ArchiveUnavailable,
     parse_lookup,
     snapshot_url,
+    unusable_capture,
     wayback_lookup_url,
 )
 from semval.sampling.article import Genre
@@ -546,7 +549,8 @@ class IndexedFetcher:
 
     URLs must be added to the index (with their source and method) before ``get``.
     ``archive_sources``: the sources whose gone pages ``get_or_archived`` may fetch from the
-    Wayback Machine; only open ones (``is_open``) are kept.
+    Wayback Machine; only open ones (``is_open``) are kept. Those that are archive-only
+    (``crawl.archive_only``) are fetched only from the archive.
     """
 
     def __init__(
@@ -555,7 +559,11 @@ class IndexedFetcher:
         self.fetcher = fetcher
         self.index = index
         self._tried: set[str] = set()  # requested in this run: a transient failure waits
-        self._archive_open = frozenset(s.id for s in archive_sources if is_open(s))
+        sources = [s for s in archive_sources if is_open(s)]
+        self._archive_open = frozenset(s.id for s in sources)
+        self._archive_only = frozenset(
+            s.id for s in sources if s.crawl is not None and s.crawl.archive_only
+        )
         self._archive: ArchiveClient | None = None
         self._archive_asked: set[str] = set()  # asked of the archive in this run
 
@@ -604,6 +612,14 @@ class IndexedFetcher:
             due = row.archive_tries < MAX_ARCHIVE_TRIES and canonical not in self._archive_asked
             if not due or row.source_id not in self._archive_open:
                 return None
+            return self._from_archive(row, url, None)
+        if row.source_id in self._archive_only:  # the site is gone: never asked live
+            if not self.index.should_fetch(canonical):
+                return self._cached_page(row, url) if row.status is FetchStatus.OK else None
+            self.index.record(canonical, FetchStatus.GONE)
+            self.index.note_archive_try(canonical, tried=False)
+            row = self.index.row(canonical)
+            assert row is not None
             return self._from_archive(row, url, None)
         result = self.get(url)
         row = self.index.row(canonical)
@@ -658,6 +674,11 @@ class IndexedFetcher:
             log.info("%s: archived capture skipped: %s", url, status)
             self.index.record(row.canonical, status, archived=True)
             return snap
+        problem = unusable_capture(snap.html)
+        if problem is not None:  # an error page, parked domain or cookie wall: no article
+            log.info("%s: archived capture %s is a %s; skipped", url, capture[0], problem)
+            self.index.record(row.canonical, FetchStatus.GONE, archived=True)
+            return FetchResult(FetchOutcome.HTTP_ERROR, snap.status, None)
         log.info("%s: gone; archived capture %s used", url, capture[0])
         return self._merge_declared(row, url, snap, archived=True)
 

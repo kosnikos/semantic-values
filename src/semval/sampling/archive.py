@@ -23,15 +23,21 @@ Authentication (``ArchiveAuth``): with the Internet Archive keys in the environm
 ``Authorization: LOW <access>:<secret>``. Snapshot pages, robots.txt and every other host get
 no credentials. The keys live only in the header handed to the transport: the cache is keyed
 by the URL alone, and the keys are never logged or written.
+
+A capture can be a page the site served in place of the article: an error page, a parked
+domain, a cookie wall. ``unusable_capture`` names such a page so it is never taken as text.
 """
 
 import json
 import logging
 import os
+import re
 from collections.abc import Iterator, Mapping
 from datetime import date
 from typing import Literal
 from urllib.parse import urlencode, urlsplit
+
+from bs4 import BeautifulSoup
 
 from semval.config import IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV
 from semval.sampling.fetch import BlockReason, FetchOutcome, FetchResult, PoliteFetcher
@@ -44,6 +50,7 @@ __all__ = [
     "capture_date",
     "parse_lookup",
     "snapshot_url",
+    "unusable_capture",
     "wayback_lookup_url",
 ]
 
@@ -212,3 +219,38 @@ def parse_lookup(body: str) -> tuple[str, str] | None:
 def snapshot_url(timestamp: str, original: str) -> str:
     """The raw capture (``id_``: the page as archived, without the Wayback toolbar)."""
     return f"{WAYBACK_WEB}{timestamp}id_/{original}"
+
+
+# A capture that is not the article: the site's error page, a parked or for-sale domain, or a
+# cookie wall in front of the text. Matched on the page title (errors) or its visible text.
+_ERROR_TITLE = re.compile(
+    r"^\W*(?:error\W*)?(?:404|410|500|502|503)\b|(?:page|file|document) not found|"
+    r"^\W*not found\W*$|service unavailable|internal server error|"
+    r"(?:η )?σελίδα δεν βρέθηκε|σφάλμα 404",
+    re.IGNORECASE,
+)
+_PARKED = re.compile(
+    r"this domain (?:name )?(?:is|may be) for sale|buy this domain|domain is parked|"
+    r"parked (?:free|domain)|sedoparking|parkingcrew|hugedomains|domain parking",
+    re.IGNORECASE,
+)
+_COOKIE_WALL = re.compile(r"cookie|consent|συγκατάθεση|συναίνεση", re.IGNORECASE)
+COOKIE_WALL_MAX_CHARS = 1500  # a cookie notice with this little text around it is a wall
+
+
+def unusable_capture(html: str) -> str | None:
+    """Why an archived capture is not an article page (error page, parked domain, cookie wall),
+    or None if it may be one. The adapter still judges the rest (a near-empty placeholder
+    fails its minimum text length)."""
+    page = BeautifulSoup(html, "html.parser")
+    for el in page(["script", "style", "noscript"]):
+        el.decompose()
+    title = page.title.get_text(" ", strip=True) if page.title else ""
+    text = " ".join(page.get_text(" ").split())
+    if title and _ERROR_TITLE.search(title):
+        return "error page"
+    if _PARKED.search(title) or _PARKED.search(text):
+        return "parked domain"
+    if len(text) < COOKIE_WALL_MAX_CHARS and _COOKIE_WALL.search(text):
+        return "cookie wall"
+    return None

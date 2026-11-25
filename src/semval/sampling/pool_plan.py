@@ -213,10 +213,11 @@ def is_fetchable(row: UrlRecord) -> bool:
 
 
 def is_candidate(row: UrlRecord, rules: UrlRules, opaque: bool) -> bool:
-    """An opinion URL by the URL rules (any article URL of an opaque source: its genre is
-    judged after the fetch) that is held or may still be fetched."""
+    """An opinion URL by the URL rules (any article URL of an opaque source, or a
+    ``genre_from_page`` URL: its genre is judged after the fetch) that is held or may still be
+    fetched."""
     candidate, opinion = rules.classify(row.url)
-    if not (candidate if opaque else opinion is True):
+    if not (candidate if opaque else opinion is True or rules.from_page(row.url)):
         return False
     return is_held(row) or is_fetchable(row)
 
@@ -303,16 +304,20 @@ def plan_pool(
         for sid, sy in cy.sources.items():
             pages[sid] += sy.pages
     source_delays = {s.id: _delay(s, delays) for s in planned}
+    # an archive-only source's pages are all fetched from the archive host, not its own
+    gone = {s.id for s in planned if s.crawl is not None and s.crawl.archive_only}
     groups = [
         GroupPlan(
             sources=[s.id for s in g],
             pages=sum(pages[s.id] for s in g),
-            seconds=sum(pages[s.id] * source_delays[s.id] for s in g),
+            seconds=sum(pages[s.id] * source_delays[s.id] for s in g if s.id not in gone),
         )
         for g in host_groups(planned)
     ]
     total = sum(pages.values())
-    archive_s = math.ceil(ARCHIVE_SHARE * total) * ARCHIVE_REQUESTS * MIN_DELAY_FLOOR_S
+    archived = sum(pages[sid] for sid in gone)
+    archive_pages = math.ceil(ARCHIVE_SHARE * (total - archived)) + archived
+    archive_s = archive_pages * ARCHIVE_REQUESTS * MIN_DELAY_FLOOR_S
     slowest = max((g.seconds for g in groups), default=0.0)
     return PoolPlan(
         generated=generated or date.today(), depth=depth_path, countries=list(countries),

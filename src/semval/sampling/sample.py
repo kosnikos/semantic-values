@@ -134,10 +134,17 @@ def usable_sources(
 def sources_for_countries(
     countries: Iterable[str], registry: list[Source], adapters: Mapping[str, SourceAdapter]
 ) -> list[str]:
-    """Ids of sources with an adapter in ``countries``, in adapter order."""
+    """Ids of sources with an adapter in ``countries``, in adapter order. Archive-only
+    sources (``crawl.archive_only``) are left out: their site is gone, nothing to list."""
     by_id = {s.id: s for s in registry}
     wanted = set(countries)
-    return [sid for sid in adapters if sid in by_id and by_id[sid].country in wanted]
+    return [
+        sid
+        for sid in adapters
+        if sid in by_id
+        and by_id[sid].country in wanted
+        and not (by_id[sid].crawl is not None and by_id[sid].crawl.archive_only)
+    ]
 
 
 def _try_url(

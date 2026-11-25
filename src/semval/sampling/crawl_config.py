@@ -1,6 +1,7 @@
 """Per-source crawl settings for generic discovery (sitemaps, include/exclude, dates, genres)."""
 
 import re
+from urllib.parse import urlsplit
 
 from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator, model_validator
 
@@ -9,8 +10,10 @@ from semval.sampling.article import Genre, NotSampled
 __all__ = ["CrawlConfig", "GenreRule", "SitemapRange"]
 
 _NUMBERED = "{n}"
-# A literal URL path prefix: starts with "/", no wildcard, query or fragment characters.
-_PREFIX = re.compile(r"^/[^*?#\s]*$")
+# A literal URL path prefix: starts with "/", no wildcard, query or fragment characters;
+# optionally after a host of its own ("archive.example.org/online/"). A "?" (a query prefix)
+# is allowed only when the source's rules match the query too (``match_query``).
+_PREFIX = re.compile(r"^(?:[a-z0-9-]+(?:\.[a-z0-9-]+)+)?/[^*?#\s]*(?:\?[^*#\s]*)?$")
 
 
 class GenreRule(BaseModel):
@@ -66,8 +69,24 @@ class CrawlConfig(BaseModel):
     language: str | None = None
     min_delay_s: float | None = None
     # Literal URL path prefixes (``/opinion/``) whose captures archive indexes (Wayback, Common
-    # Crawl) are asked for; discovery by archive runs only for sources that have them.
+    # Crawl) are asked for; discovery by archive runs only for sources that have them. A
+    # prefix may name its own host (``archive.example.org/online/``) for a site's old hosts;
+    # without one it is on the host of the source's URL.
     archive_prefixes: list[str] = []
+    # The site is gone: its articles exist only as archive captures. Discovery is by the
+    # archives alone (no sitemap, listing or robots.txt request to the dead host), and pages
+    # are fetched only from their Wayback captures.
+    archive_only: bool = False
+    # include, exclude, url_date_regex, genre_rules and genre_from_page match the URL path
+    # plus its query (``/default.asp?pid=2&ct=13``) instead of the path alone, and archive
+    # discovery keeps captures with a query string. For old sites whose article URLs are
+    # query strings.
+    match_query: bool = False
+    # regexes (like genre_rules): URLs that pass include and whose genre the URL cannot tell
+    # (an old URL shape with no section in it). They are candidates whose genre the fetched
+    # page decides, as for an opaque_urls source, while the source's other URLs keep their
+    # genre_rules.
+    genre_from_page: list[str] = []
 
     @field_validator("archive_prefixes")
     @classmethod
@@ -76,3 +95,32 @@ class CrawlConfig(BaseModel):
             if not _PREFIX.match(prefix):
                 raise ValueError(f"archive prefix must be a literal path from /: {prefix!r}")
         return prefixes
+
+    @model_validator(mode="after")
+    def _archive_settings(self) -> "CrawlConfig":
+        if not self.match_query:
+            for prefix in self.archive_prefixes:
+                if "?" in prefix:
+                    raise ValueError(f"archive prefix with a query needs match_query: {prefix!r}")
+        if self.archive_only and not self.archive_prefixes:
+            raise ValueError("archive_only needs archive_prefixes")
+        return self
+
+    def rule_target(self, url: str) -> str:
+        """What the URL regexes match: the path, plus ``?query`` if ``match_query``."""
+        parts = urlsplit(url)
+        if self.match_query and parts.query:
+            return f"{parts.path}?{parts.query}"
+        return parts.path
+
+    def archive_patterns(self, default_host: str) -> list[tuple[str, str]]:
+        """``(host + prefix, prefix)`` per archive prefix: the pattern an archive index is asked
+        for, and the prefix as a path (with any query) on that host."""
+        out = []
+        for prefix in self.archive_prefixes:
+            if prefix.startswith("/"):
+                out.append((default_host + prefix, prefix))
+            else:
+                _host, _, path = prefix.partition("/")
+                out.append((prefix, "/" + path))
+        return out
