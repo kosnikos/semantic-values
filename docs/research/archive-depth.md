@@ -4,17 +4,17 @@ Opinion-type article URLs per year, found by discovery method(s) sitemap, waybac
 
 How to read the numbers:
 
-- **All URLs**: distinct article URLs (by canonical URL) the source's sitemaps list with a date in that year. News URLs are counted here, never fetched for the pool.
+- **All URLs**: distinct article URLs (by canonical URL) the source's sitemaps (and day listings, archives) list with a date in that year. News URLs are counted here, never fetched for the pool.
 - **Opinion URLs**: those whose URL path passes the source's `include` and `genre_rules`.
 - **`~n` is an estimate.** Either the source has more than 24 dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to 5 pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
 - **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. Any page fetched (now or earlier) puts its URL in the year of its own date.
 - **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes; **error** means some of its queries failed (or Common Crawl's crawl list could not be read), so the count is incomplete. Common Crawl is asked for 2 crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
-- **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, the URL path or the page itself always wins over it.
+- **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, a day listing, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.
 - **partial paywall**: the source's articles are partly paywalled. Its URLs are counted; any page it serves as not free is skipped. The *free access* columns leave these sources out.
 - **no sitemap**: no usable sitemap, so not measured by this method.
-- **Method comparison**: opinion URLs found by the sitemaps only (*sitemap only*), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the sitemaps found (sitemap only + both); `n/a` when the sitemaps found none. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `–` means the JSON predates the comparison. A split scaled from a sample of more than a few thousand URLs is marked `~` too, even where the count itself is exact. The methods of a URL are all those the URL index has recorded, including earlier runs.
+- **Method comparison**: opinion URLs found by the site's own index only (*site index only*: its sitemaps and/or day listings; the JSON key is `sitemap`), by the archives only (*archive only*: wayback and/or commoncrawl) or by both. *Archive gain* is the archive-only count, and that count as a share of the URLs the site index found (site index only + both); `n/a` when the site index found none. It is over the sources an archive method answered (status ok for at least one archive method): **not measured** when it answered none of a country's sources, **partly measured (k of n sources)** when it answered some, the gain then being over those k only. The note under the table names why the others were not answered. `~` marks an estimate (a scaled or sampled count; the split is scaled the same way). `–` means the JSON predates the comparison. A split scaled from a sample of more than a few thousand URLs is marked `~` too, even where the count itself is exact. The methods of a URL are all those the URL index has recorded, including earlier runs.
 - **Expected loss**: the share of a source's fetched opinion-URL pages that never reach the pool (not free, gone, challenge, robots, parse error, too short, wrong genre, duplicate text; transient failures are not counted). It comes from the pages already fetched (parse checks, samples, child dating). With fewer than 5 such pages the country's median is used (*country median*); with no data at all, 30% (*assumed*).
 - **Thin country-years**: *expected fetchable* = for the free sources, opinion URLs times (1 - expected loss), summed; estimates at face value, undated URLs never. Under 50 is thin. A country-year at the edge of a partial window, or in a country with no measured source, can look thin for that reason alone. Partial-paywall sources are shown but not counted, since they are not yet approved for the pool; the *with partial-paywall sources* figure shows what they would add.
 
@@ -50,31 +50,36 @@ How to read the numbers:
 
 Opinion URLs by the methods that found them, all open and partial-paywall sources.
 
-| Year | GR sitemap only | GR archive only | GR both | GR total | GR archive gain | GB sitemap only | GB archive only | GB both | GB total | GB archive gain |
+| Year | GR site index only | GR archive only | GR both | GR total | GR archive gain | GB site index only | GB archive only | GB both | GB total | GB archive gain |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2005 | ~3,094 | ~0 | ~0 | ~3,094 | +~0 (~0%) | ~1,822 | ~0 | ~0 | ~1,822 | +~0 (~0%) |
-| 2006 | 3,178 | 0 | 0 | 3,178 | +0 (0%) | ~1,511 | ~0 | ~0 | ~1,511 | +~0 (~0%) |
-| 2007 | 2,902 | 0 | 0 | 2,902 | +0 (0%) | ~1,328 | ~0 | ~0 | ~1,328 | +~0 (~0%) |
-| 2008 | ~3,070 | ~0 | ~0 | ~3,070 | +~0 (~0%) | ~1,705 | ~0 | ~0 | ~1,705 | +~0 (~0%) |
-| 2009 | ~3,133 | ~0 | ~0 | ~3,133 | +~0 (~0%) | ~1,753 | ~0 | ~0 | ~1,753 | +~0 (~0%) |
-| 2010 | 2,998 | 0 | 0 | 2,998 | +0 (0%) | ~1,872 | ~0 | ~0 | ~1,872 | +~0 (~0%) |
-| 2011 | ~3,016 | ~0 | ~0 | ~3,016 | +~0 (~0%) | ~1,968 | ~0 | ~0 | ~1,968 | +~0 (~0%) |
-| 2012 | ~3,378 | ~0 | ~0 | ~3,378 | +~0 (~0%) | ~1,973 | ~0 | ~0 | ~1,973 | +~0 (~0%) |
-| 2013 | ~5,548 | ~0 | ~0 | ~5,548 | +~0 (~0%) | ~3,892 | ~0 | ~0 | ~3,892 | +~0 (~0%) |
-| 2014 | ~6,228 | ~0 | ~0 | ~6,228 | +~0 (~0%) | ~7,662 | ~0 | ~0 | ~7,662 | +~0 (~0%) |
-| 2015 | ~10,573 | ~0 | ~0 | ~10,573 | +~0 (~0%) | ~8,250 | ~0 | ~0 | ~8,250 | +~0 (~0%) |
-| 2016 | ~13,629 | ~0 | ~0 | ~13,629 | +~0 (~0%) | ~7,370 | ~0 | ~0 | ~7,370 | +~0 (~0%) |
-| 2017 | ~15,232 | ~0 | ~0 | ~15,232 | +~0 (~0%) | ~8,518 | ~0 | ~0 | ~8,518 | +~0 (~0%) |
-| 2018 | ~21,732 | ~0 | ~0 | ~21,732 | +~0 (~0%) | ~8,769 | ~0 | ~0 | ~8,769 | +~0 (~0%) |
-| 2019 | ~20,948 | ~0 | ~0 | ~20,948 | +~0 (~0%) | ~8,196 | ~0 | ~0 | ~8,196 | +~0 (~0%) |
-| 2020 | ~19,970 | ~0 | ~0 | ~19,970 | +~0 (~0%) | ~9,337 | ~0 | ~0 | ~9,337 | +~0 (~0%) |
-| 2021 | ~19,473 | ~0 | ~0 | ~19,473 | +~0 (~0%) | ~10,309 | ~0 | ~0 | ~10,309 | +~0 (~0%) |
-| 2022 | ~16,669 | ~0 | ~0 | ~16,669 | +~0 (~0%) | ~10,116 | ~0 | ~0 | ~10,116 | +~0 (~0%) |
-| 2023 | ~14,177 | ~0 | ~0 | ~14,177 | +~0 (~0%) | ~11,550 | ~0 | ~0 | ~11,550 | +~0 (~0%) |
-| 2024 | ~15,695 | ~0 | ~0 | ~15,695 | +~0 (~0%) | ~12,022 | ~0 | ~0 | ~12,022 | +~0 (~0%) |
-| 2025 | ~16,111 | ~0 | ~0 | ~16,111 | +~0 (~0%) | ~11,501 | ~0 | ~0 | ~11,501 | +~0 (~0%) |
-| 2026 | ~21,446 | ~0 | ~0 | ~21,446 | +~0 (~0%) | ~8,850 | ~0 | ~0 | ~8,850 | +~0 (~0%) |
-| all years | ~242,200 | ~0 | ~0 | ~242,200 | +~0 (~0%) | ~140,274 | ~0 | ~0 | ~140,274 | +~0 (~0%) |
+| 2005 | ~3,094 | ~0 | ~0 | ~3,094 | not measured | ~1,822 | ~0 | ~0 | ~1,822 | not measured |
+| 2006 | 3,178 | 0 | 0 | 3,178 | not measured | ~1,511 | ~0 | ~0 | ~1,511 | not measured |
+| 2007 | 2,902 | 0 | 0 | 2,902 | not measured | ~1,328 | ~0 | ~0 | ~1,328 | not measured |
+| 2008 | ~3,070 | ~0 | ~0 | ~3,070 | not measured | ~1,705 | ~0 | ~0 | ~1,705 | not measured |
+| 2009 | ~3,133 | ~0 | ~0 | ~3,133 | not measured | ~1,753 | ~0 | ~0 | ~1,753 | not measured |
+| 2010 | 2,998 | 0 | 0 | 2,998 | not measured | ~1,872 | ~0 | ~0 | ~1,872 | not measured |
+| 2011 | ~3,016 | ~0 | ~0 | ~3,016 | not measured | ~1,968 | ~0 | ~0 | ~1,968 | not measured |
+| 2012 | ~3,378 | ~0 | ~0 | ~3,378 | not measured | ~1,973 | ~0 | ~0 | ~1,973 | not measured |
+| 2013 | ~5,548 | ~0 | ~0 | ~5,548 | not measured | ~3,892 | ~0 | ~0 | ~3,892 | not measured |
+| 2014 | ~6,228 | ~0 | ~0 | ~6,228 | not measured | ~7,662 | ~0 | ~0 | ~7,662 | not measured |
+| 2015 | ~10,573 | ~0 | ~0 | ~10,573 | not measured | ~8,250 | ~0 | ~0 | ~8,250 | not measured |
+| 2016 | ~13,629 | ~0 | ~0 | ~13,629 | not measured | ~7,370 | ~0 | ~0 | ~7,370 | not measured |
+| 2017 | ~15,232 | ~0 | ~0 | ~15,232 | not measured | ~8,518 | ~0 | ~0 | ~8,518 | not measured |
+| 2018 | ~21,732 | ~0 | ~0 | ~21,732 | not measured | ~8,769 | ~0 | ~0 | ~8,769 | not measured |
+| 2019 | ~20,948 | ~0 | ~0 | ~20,948 | not measured | ~8,196 | ~0 | ~0 | ~8,196 | not measured |
+| 2020 | ~19,970 | ~0 | ~0 | ~19,970 | not measured | ~9,337 | ~0 | ~0 | ~9,337 | not measured |
+| 2021 | ~19,473 | ~0 | ~0 | ~19,473 | not measured | ~10,309 | ~0 | ~0 | ~10,309 | not measured |
+| 2022 | ~16,669 | ~0 | ~0 | ~16,669 | not measured | ~10,116 | ~0 | ~0 | ~10,116 | not measured |
+| 2023 | ~14,177 | ~0 | ~0 | ~14,177 | not measured | ~11,550 | ~0 | ~0 | ~11,550 | not measured |
+| 2024 | ~15,695 | ~0 | ~0 | ~15,695 | not measured | ~12,022 | ~0 | ~0 | ~12,022 | not measured |
+| 2025 | ~16,111 | ~0 | ~0 | ~16,111 | not measured | ~11,501 | ~0 | ~0 | ~11,501 | not measured |
+| 2026 | ~21,446 | ~0 | ~0 | ~21,446 | not measured | ~8,850 | ~0 | ~0 | ~8,850 | not measured |
+| all years | ~242,200 | ~0 | ~0 | ~242,200 | not measured | ~140,274 | ~0 | ~0 | ~140,274 | not measured |
+
+Archive answers that were not ok (those sources are left out of the gain):
+
+- wayback: refused or overloaded through the back-off (transient, 15 sources); no archive prefixes (n/a, 5 sources); queries failed (error, 1 source)
+- commoncrawl: robots.txt disallows (robots, 16 sources); no archive prefixes (n/a, 5 sources)
 
 ## Thin country-years
 
@@ -110,7 +115,7 @@ No country-year is thin: each is expected to give 50 or more.
 
 The Guardian website (theguardian.com) (GB, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2026 | 479 | 31 |  |  | 31 | 0 | 0 |
 | undated | 0 | 0 |  |  | – | – | – |
@@ -119,7 +124,7 @@ The Guardian website (theguardian.com) (GB, free, hand-written adapter)
 
 The Independent website (independent.co.uk) (GB, partial_paywall, generic adapter). **partial paywall**
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | ~53,062 | ~1,110 |  | 53,062 sitemap | ~1,110 | ~0 | ~0 |
 | 2006 | ~42,872 | ~806 |  | 42,872 sitemap | ~806 | ~0 | ~0 |
@@ -149,7 +154,7 @@ The Independent website (independent.co.uk) (GB, partial_paywall, generic adapte
 
 The i Paper (inews.co.uk) (GB, partial_paywall, generic adapter). **partial paywall**
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2016 | ~8,563 | ~753 |  | 8,563 sitemap | ~753 | ~0 | ~0 |
 | 2017 | ~16,121 | ~1,612 |  | 16,121 sitemap | ~1,612 | ~0 | ~0 |
@@ -168,7 +173,7 @@ The i Paper (inews.co.uk) (GB, partial_paywall, generic adapter). **partial payw
 
 Evening Standard (standard.co.uk, incl. Comment) (GB, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | 8,221 | ~0 | 0/5 | 8,221 sitemap | ~0 | ~0 | ~0 |
 | 2006 | 12,566 | ~0 | 0/5 | 12,566 sitemap | ~0 | ~0 | ~0 |
@@ -198,7 +203,7 @@ Evening Standard (standard.co.uk, incl. Comment) (GB, free, hand-written adapter
 
 The Conversation UK (theconversation.com/uk) (GB, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2013 | 1,745 | 1,745 |  | 1,745 sitemap | 1,745 | 0 | 0 |
 | 2014 | 4,586 | 4,586 |  | 4,586 sitemap | 4,586 | 0 | 0 |
@@ -220,7 +225,7 @@ The Conversation UK (theconversation.com/uk) (GB, free, hand-written adapter)
 
 UnHerd (unherd.com) (GB, partial_paywall, generic adapter). **partial paywall**
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2017 | 395 | 395 |  |  | 395 | 0 | 0 |
 | 2018 | 896 | 896 |  |  | 896 | 0 | 0 |
@@ -238,7 +243,7 @@ UnHerd (unherd.com) (GB, partial_paywall, generic adapter). **partial paywall**
 
 Metro (metro.co.uk) (GB, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2011 | ~33,230 | ~0 | 0/5 |  | ~0 | ~0 | ~0 |
 | 2012 | ~35,121 | ~0 | 0/5 |  | ~0 | ~0 | ~0 |
@@ -262,7 +267,7 @@ Metro (metro.co.uk) (GB, free, generic adapter)
 
 Daily Express (express.co.uk, incl. Comment) (GB, partial_paywall, generic adapter). **partial paywall**
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2017 | 142,620 | 16 |  | 142,620 sitemap | 16 | 0 | 0 |
 | 2018 | 160,329 | 26 |  | 160,329 sitemap | 26 | 0 | 0 |
@@ -280,7 +285,7 @@ Daily Express (express.co.uk, incl. Comment) (GB, partial_paywall, generic adapt
 
 CapX (capx.co, Centre for Policy Studies) (GB, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2014 | ~998 | ~998 |  | ~998 child sample | ~998 | ~0 | ~0 |
 | 2015 | ~1,989 | ~1,988 |  | ~1,989 child sample | ~1,988 | ~0 | ~0 |
@@ -300,7 +305,7 @@ CapX (capx.co, Centre for Policy Studies) (GB, free, generic adapter)
 
 spiked (spiked-online.com) (GB, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | 712 | 712 |  |  | 712 | 0 | 0 |
 | 2006 | 705 | 705 |  |  | 705 | 0 | 0 |
@@ -330,7 +335,7 @@ spiked (spiked-online.com) (GB, free, generic adapter)
 
 WalesOnline (walesonline.co.uk, incl. News Opinion) (GB, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | 49,182 | ~0 | 0/5 | 49,182 sitemap | ~0 | ~0 | ~0 |
 | 2006 | 72,570 | ~0 | 0/5 | 72,570 sitemap | ~0 | ~0 | ~0 |
@@ -360,7 +365,7 @@ WalesOnline (walesonline.co.uk, incl. News Opinion) (GB, free, generic adapter)
 
 To Vima website (tovima.gr) (GR, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2008 | 4 | ~0 | 0/4 |  | ~0 | ~0 | ~0 |
 | 2009 | 2 | ~0 | 0/2 |  | ~0 | ~0 | ~0 |
@@ -379,7 +384,7 @@ To Vima website (tovima.gr) (GR, free, hand-written adapter)
 
 Ta Nea website (tanea.gr) (GR, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | 36,443 | 3,094 |  |  | 3,094 | 0 | 0 |
 | 2006 | 36,900 | 3,018 |  |  | 3,018 | 0 | 0 |
@@ -409,7 +414,7 @@ Ta Nea website (tanea.gr) (GR, free, hand-written adapter)
 
 Efimerida ton Syntakton website (efsyn.gr) (GR, free, hand-written adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2014 | ~5,854 | ~631 |  | ~5,854 child sample | ~631 | ~0 | ~0 |
 | 2015 | ~41,164 | ~4,161 |  | ~41,164 child sample | ~4,161 | ~0 | ~0 |
@@ -430,7 +435,7 @@ Efimerida ton Syntakton website (efsyn.gr) (GR, free, hand-written adapter)
 
 Eleftheros Typos (eleftherostypos.gr) (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2016 | ~25,919 | ~989 |  | ~25,919 child sample | ~989 | ~0 | ~0 |
 | 2017 | ~36,000 | ~1,779 |  | ~36,000 child sample | ~1,779 | ~0 | ~0 |
@@ -449,7 +454,7 @@ Eleftheros Typos (eleftherostypos.gr) (GR, free, generic adapter)
 
 Capital.gr (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2005 | 16,706 | ~0 | 0/5 | 16,198 sitemap | ~0 | ~0 | ~0 |
 | 2006 | 28,230 | 160 |  | 28,229 sitemap | 160 | 0 | 0 |
@@ -479,7 +484,7 @@ Capital.gr (GR, free, generic adapter)
 
 HuffPost Greece (huffingtonpost.gr) (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2011 | 2 | ~0 | 0/2 |  | ~0 | ~0 | ~0 |
 | 2014 | 2,840 | ~0 | 0/5 |  | ~0 | ~0 | ~0 |
@@ -501,7 +506,7 @@ HuffPost Greece (huffingtonpost.gr) (GR, free, generic adapter)
 
 Dimokratia (dimokratia.gr) (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2011 | ~3,997 | ~0 | 0/5 | ~3,997 child sample | ~0 | ~0 | ~0 |
 | 2012 | ~6,501 | ~0 | 0/5 | ~6,500 child sample | ~0 | ~0 | ~0 |
@@ -525,7 +530,7 @@ Dimokratia (dimokratia.gr) (GR, free, generic adapter)
 
 Estia (estianews.gr) (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2018 | ~1,478 | ~688 |  | ~1,478 child sample | ~688 | ~0 | ~0 |
 | 2019 | ~1,795 | ~935 |  | ~1,795 child sample | ~935 | ~0 | ~0 |
@@ -542,7 +547,7 @@ Estia (estianews.gr) (GR, free, generic adapter)
 
 OT.gr (Oikonomikos Taxydromos) (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2021 | 38,236 | 1,141 |  |  | 1,141 | 0 | 0 |
 | 2022 | 45,453 | 1,828 |  |  | 1,828 | 0 | 0 |
@@ -556,7 +561,7 @@ OT.gr (Oikonomikos Taxydromos) (GR, free, generic adapter)
 
 Liberal.gr (GR, free, generic adapter)
 
-| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Sitemap only | Archive only | Both |
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
 |---|---|---|---|---|---|---|---|
 | 2015 | ~5,000 | ~214 |  | ~5,000 child sample | ~214 | ~0 | ~0 |
 | 2016 | ~55,000 | ~2,715 |  | ~55,000 child sample | ~2,715 | ~0 | ~0 |
