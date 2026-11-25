@@ -1,5 +1,6 @@
 """Each source adapter against its synthetic fixture pages (tests/fixtures/sampling)."""
 
+import re
 from datetime import date
 from pathlib import Path
 
@@ -308,3 +309,120 @@ def test_rizospastis_row_lets_depth_count_its_day_listing() -> None:
     rules = UrlRules(src.crawl)
     for url in rizospastis.day_items(soup(page("rizospastis_day.html"))):
         assert rules.classify(url) == (True, True)
+
+
+# -- old URL shapes and archive-only sources (Task 8f) ------------------------------------------
+
+OLD_TOVIMA = "http://www.tovima.gr/print_article.php?e=B&f=15254&m=A04&aa=2"
+OLD_TANEA = "http://www.tanea.gr/default.asp?pid=10&la=1&ct=13&artid=4559251"
+OLD_ENET = "http://archive.enet.gr/online/online_text/c=113,dt=19.07.2008,id=81736448,95918208"
+NEW_ENET = "http://www.enet.gr/?i=news.el.article&id=123456"
+THREE = ["Δεύτερη συνθετική παράγραφος.", "Τρίτη και τελευταία παράγραφος."]
+
+
+def test_tovima_old_print_article_page() -> None:
+    adapter = ADAPTERS["gr-tovima-website"]
+    html = page("tovima_old_article.html")
+    art = adapter.parse(OLD_TOVIMA, html)
+    assert art.title == "Ένας συνθετικός τίτλος"
+    assert art.date == date(2008, 1, 6)  # the issue line
+    assert art.genre == Genre.OPINION  # the section in the <title>
+    assert art.text.split("\n\n") == [
+        "Πρώτη συνθετική παράγραφος για δοκιμή σε δύο γραμμές.",
+        *THREE,
+    ]
+    # the same layout on the old dolnet host; other sections by title, the vignette as fallback
+    dolnet = OLD_TOVIMA.replace("www.tovima.gr", "tovima.dolnet.gr")
+    assert adapter.parse(dolnet, html).genre == Genre.OPINION
+    editorial = html.replace("onLine - ΓΝΩΜΕΣ", "onLine - ΚΥΡΙΟ ΑΡΘΡΟ")
+    assert adapter.parse(OLD_TOVIMA, editorial).genre == Genre.EDITORIAL
+    news = html.replace("onLine - ΓΝΩΜΕΣ", "onLine - ΠΟΛΙΤΙΚΑ")
+    assert adapter.parse(OLD_TOVIMA, news).genre == Genre.OPINION  # the opinion vignette
+    news = news.replace("/vignettes/opinion.gif", "/vignettes/politics.gif")
+    assert adapter.parse(OLD_TOVIMA, news).genre == NOT_SAMPLED
+
+
+def test_tanea_old_default_asp_page() -> None:
+    adapter = ADAPTERS["gr-tanea-website"]
+    art = adapter.parse(OLD_TANEA, page("tanea_old_article.html"))
+    assert art.title == "Ένας συνθετικός τίτλος"
+    assert art.date == date(2010, 2, 6)
+    assert art.genre == Genre.OPINION
+    # the byline paragraph and the side column are left out
+    assert art.text.split("\n\n") == ["Πρώτη συνθετική παράγραφος για δοκιμή.",
+                                      "Δεύτερη παράγραφος.", THREE[1]]  # fmt: skip
+    for url, genre in (
+        ("http://www.tanea.gr/default.asp?pid=2&artId=4559333&ct=13", Genre.OPINION),
+        ("http://www.tanea.gr:80/default.asp?pid=2&ct=13&artid=1", Genre.OPINION),
+        ("http://www.tanea.gr/default.asp?pid=2&artid=4559220&ct=2", NOT_SAMPLED),
+        ("http://www.tanea.gr/default.asp?pid=96&ct=13&artid=4559251", NOT_SAMPLED),  # print
+        ("http://www.tanea.gr/default.asp?pid=10&ct=13", NOT_SAMPLED),  # the section page
+    ):
+        assert tanea.genre_of(url) == genre, url
+
+
+def test_eleftherotypia_old_archive_page() -> None:
+    from semval.sampling.adapters import eleftherotypia
+
+    adapter = ADAPTERS["gr-eleftherotypia"]
+    html = page("eleftherotypia_old_article.html")
+    art = adapter.parse(OLD_ENET, html)
+    assert art.title == "Ένας συνθετικός τίτλος"
+    assert art.date == date(2008, 7, 19)
+    assert art.genre == Genre.COLUMNS  # current item of the day's "ΣΤΗΛΕΣ" list
+    assert art.text.split("\n\n") == ["Πρώτη συνθετική παράγραφος για δοκιμή.",
+                                      "Δεύτερη παράγραφος με πλάγια.", THREE[1]]  # fmt: skip
+    # undated URL (the live site of the time): the issue line dates it
+    undated = "http://www.enet.gr/online/online_text/c=113,id=81736448"
+    assert adapter.parse(undated, html).date == date(2008, 7, 19)
+    opinion = html.replace("<div id=sz12b>Συνθετική στήλη", "<div id=sz12b>Απόψεις")
+    assert adapter.parse(OLD_ENET, opinion).genre == Genre.OPINION
+    news = html.replace("<div id=sz12b>Συνθετική στήλη", "<div id=sz12b>Ρεπορτάζ")
+    assert adapter.parse(OLD_ENET, news.replace("class=ynd", "class=wnd")).genre == NOT_SAMPLED
+    with pytest.raises(ParseError):  # a section index: no article title
+        adapter.parse(OLD_ENET, html.replace("id=sz20b", "id=sz20x"))
+    assert eleftherotypia.rubric_genre("Επιστολές") == Genre.LETTERS
+    assert eleftherotypia.rubric_genre("ΣΥΝΕΝΤΕΥΞΗ") == Genre.INTERVIEW
+    assert eleftherotypia.rubric_genre("Κύριο άρθρο") == Genre.EDITORIAL
+    assert eleftherotypia.rubric_genre("Πολιτική") == NOT_SAMPLED
+    assert list(adapter.list_candidates(None, date(2008, 1, 1), date(2008, 12, 31))) == []
+
+
+def test_eleftherotypia_new_site_page() -> None:
+    adapter = ADAPTERS["gr-eleftherotypia"]
+    html = page("eleftherotypia_new_article.html")
+    art = adapter.parse(NEW_ENET, html)
+    assert art.title == "Ένας συνθετικός τίτλος"
+    assert art.date == date(2014, 11, 21)
+    # the category name (synthetic: no real opinion page of this layout was seen)
+    assert art.genre == Genre.OPINION
+    assert art.text.split("\n\n") == ["Πρώτη συνθετική παράγραφος. Σε δεύτερη γραμμή.", *THREE]
+    news = html.replace(">Απόψεις</a>", ">Πολιτική</a>")
+    assert adapter.parse(NEW_ENET, news).genre == NOT_SAMPLED
+
+
+def test_registry_rules_for_old_greek_url_shapes() -> None:
+    from semval.sampling.discovery.sitemaps import _path_date
+
+    sources = {s.id: s for s in load_sources(REGISTRY)}
+    tovima, tanea_rules = UrlRules(sources["gr-tovima-website"].crawl), UrlRules(sources["gr-tanea-website"].crawl)  # fmt: skip
+    assert tovima.classify(OLD_TOVIMA) == (True, None) and tovima.from_page(OLD_TOVIMA)
+    assert tovima.classify("http://www.tovima.gr/print_article.php?e=B&f=15254") == (False, False)
+    assert tovima.classify("https://www.tovima.gr/2025/03/04/opinions/x/") == (True, True)
+    assert tanea_rules.classify(OLD_TANEA) == (True, True)
+    assert tanea_rules.classify("http://www.tanea.gr/default.asp?pid=2&artId=1&ct=13") == (True, True)  # fmt: skip
+    assert tanea_rules.classify("http://www.tanea.gr/default.asp?pid=2&artid=1&ct=2")[0] is False
+    assert tanea_rules.classify("http://www.tanea.gr/default.asp?pid=96&ct=13&artid=1")[0] is False
+    assert tanea_rules.classify("https://www.tanea.gr/2026/11/17/opinions/x/") == (True, True)
+
+    enet = sources["gr-eleftherotypia"]
+    assert is_open(enet) and enet.access in USABLE_ACCESS
+    assert enet.crawl.archive_only and enet.crawl.opaque_urls
+    rules = UrlRules(enet.crawl)
+    for url in (OLD_ENET, NEW_ENET, "http://www.enet.gr/online/online_text/c=110,id=35104676"):
+        assert rules.classify(url)[0], url
+    for url in ("http://www.enet.gr/?i=news.el.politikh&id=1",
+                "http://archive.enet.gr/online/online_text/c=110"):  # fmt: skip
+        assert not rules.classify(url)[0], url
+    regex = re.compile(enet.crawl.url_date_regex)
+    assert _path_date(enet.crawl.rule_target(OLD_ENET), regex) == date(2008, 7, 19)

@@ -209,7 +209,7 @@ through `IndexedFetcher`, so those pages count toward the pool.
 | `gr-neakriti` | open, no crawl | `copyright_boilerplate` (terms read); only "latest" sitemaps | unknown | not countable | not run |
 | `gr-kerkyrapress` | excluded (fix round 1) | robots.txt unreachable (connection error), terms not read | unknown | n/a | not run |
 | `gr-ependytis` | excluded | no site (7-byte home page, robots 404) | unknown | n/a | not run |
-| `gr-eleftherotypia-enet` | excluded | enet.gr is a placeholder page; the archive is offline | unknown | n/a | not run |
+| `gr-eleftherotypia` | open, archive only (Task 8f) | enet.gr is a placeholder; articles only as Wayback captures (`crawl.archive_only`); owner: included if its archive is found | 2001 (observed) | not yet measured | not run |
 | `gr-epohi` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
 | `gr-patris` | excluded | sitemap behind a 403 bot challenge | unknown | n/a | not run (challenge) |
 

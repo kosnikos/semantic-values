@@ -4,6 +4,7 @@ from semval.sampling.adapters.base import SourceAdapter
 from semval.sampling.adapters.conversation import Conversation
 from semval.sampling.adapters.efsyn import Efsyn
 from semval.sampling.adapters.ekklesia import Ekklesia
+from semval.sampling.adapters.eleftherotypia import Eleftherotypia
 from semval.sampling.adapters.generic import GenericAdapter, apply_politeness
 from semval.sampling.adapters.guardian import Guardian
 from semval.sampling.adapters.lifo import LiFO
@@ -29,7 +30,16 @@ __all__ = [
 
 ADAPTERS: dict[str, SourceAdapter] = {
     a.source_id: a
-    for a in (ToVima(), TaNea(), Efsyn(), Guardian(), Standard(), Conversation(), Rizospastis())
+    for a in (
+        ToVima(),
+        TaNea(),
+        Efsyn(),
+        Guardian(),
+        Standard(),
+        Conversation(),
+        Rizospastis(),
+        Eleftherotypia(),
+    )
 }
 
 # Hand-written adapters that keep GenericAdapter discovery: built from the source's crawl:.

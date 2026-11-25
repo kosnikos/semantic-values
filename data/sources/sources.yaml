@@ -3571,6 +3571,8 @@
     - https://www.tovima.gr/2026/11/18/opinions/gyrologoi/
     - https://www.tovima.gr/print/opinions/esto-loipon-lepen/
     - https://www.tovima.gr/2024/09/20/media/to-vima-kalosorizei-tous-neous-syndromites-tou-me-mia-monadiki-prosfora/
+    - https://web.archive.org/web/2007/http://www.tovima.gr/
+    - https://web.archive.org/web/2008/http://www.tovima.gr/print_article.php?e=B&f=15254&m=A04&aa=2
   notes: >-
     access "free" is based on the raw HTML (curl, 2026-11-18, re-checked in the fix
     round): both evidence articles carry a schema.org NewsArticle JSON-LD block near the
@@ -3600,6 +3602,15 @@
     up to the first missing file; about 960 files, as for Ta Nea). Parse check 2026-11-25
     through IndexedFetcher with the hand-written adapter: 3/3 ok (opinion; 2008-11-25
     import, 2009-05-12, 2011-01-26; 1,955-2,632 chars).
+    Task 8f (2026-11-25, desk research on Wayback captures, no CDX query): before the
+    relaunch the site served the Sunday print edition as
+    /print_article.php?e=B&f=<issue>&m=<page>&aa=<n> (front page and section lists of issue
+    15254, 2008-01-06; links also to tovima.dolnet.gr; "Copyright 1996-2008"). The URL has no
+    section, so genre_from_page makes these candidates whose page decides: the old page's
+    <title> names the section ("Το ΒΗΜΑ onLine - ΓΝΩΜΕΣ", with an opinion vignette) and its
+    issue line the date; the adapter reads that layout (checked on one real capture,
+    ΓΝΩΜΕΣ, 2008-01-06). Discovery dates them by first capture until a page is fetched.
+    year_start stays 2008 until depth measures the archive.
   crawl:
     sitemaps:
       - https://www.tovima.gr/sitemap_index.xml
@@ -3607,12 +3618,17 @@
       - {template: 'https://www.tovima.gr/post-sitemap{n}.xml', start: 2}
     exclude: ['^/2008/11/2[45]/']
     sitemap_exclude: ['/(page|podcast_posts)-sitemap\d*\.xml$', '/sitemaps/(tag|editors|category)-sitemap\.xml$']
-    include: ['^/(\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/']
+    # the pre-relaunch print-edition article view (archive only): no section in the URL
+    match_query: true
+    include:
+      - '^/(\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/'
+      - '^/print_article\.php\?(?=.*\bf=\d+)(?=.*\bm=[A-Z]\d+)(?=.*\baa=\d+)'
+    genre_from_page: ['^/print_article\.php\?']
     genre_rules:
       - {pattern: '^/(\d{4}/\d{2}/\d{2}/|print/)opinions/', genre: opinion}
       - {pattern: '^/(\d{4}/\d{2}/\d{2}/|print/)stiles/', genre: columns}
     language: el
-    archive_prefixes: ['/print/opinions/', '/print/stiles/']
+    archive_prefixes: ['/print/opinions/', '/print/stiles/', '/print_article.php', 'tovima.dolnet.gr/print_article.php']
 
 - id: gr-tanea-website
   name: Ta Nea website (tanea.gr)
@@ -3642,6 +3658,8 @@
     - https://www.tanea.gr/sitemap.xml
     - https://www.tanea.gr/
     - https://www.tanea.gr/2026/11/17/opinions/na-meinei-o-giovanovits-i-na-fygei/
+    - https://web.archive.org/web/2009/http://www.tanea.gr/gnomes.htm
+    - https://web.archive.org/web/2010/http://www.tanea.gr/default.asp?pid=10&la=1&ct=13&artid=4559251
   notes: >-
     Earliest sitemap article URL dated 1997-04-19, so the online archive reaches back
     into the 1990-2004 period. Opinion section incl. "Πολιτικές απόψεις". Article checked
@@ -3653,6 +3671,16 @@
     1,000 URLs with lastmods 1997-2011. So the crawl: block generates both numbered series
     with sitemap_ranges, up to the first missing file (about 1,600 files, about 2.3 h at 5 s
     each on a first walk). The crawl: block is for discovery only; the hand-written adapter still parses.
+    Task 8f (2026-11-25, desk research on Wayback captures, no CDX query): the old site
+    (seen 2009-2010, before the WordPress site) served articles as
+    /default.asp?pid=2&ct=<section>&artid=<id>, the opinion section "Γνώμες" (/gnomes.htm) as
+    ct=13 with links pid=10&la=1&ct=13&artid=<id>; parameters come in any order and as artId
+    or artid. Those URLs are included and classified as opinion by ct=13; the adapter reads
+    the old layout (checked on one real capture of 2010-02-06). Other old columns (Αιχμές
+    ct=8, Ρίπες, Μικροπολιτικός) and Ta Nea's pre-2009 URL shape were not confirmed and are
+    not included. The archive prefix /default.asp covers the whole old site, so the CDX
+    walk is long; whether these URLs add articles beyond the post sitemaps (which reach
+    back to 1997) is what depth measures.
   crawl:
     sitemaps:
       - https://www.tanea.gr/sitemap.xml
@@ -3660,11 +3688,17 @@
       - {template: 'https://www.tanea.gr/post-sitemap{n}.xml', start: 1}
       - {template: 'https://www.tanea.gr/printed_post-sitemap{n}.xml', start: 1}
     sitemap_exclude: ['/(page|post_tag|nea_authors|ekpompes|ekpompes_category|category|property|stiles)-sitemap\d*\.xml$']
-    include: ['^/(print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/']
+    # the old site's article views (archive only): ct=13 is "Γνώμες"; parameters in any order
+    match_query: true
+    include:
+      - '^/(print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/'
+      - '(?i)^/default\.asp\?(?=.*\bpid=(?:2|10)\b)(?=.*\bct=13\b)(?=.*\bartid=\d+)'
     genre_rules:
       - {pattern: '^/(print/)?\d{4}/\d{2}/\d{2}/opinions/', genre: opinion}
       - {pattern: '^/(print/)?\d{4}/\d{2}/\d{2}/stiles/', genre: columns}
+      - {pattern: '(?i)^/default\.asp\?(?=.*\bct=13\b)', genre: opinion}
     language: el
+    archive_prefixes: ['/default.asp']
 
 - id: gr-efsyn-website
   name: Efimerida ton Syntakton website (efsyn.gr)
@@ -5432,35 +5466,71 @@
     clause, so copyright_boilerplate. One article (2026) fetched through IndexedFetcher:
     no isAccessibleForFree flag and no paywall markers, so access free.
 
-- id: gr-eleftherotypia-enet
-  name: Eleftherotypia archive (enet.gr)
+- id: gr-eleftherotypia
+  name: Eleftherotypia (enet.gr, Wayback captures only)
   country: GR
   source_type: newspaper_archive
   url: https://www.enet.gr/
-  access: restricted
-  year_start: 2026
-  year_start_basis: unknown
-  year_end: null
-  year_end_basis: unknown
+  access: free
+  year_start: 2001
+  year_start_basis: observed
+  year_end: 2014
+  year_end_basis: observed
   languages: [el]
-  genres: [opinion, news]
+  genres: [opinion, columns, letters, interview, news]
   access_method: scrape
-  licence: n/a (archive offline)
+  licence: "unknown (X.K. Τεγόπουλος Εκδόσεις Α.Ε.; site closed, archived copies only)"
   tdm_opt_out: "unknown"
   restriction_scope: unknown
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "unknown"
-  text_quality: unknown
-  volume_estimate: none
+  text_quality: born_digital
+  volume_estimate: "unknown until depth asks the Wayback CDX (archive-only source)"
   verified_on: 2026-11-25
   evidence_urls:
     - https://www.enet.gr/
     - https://www.enet.gr/robots.txt
+    - https://web.archive.org/web/2006/http://www.enet.gr/
+    - https://web.archive.org/web/20090417181934/http://archive.enet.gr/online/online_text/c=113,dt=19.07.2008,id=81736448,95918208
+    - https://web.archive.org/web/2012/http://www.enet.gr/?i=news.el.article&id=456630
+    - https://web.archive.org/web/2011/http://www.enet.gr/?i=issue.el.home&date=22/12/2011
   notes: >-
-    Excluded: the archive is not online. enet.gr, Eleftherotypia's site, now serves a
-    424-byte placeholder page titled "ΕΛΕΥΘΕΡΟΤΥΠΙΑ" (robots.txt allows all, no Sitemap
-    line, no tdmrep.json). Access is set to restricted (no text to fetch). Its articles
-    may survive only in web archives (gr-greek-web-archive-portal, Wayback); not checked.
+    Owner's decision (2026-11-25): Eleftherotypia is included if its archive is found. The
+    paper (X.K. Tegopoulos) stopped in December 2011, came back in 2013 and closed in
+    November 2014 (dates from general knowledge; the publisher's statement of 2014-11-21,
+    announcing the stop, is the last capture checked);
+    enet.gr now serves a 424-byte placeholder titled "ΕΛΕΥΘΕΡΟΤΥΠΙΑ" (robots.txt allows all,
+    no Sitemap line, no tdmrep.json). So the source is archive-only (crawl.archive_only):
+    URLs come from the Wayback CDX, pages from their id_ captures on web.archive.org (whose
+    robots.txt is obeyed), and enet.gr itself is never asked. Access "free": the archived
+    pages carry the full text, no paywall or login. Years it should cover: 2005-2014 in the
+    study window (the archive host says it holds the editions from early 2001 to
+    2009-03-30). URL shapes (desk research on captures, Task 8f, no CDX query): (1)
+    2001-2009-03, /online/online_text/c=<section>,dt=<dd.mm.yyyy>,id=<ids> on archive.enet.gr
+    (dated in the URL) and /online/online_text/c=<section>,id=<ids> on www.enet.gr while it
+    was the live site (dated by first capture); sections 110 politics, 111 world, 112
+    Greece, 113 arts, 114 economy, 115 sport. (2) 2009-04 to 2014,
+    /?i=news.el.article&id=<n> (rel=canonical; also served as ?i=news.el.<category>&id=<n>
+    and ?i=issue.el.home&date=...&id=<n>, which are not included). No URL names the genre,
+    so the source is opaque_urls: the adapter takes it from the page (old: the rubric over
+    the title, or the day's "ΣΤΗΛΕΣ" column list; new: the category name). The old pages
+    carry <meta name="robots" content="noarchive"> (a search-engine caching directive, not a
+    crawl ban); flagged for the owner. No opinion page of the 2009-2014 layout was seen, so
+    its category names for opinion are unverified. Its articles may also be in the Greek web
+    archive (gr-greek-web-archive-portal); not checked.
+  crawl:
+    archive_only: true
+    match_query: true
+    opaque_urls: true
+    archive_prefixes:
+      - archive.enet.gr/online/online_text/
+      - /online/online_text/
+      - /?i=news.el.article&id=
+    include:
+      - '^/online/online_text/c=\d+,(?:dt=\d{2}\.\d{2}\.\d{4},)?id=\d+'
+      - '^/\?i=news\.el\.article&id=\d+$'
+    url_date_regex: 'dt=(?P<day>\d{2})\.(?P<month>\d{2})\.(?P<year>\d{4})'
+    language: el
 
 - id: gr-epohi
   name: I Epochi (epohi.gr)

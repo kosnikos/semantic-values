@@ -16,7 +16,7 @@ Cells show the number of usable (free or free-registration) sources per period. 
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 37 |
+| GR | 1 | 1 | 4 | 38 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 1 | 1 | 3 | 2 |
 | GB | 0 | 1 | 12 | 51 |
@@ -35,7 +35,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 | AT | 2 | 2 | 1 | 3 |
 | CH | 2 | 2 | 2 | 2 |
 | IT | 3 | 2 | 2 | 3 |
-| GR | 1 | 1 | 3 | 35 |
+| GR | 1 | 1 | 4 | 36 |
 | ES | 1 | 1 | 2 | 7 |
 | PT | 0 | 0 | 2 | 2 |
 | GB | 0 | 1 | 11 | 50 |
@@ -162,7 +162,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gr-ependytis: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-topontiki: llm_api_allowed, per_text_publish_allowed
 - gr-real-news: llm_api_allowed, per_text_publish_allowed
-- gr-eleftherotypia-enet: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
+- gr-eleftherotypia: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-epohi: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-patris: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gr-neakriti: llm_api_allowed, per_text_publish_allowed
