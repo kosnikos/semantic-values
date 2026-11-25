@@ -7,6 +7,8 @@ import pytest
 
 from semval.sampling.adapters import (
     ADAPTERS,
+    GenericAdapter,
+    adapters_for,
     conversation,
     efsyn,
     guardian,
@@ -14,9 +16,10 @@ from semval.sampling.adapters import (
     tanea,
     tovima,
 )
-from semval.sampling.article import NOT_SAMPLED, Genre, OutOfScope
+from semval.sampling.adapters.slugger import SluggerOToole
+from semval.sampling.article import NOT_SAMPLED, Genre, OutOfScope, ParseError
 from semval.sampling.parsing import soup
-from semval.sources import USABLE_ACCESS, is_open, load_sources
+from semval.sources import USABLE_ACCESS, Source, is_open, load_sources
 
 FIXTURES = Path(__file__).parent / "fixtures" / "sampling"
 REGISTRY = Path(__file__).resolve().parents[1] / "data" / "sources" / "sources.yaml"
@@ -169,3 +172,39 @@ def test_conversation_listing() -> None:
         ("https://theconversation.com/another-synthetic-piece-295999", None),
     ]
     assert conversation.page_url(4) == "https://theconversation.com/uk/politics/articles?page=4"
+
+
+def _slugger_source() -> Source:
+    return next(s for s in load_sources(REGISTRY) if s.id == "gb-slugger-otoole")
+
+
+def test_slugger_adapter_chosen_for_its_crawl_source() -> None:
+    src = _slugger_source()
+    assert src.crawl is not None
+    assert is_open(src)
+    assert src.access in USABLE_ACCESS
+    adapter = adapters_for([src])[src.id]
+    assert isinstance(adapter, SluggerOToole)
+    assert isinstance(adapter, GenericAdapter)  # sitemap discovery comes from crawl:
+
+
+def test_slugger_parse_takes_the_url_date_not_the_related_posts_date() -> None:
+    url = "https://sluggerotoole.com/2007/02/23/an-invented-heading/"
+    art = adapters_for([_slugger_source()])["gb-slugger-otoole"].parse(
+        url, page("slugger_article.html")
+    )
+    assert art.title == "An invented heading"
+    # The page has no publication date of its own; the only <time> is a related post's.
+    assert art.date == date(2007, 2, 23)
+    assert art.genre == Genre.OPINION
+    paras = art.text.split("\n\n")
+    assert len(paras) == 5
+    assert paras[0].endswith("First invented paragraph for the test.")
+    assert "Invented Author writes" not in art.text  # author box dropped
+    assert "donations" not in art.text  # appeal box dropped
+
+
+def test_slugger_parse_needs_a_dated_post_url() -> None:
+    adapter = adapters_for([_slugger_source()])["gb-slugger-otoole"]
+    with pytest.raises(ParseError):
+        adapter.parse("https://sluggerotoole.com/about/", page("slugger_article.html"))
