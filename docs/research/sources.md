@@ -127,15 +127,15 @@ excluded); **opinion sections** and how URLs mark them; **earliest year** with i
 | `gr-estia` | crawl | `copyright_boilerplate`; free | `/apopseis/` (1966 front-page reprints excluded) | 2026 (observed) | yes (sitemap_index.xml) | 3/3 ok |
 | `gr-ot` | crawl | `copyright_boilerplate`; free | `/YYYY/MM/DD/apopseis/…` | 2021 (observed) | yes (sitemap_index.xml) | 3/3 ok |
 | `gr-liberal` | crawl | `ai_training_only` (Content-Signal `ai-train=no`); free | `/apopsi/` (older), named columnist sections (`/k-stoypas/`, `/th-mayridis/`, …) | 2015 (observed) | yes (sitemap_index.xml) | 3/3 ok (columns) |
-| `gr-protagon` | open, no crawl | `copyright_boilerplate`; free; pages carry no machine-readable date | `/apopseis/…` (blogs, ideas, editorial) | 2009 (observed) | no (dropped) | 0/5, no publication date — needs hand-written adapter |
+| `gr-protagon` | crawl + hand-written parse (Task 8d) | `copyright_boilerplate`; free; the date is in the page header only | `/apopseis/…` (blogs, ideas, editorial), letters `/anagnwstes/` | 2009 (observed) | yes (post sitemaps; dated by `sampled_child`) | 0/5 generic; 3/3 with the adapter (2009, 2019, 2026) |
 | `gr-documento` | open, no crawl | `copyright_boilerplate`; article URLs opaque, no opinion section in page metadata | `/category/apopseis/` listing; `/article/slug/` | 2016 (observed) | no (dropped) | 0/4, all wrong genre — needs hand-written adapter |
 | `gr-in-gr` | open, no crawl | `copyright_boilerplate`; `sitemap_index.xml` 404; news sitemap on CMS host `wp.mgmt.in.gr`, 0/100 opinion | `/apopsi/`, `/YYYY/MM/DD/editorial/` | 2026 (observed) | no | not run — needs hand-written adapter: no usable sitemap |
 | `gr-protothema` | open, no crawl | `copyright_boilerplate`; article URLs carry news sections only | blogger hubs `/blogs/<name>/` | 2026 (observed) | no | not run — needs hand-written adapter: opinion only via blogger hubs |
-| `gr-lifo` | open, no crawl | `copyright_boilerplate`; 134 undated Drupal sitemap pages, 1 opinion URL in 5,000 | `/apopseis/`, letters `/apopseis/epistoles` | 2019 (observed) | no | not run — needs hand-written adapter: undated sitemap pages |
+| `gr-lifo` | hand-written adapter, paged listings (Task 8d) | `copyright_boilerplate`; 134 undated Drupal sitemap pages, 1 opinion URL in 5,000 | `/apopseis` listing (columns `/stiles/`, blogs, letters), interviews `/prosopa/synenteyjeis` | 2008 (observed) | yes (`--methods paged`) | 3/3 (2008, 2015, 2026) + 1 interview |
 | `gr-avgi` | open, no crawl | `copyright_boilerplate`; `sitemap.xml` lists only the home page | `/gnomes-0/ID_slug`, `/editorial/ID_slug` | 2026 (unknown) | no | not run — needs hand-written adapter: no sitemap |
 | `gr-naftemporiki` | open, no crawl | no content terms found (`unknown`); sitemap broken (children 404) | `/opinion/` | 2026 (unknown) | no | not run — needs hand-written adapter: broken sitemap |
 | `gr-iefimerida` | open, no crawl | `copyright_boilerplate`; sitemap pages hold no opinion paths | `/opinions` listing | 2019 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
-| `gr-athensvoice` | open, no crawl | `copyright_boilerplate`; news sitemap 0/387 opinion; article sitemaps undated | `/apopseis/` listing | 2026 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-athensvoice` | open, no crawl | `copyright_boilerplate`; news sitemap 0/387 opinion; article sitemaps undated | `/apopseis/` listing (pager `?pg=N` returns page 1) | 2009 (observed) | no | not discoverable (Task 8d): undated cards, pager unusable, opinion under news paths |
 | `gr-thepressproject` | open, no crawl | no terms text found (`unknown`); flat slugs, genre is a taxonomy | none in URLs | 2010 (verified) | no | not run — needs hand-written adapter (or metadata check) |
 | `gr-cnn-greece` | open, no crawl | `copyright_boilerplate`; `/<section>/story/ID/` URLs, 0/352 opinion markers | `/focus/apopseis`, `/focus/editorial` listings | 2015 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
 | `gr-makedonia` | open, no crawl | `copyright_boilerplate`; flat slugs; Crawl-delay 10 | `/apopseis`, `/gnomes` listings | 2011 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
@@ -242,6 +242,27 @@ counted: its opinion share is unknown until depth samples it. Eleftheria is not 
 opinion URLs in 2008-2012). 2005 stays short of 3: no other free source with countable 2005
 opinion was found (Eleftherotypia's archive is offline, Kathimerini is excluded, Capital's
 2005 URLs name no section).
+
+### Lifestyle and magazine sources (Task 8d, 2026-11-25)
+
+The owner asked for less political voices. Three free Greek magazine titles were followed up
+(all `copyright_boilerplate`, no TDM opt-out). The pool takes opinion (columns, essays,
+ideas, letters, editorials) and, by the owner's ruling of 2026-11-25, interviews; news,
+recipes, listings, shopping, horoscopes and single-work reviews stay out.
+
+| Source | Decision | Discovery | Earliest opinion year (basis) | Opinion volume per year (rough) | Parse check (IndexedFetcher) |
+|---|---|---|---|---|---|
+| `gr-lifo` | hand-written adapter + `crawl:` (genre rules) | `paged`: `/apopseis` (page n = `?page=n-1`, 20 dated cards) and `/prosopa/synenteyjeis` | 2008 (observed: page 431 of `/apopseis` is Feb-Apr 2008; the end is before page 436) | ~800 since 2024, ~300 in 2015-2019, ~160 in 2008-2011; interviews ~20 | 4/4 ok: columns 2008, 2015, 2026; interview 2026 |
+| `gr-protagon` | `crawl:` + its own parse (header date) | sitemap (post sitemaps 1-258, oldest first; `lastmod` only, so `sampled_child`) | 2009 (observed: first post sitemap 2009-04; a 2009 blog post parsed) | ~340 per 1,000-URL sitemap in 2009 (mostly blogs), 75 in 2019, ~30 now | 4/4 ok: opinion 2009, 2019, 2026; letters 2019 |
+| `gr-athensvoice` | open, no crawl | none | (2009 sitemap entry; not countable) | unknown | 2 pages read: both NewsArticle under news sections |
+
+LiFO's listing cards carry a `<time>`, so `semval depth --methods paged` (new in this task:
+the last page by exponential then binary search, each year's page range by binary search on
+page dates, 12 pages a year read and scaled) dates and counts it. Protagon's pages had no
+machine-readable article date for the generic parse; the header shows it, and the Yoast
+`WebPage` JSON-LD has it in UTC. Athens Voice's opinion hub `/apopseis/` has no pager; its
+sub-listings link `?pg=N`, but every such page is page 1, the cards show no date, and the
+pieces sit under news paths with a news `articleSection`, so it stays without a crawl config.
 
 ## GB
 

@@ -3060,7 +3060,7 @@
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, columns, news]
+  genres: [opinion, letters, news]
   access_method: scrape
   licence: protagon.gr Όροι Χρήσης (all rights reserved; single personal copy allowed)
   tdm_opt_out: "no"
@@ -3069,13 +3069,15 @@
   per_text_publish_allowed: "no"
   text_quality: born_digital
   volume_estimate: "Yoast index: 257 post sitemaps (2009-2026), ~490 URLs each"
-  verified_on: 2026-11-24
+  verified_on: 2026-11-25
   evidence_urls:
     - https://www.protagon.gr/oroi-xrisis
     - https://www.protagon.gr/robots.txt
     - https://www.protagon.gr/sitemap.xml
     - https://www.protagon.gr/post-sitemap.xml
     - https://www.protagon.gr/post-sitemap258.xml
+    - https://www.protagon.gr/post-sitemap100.xml
+    - https://www.protagon.gr/apopseis/blogs/gynaikes-gynaikes-137000000
   notes: >-
     Opinion-led site (columnists and guest writers under /apopseis/, plus blogs, ideas and
     editorial sub-sections). Terms: "Απαγορεύεται ρητά η οποιαδήποτε χρήση, αναπαραγωγή,
@@ -3094,6 +3096,31 @@
     cannot help 2005; 2009-2012 already have three or more free sources (Ta Nea,
     Capital, Rizospastis, To Vima), so the hand-written adapter it needs (dates from the
     page body) was not built (brief: only for a source that matters for 2005-2012).
+    Task 8d (2026-11-25): adapter protagon.py (GenericAdapter discovery from crawl:, its own
+    parse). The page shows its date in the header (span.generalight, "16 Νοεμβρίου 2026,
+    13:15", local time); the Yoast JSON-LD WebPage also has datePublished (UTC, so a late
+    post can fall on the next day), used only as a fallback. The post sitemaps
+    (post-sitemap.xml to post-sitemap258.xml, about 1,000 URLs each, oldest first: 2009-04
+    to 2010-01 in the first, 2019-04/05 in the 100th) carry only lastmod and URLs carry no
+    date, so depth dates each child sitemap by one of its articles (sampled_child, an
+    estimate; a child spans a few weeks to months). Opinion paths: /apopseis/<slug>,
+    /apopseis/blogs/, /apopseis/ideas/, /apopseis/editorial/ (staff opinion, counted as
+    opinion); readers' texts /anagnwstes/ are letters; the daily cartoon
+    /apopseis/DD-MM-YYYY-id and /apopseis/sketch/ are not sampled. No interview section
+    shows in the URL paths, so none is configured. Volume: the 2009 sitemap has 338
+    /apopseis/ URLs of 1,000 (mostly blogs), the 2019 one 75, the newest 32.
+  crawl:
+    sitemaps:
+      - https://www.protagon.gr/sitemap.xml
+    sitemap_exclude: ['/(author|category|page|page_category|pgaffiliates|post_format|post_tag|protagon_brief|protagoncard|video)-sitemap\d*\.xml$']
+    include: ['^/(apopseis|anagnwstes)/']
+    genre_rules:
+      - {pattern: '^/apopseis/(sketch/|\d\d-\d\d-\d{4}-)', genre: other}
+      - {pattern: '^/apopseis/', genre: opinion}
+      - {pattern: '^/anagnwstes/', genre: letters}
+    language: el
+    min_delay_s: 5
+    archive_prefixes: ['/apopseis/', '/anagnwstes/']
 
 - id: gr-eleftherostypos
   name: Eleftheros Typos (eleftherostypos.gr)
@@ -3577,12 +3604,12 @@
   source_type: magazine
   url: https://www.lifo.gr/apopseis
   access: free
-  year_start: 2019
+  year_start: 2008
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, letters, news]
+  genres: [opinion, columns, letters, interview, news]
   access_method: scrape
   licence: lifo.gr Όροι Χρήσης (personal use only)
   tdm_opt_out: "unknown"
@@ -3590,13 +3617,17 @@
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "no"
   text_quality: born_digital
-  volume_estimate: "Drupal sitemap: 134 pages of up to 5,000 URLs (incl. tags)"
-  verified_on: 2026-11-24
+  volume_estimate: "/apopseis listing: ~435 pages of 20 (2008-2026); ~800/yr since 2024, ~300/yr 2015-2019, ~160/yr 2008-2011"
+  verified_on: 2026-11-25
   evidence_urls:
     - https://www.lifo.gr/infos/terms
     - https://www.lifo.gr/robots.txt
     - https://www.lifo.gr/sitemap.xml
     - https://www.lifo.gr/sitemap.xml?page=1
+    - https://www.lifo.gr/apopseis
+    - https://www.lifo.gr/apopseis?page=431
+    - https://www.lifo.gr/prosopa/synenteyjeis
+    - https://www.lifo.gr/stiles/god-save-carla
   notes: >-
     Athens free weekly and culture/opinion site; has /apopseis/ with Ιδέες and a letters
     section /apopseis/epistoles. Terms: "Επιτρέπεται μόνο η προσωπική χρήση και χωρίς
@@ -3608,6 +3639,29 @@
     (section listings). Oldest sitemap lastmod seen 2019-11-07.
     Task 8c follow-up (2026-11-25): not re-probed; the undated Drupal sitemap gives no
     year (oldest lastmod seen 2019), so no route to 2005-2012.
+    Task 8d (2026-11-25): hand-written adapter (lifo.py) over two paginated section listings,
+    /apopseis (page n = ?page=n-1, 20 cards a page, each with a <time>) and the interview
+    listing /prosopa/synenteyjeis; discovery by semval depth --methods paged. /apopseis holds
+    the columns (/stiles/<column>/<slug>, before about 2015 /stiles/<slug>), blogs, guest
+    editors and letters (/lifoland/epistoles, /apopseis/epistoles): page 100 is 2024-05, page
+    250 2021-04, page 375 2015-10, page 407 2011-03, page 431 2008-02-21; page 436 is past the
+    end, so year_start 2008 (observed; the last page, between 431 and 435, may reach 2007).
+    The ideas (/apopseis/idees, about 10 a year) and letters (/apopseis/epistoles, 14 since
+    2020) sub-listings were not added as sections: whether /apopseis already lists them is
+    not checked. Interviews: about 20 a year. /stiles/ti-diavazoume-simera (a daily reading
+    list) is not sampled. Pages: JSON-LD NewsArticle with datePublished (also 2008 pages),
+    articleSection "Στήλες" on columns, isAccessibleForFree true, body div.article__body.
+    robots.txt has no Crawl-delay, so min_delay_s 5 (our floor).
+  crawl:
+    include: ['^/(stiles|apopseis|lifoland/epistoles|blogs|guest-editors|prosopa/synenteyjeis)/']
+    genre_rules:
+      - {pattern: '^/stiles/ti-diavazoume-simera/', genre: other}
+      - {pattern: '^/(apopseis|lifoland)/epistoles/', genre: letters}
+      - {pattern: '^/stiles/', genre: columns}
+      - {pattern: '^/prosopa/synenteyjeis/', genre: interview}
+      - {pattern: '^/(apopseis|blogs|guest-editors)/', genre: opinion}
+    language: el
+    min_delay_s: 5
 
 - id: gr-avgi
   name: Avgi (avgi.gr)
@@ -3832,6 +3886,16 @@
     carries JSON-LD articleSection "Αρχείο" (archive), so neither the URL nor the page
     names a genre. An /stiles/ rule would label news as opinion, so no crawl config for
     2005-2012. year_start set to 2009 (oldest sitemap entry).
+    Task 8d (2026-11-25): no adapter. /apopseis/ is a hub of 14 cards with no pager; its
+    sub-listings /apopseis/av-team-contributors/ and /apopseis/others/ link a pager
+    (?pg=2 ... ?pg=1371 and ?pg=826), but ?pg=2 and ?pg=1371 return page 1 byte for byte, so
+    the pages past the first cannot be read by URL (the pager is not usable by a crawler;
+    not worked around). The cards show no date, and the opinion pieces sit under news
+    paths (/epikairotita/politiki-oikonomia/ID/slug/) whose JSON-LD articleSection is the
+    news section ("Πολιτική & Οικονομία", "Κόσμος"); only the author (a Person with a
+    /contributors/ URL) hints at a column. So neither a listing nor the URL nor the page's
+    section tells opinion from news: not discoverable for now (open, no crawl config).
+    Interviews: not looked for.
 
 - id: gr-thepressproject
   name: The Press Project (thepressproject.gr)
