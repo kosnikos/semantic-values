@@ -46,6 +46,7 @@ from collections.abc import Callable, Iterable, Mapping, Sequence
 from concurrent.futures import Future, ThreadPoolExecutor
 from dataclasses import dataclass, field, replace
 from datetime import date
+from itertools import pairwise
 from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
@@ -86,11 +87,13 @@ __all__ = [
     "DEPTH_ACCESS",
     "THIN_THRESHOLD",
     "Bucket",
+    "ChildOrder",
     "DepthReport",
     "LossRate",
     "SourceDepth",
     "ThinYear",
     "UrlRules",
+    "child_series_dates",
     "depth_sources",
     "host_groups",
     "load_depth",
@@ -134,6 +137,9 @@ LOSS_STATUSES = frozenset({
 METHOD_KEYS = ("sitemap", "archive", "both")
 
 Status = Literal["ok", "no sitemap", "error"]
+# How a source's numbered child sitemaps are ordered in time, by their sampled dates; "mixed":
+# series disagree; "unknown": no majority (their children keep their sampled dates).
+ChildOrder = Literal["oldest_first", "newest_first", "mixed", "unknown"]
 
 
 # -- the committed output ---------------------------------------------------------------------
@@ -196,6 +202,8 @@ class SourceDepth(BaseModel):
     paged_pages: int = 0  # paginated listing pages read (searches included)
     paged_undated: int = 0  # of the URLs, those with no date at all (not counted in a year)
     paged_cut_year: int | None = None  # the year the paged listing stopped in: unscaled
+    # the order of the numbered child sitemaps dated by one article (None: no such series)
+    child_order: ChildOrder | None = None
     loss: LossRate | None = None
 
     @property
@@ -511,6 +519,81 @@ def _verdict(genre: str | None) -> bool | None:
 
 
 @dataclass
+class _DatedChild:
+    """A child sitemap dated by one article, and the URLs it counts by that date (with the
+    page date and genre the index already had for each)."""
+
+    sitemap: str
+    day: date
+    items: list[tuple[_Seen, date | None, str | None]] = field(default_factory=list)
+
+
+_NUMBERED = re.compile(r"^(?P<head>.*?)(?P<n>\d*)(?P<tail>\.xml(?:\.gz)?)$")
+
+
+def _series_key(sitemap: str) -> tuple[tuple[str, str, str, str], int] | None:
+    """(series, number) of a numbered child sitemap such as ``post-sitemap12.xml`` (the
+    unnumbered ``post-sitemap.xml`` is number 1); None for another name or a query."""
+    parts = urlsplit(sitemap)
+    if parts.query:
+        return None
+    folder, _, name = parts.path.rpartition("/")
+    m = _NUMBERED.match(name)
+    if m is None:
+        return None
+    return (parts.netloc, folder, m["head"], m["tail"]), int(m["n"] or 1)
+
+
+def _midpoint(a: date, b: date) -> date:
+    return a + (b - a) / 2 if b >= a else b + (a - b) / 2
+
+
+def child_series_dates(
+    children: Sequence[tuple[str, date]], until: date
+) -> tuple[list[date], ChildOrder | None]:
+    """The date for each child-dated sitemap ``(url, sampled date)``, and the source's order.
+
+    The children of a numbered series (``post-sitemap1.xml``, ``post-sitemap2.xml`` ...) are
+    ordered by their sampled dates: oldest first (most consecutive pairs rise) or newest first
+    (most fall). The sampled article is the child's first URL, so a child spans from its own
+    date to the next-numbered child's: it takes their midpoint. The last-numbered child has no
+    next one: its span is taken as long as the one before it (oldest first: up to ``until``,
+    the window end). Other children, a series of one, or one with no majority keep their
+    sampled dates. The order: the series' one order, "mixed" if they differ, None if none.
+    """
+    days = [d for _, d in children]
+    series: dict[tuple[str, str, str, str], list[tuple[int, int]]] = {}
+    for i, (url, _) in enumerate(children):
+        key = _series_key(url)
+        if key is not None:
+            series.setdefault(key[0], []).append((key[1], i))
+    orders: set[ChildOrder] = set()
+    for members in series.values():
+        numbers = [n for n, _ in members]
+        if len(members) < 2 or len(set(numbers)) != len(numbers):
+            continue
+        idx = [i for _, i in sorted(members)]
+        d = [children[i][1] for i in idx]
+        rise = sum(b > a for a, b in pairwise(d))
+        fall = sum(b < a for a, b in pairwise(d))
+        if rise == fall:
+            orders.add("unknown")
+            continue
+        oldest_first = rise > fall
+        orders.add("oldest_first" if oldest_first else "newest_first")
+        for k, i in enumerate(idx):
+            if k + 1 < len(d):
+                other = d[k + 1]
+            else:
+                span = d[k] - d[k - 1]  # oldest first: positive; newest first: negative
+                other = min(d[k] + span, until) if oldest_first else d[k] + span
+            days[i] = _midpoint(d[k], other)
+    if not orders:
+        return days, None
+    return days, orders.pop() if len(orders) == 1 else "mixed"
+
+
+@dataclass
 class _Options:
     since: date
     until: date
@@ -558,6 +641,8 @@ class _SourceRun:
         self.child_dates = 0  # child sitemaps dated by one article
         self.child_tries = 0  # dating tries, failed ones too (capped by max_child_dates)
         self.child_requests = 0  # requests that dating took
+        self.dated_children: list[_DatedChild] = []  # counted when the series is dated
+        self.child_order: ChildOrder | None = None
         self.archives = dict(archives or {})
         self.archive_status: dict[str, ArchiveStatus] = {}
         self.archive_urls: dict[str, int] = {}
@@ -637,6 +722,7 @@ class _SourceRun:
                 child = []
             child.append(item)
         self.take_child(child)
+        self.close_children()
         self.sitemaps_read += discovery.sitemaps_read
         log.info(
             "%s: discovery done: %d sitemaps read, %d URLs (%d distinct)",
@@ -757,7 +843,11 @@ class _SourceRun:
             if _trusted_date(d) is None and rank not in self.seen:
                 undated.setdefault(rank, d)
         child_date = self.date_child(list(undated.values())) if undated else None
-        approx: list[DiscoveredUrl] = []  # counted here by the child's date: recorded below
+        for d in list(undated.values())[:1] + list(undated.values())[-1:]:  # the dating pages
+            row = self.index.row(canonical_url(d.url))  # judged just now: their own dates
+            if row is not None:
+                known[row.canonical] = (row.page_date, row.genre)
+        dated = _DatedChild(items[0].sitemap or "", child_date) if child_date else None
         for d in items:
             canonical = canonical_url(d.url)
             rank = rank_url(canonical)
@@ -766,9 +856,12 @@ class _SourceRun:
             self.seen.add(rank)
             day = _trusted_date(d)
             basis: Basis = "sitemap" if d.date_kind == "sitemap" else "own"
-            if day is None and child_date is not None:
-                day, basis = child_date, "sampled_child"
-                approx.append(d)
+            page_date, genre = known.get(canonical, (None, None))
+            if day is None and dated is not None:  # counted once the series is dated
+                candidate, opinion = self.rules.classify(d.url)
+                item = _Seen(rank, canonical, d.url, d.weight, candidate, opinion, "sampled_child")
+                dated.items.append((item, page_date, genre))
+                continue
             year = self.bucket_of(day)
             if year is False:
                 continue
@@ -777,22 +870,33 @@ class _SourceRun:
             self.tally(year).add(item)
             if year is None:
                 self.undated_items[rank] = item
-            page_date, genre = known.get(canonical, (None, None))
             if page_date is not None:
                 self.note_move(item, year, page_date, _verdict(genre))
-        if approx:
-            assert child_date is not None
-            self.record_child_date(approx, child_date)
+        if dated is not None and dated.items:
+            self.dated_children.append(dated)
         log.info("%s: %d distinct URLs so far", self.src.id, len(self.seen))
 
-    def record_child_date(self, items: list[DiscoveredUrl], day: date) -> None:
-        """Record the child's dating-article date on the URLs it counts (date kind
-        ``sampled_child``): an estimate that lets the pool pick them as candidates. The index
-        keeps any better date (and a page's own date always decides its year); no request."""
-        for i in range(0, len(items), BATCH):
-            self.index.add_many(
-                (d.url, self.src.id, d.method, day, "sampled_child") for d in items[i : i + BATCH]
-            )
+    def close_children(self) -> None:
+        """Count and record the URLs of the children dated by one article, once all are
+        read: a numbered series' children take the midpoint between their own and the next
+        child's dates (``child_series_dates``). The dates go to the index (date kind
+        ``sampled_child``), so the pool can pick them; a better date is kept. No request."""
+        children, self.dated_children = self.dated_children, []
+        days, self.child_order = child_series_dates(
+            [(c.sitemap, c.day) for c in children], self.opts.until
+        )
+        for child, day in zip(children, days, strict=True):
+            year = self.bucket_of(day)
+            if year is not False:
+                for item, page_date, genre in child.items:
+                    self.tally(year).add(item)
+                    if page_date is not None:
+                        self.note_move(item, year, page_date, _verdict(genre))
+            for i in range(0, len(child.items), BATCH):
+                self.index.set_dates(
+                    ((it.canonical, day) for it, _, _ in child.items[i : i + BATCH]),
+                    "sampled_child",
+                )
 
     def date_child(self, undated: list[DiscoveredUrl]) -> date | None:
         """The page date of the child's first undated URL (else its last), fetched once.
@@ -966,6 +1070,7 @@ class _SourceRun:
         result.paged, result.paged_urls = self.paged, self.paged_urls
         result.paged_pages, result.paged_undated = self.paged_pages, self.paged_undated
         result.paged_cut_year = self.paged_cut_year
+        result.child_order = self.child_order
         return result
 
 
@@ -1546,6 +1651,18 @@ def _sources_table(report: DepthReport) -> list[str]:
     return lines
 
 
+_CHILD_ORDER = {
+    "oldest_first": "Child sitemaps (numbered, by their sampled dates): oldest first; each "
+    "child's URLs are dated by the midpoint of its sampled date and the next child's.",
+    "newest_first": "Child sitemaps (numbered, by their sampled dates): newest first; each "
+    "child's URLs are dated by the midpoint of its sampled date and the next child's.",
+    "mixed": "Child sitemaps (numbered): series in both orders; each child's URLs are dated by "
+    "the midpoint of its sampled date and the next child's in its series.",
+    "unknown": "Child sitemaps (numbered): no order in their sampled dates; each child's URLs "
+    "keep its sampled date.",
+}
+
+
 def _source_section(s: SourceDepth) -> list[str]:
     marks = _markers(s)
     lines = [f"## {s.id}", "", f"{s.name} ({s.country}, {s.access}, {s.adapter} adapter)"]
@@ -1563,6 +1680,8 @@ def _source_section(s: SourceDepth) -> list[str]:
         "|---|---|---|---|---|---|---|---|",
     ]
     rows = [(str(y), b) for y, b in sorted(s.years.items())] + [("undated", s.undated)]
+    if s.child_order is not None:
+        lines[-2:-2] = [_CHILD_ORDER[s.child_order], ""]
     for label, b in rows:
         sampled = f"{b.sampled_opinion}/{b.sampled}" if b.sampled or b.opinion is None else ""
         basis = []
@@ -1591,7 +1710,7 @@ How to read the numbers:
 - **Opinion URLs**: those whose URL path passes the source's `include` and `genre_rules`.
 - **`~n` is an estimate.** Either the source has more than {max_sitemaps} dated sitemaps of one series in a year, so an evenly spread sample of them was read and the counts scaled up; or its URLs do not name the section (opaque URLs, or no URL classified as opinion that year), so up to {sample} pages that year were fetched, judged by the source's adapter, and the opinion count is the year's URLs times the opinion share (the *Sampled* column, opinion/judged).
 - **`?`**: an estimate was needed, but no sampled page could be judged.
-{listing}{paged}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. That date is recorded on the child's URLs in the URL index (never over a better date), so the pool plan can pick them as candidates; it stays approximate, and the plan shows the share of each source-year's candidates dated this way. Any page fetched (now or earlier, by depth or the pool) puts its URL in the year of its own date.
+{listing}{paged}- **Dated by**: a URL with no date of its own takes the period its archive sitemap is named for (date kind `sitemap`; for example `sitemap-articles-2009-03-05.xml` or `?yyyy=2009&mm=03`), counted as exact. A URL in a child sitemap with no dates at all takes the date of one article fetched from that child (date kind `sampled_child`): its year is an estimate, marked `~`. In a numbered series of children (`post-sitemap1.xml`, `post-sitemap2.xml`, ...), whose order (oldest or newest first, shown per source) the sampled dates tell, a child's URLs take the midpoint between its sampled date and the next child's (the last child: its neighbour's span again, up to the window end), since the sampled article is the child's first. That date is recorded on the child's URLs in the URL index (never over a better date), so the pool plan can pick them as candidates; it stays approximate, and the plan shows the share of each source-year's candidates dated this way. Any page fetched (now or earlier, by depth or the pool) puts its URL in the year of its own date.
 - **Archive URLs** (when an archive method ran): the URLs the Wayback Machine (`wayback`) and Common Crawl (`commoncrawl`) capture indexes hold under the source's `archive_prefixes`, which pass its `include`/`exclude` rules; `n/a` means the source has no archive prefixes; **robots**, **challenge** or **transient** mean the archive host refused or stayed overloaded, so a later run resumes; **error** means some of its queries failed (or Common Crawl's crawl list could not be read), so the count is incomplete. Common Crawl is asked for {cc_crawls} crawl(s) per year, so it adds URLs Wayback missed rather than covering everything.
 - **first capture**: a URL that only an archive found, with no date in its URL path, is dated by its earliest capture in either archive (date kind `first_capture`). That is an upper bound on its publication date, usually within days for news, so its year is an estimate, marked `~`. A date from a sitemap, a day or paged listing, the URL path or the page itself always wins over it.
 - **undated**: URLs with no publication date in the sitemap or the URL path (a sitemap `lastmod` is not a publication date). They are in no year.

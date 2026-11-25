@@ -382,3 +382,30 @@ def test_add_many_returns_known_page_dates(tmp_path: Path) -> None:
             DiscoveryMethod.SITEMAP,
         }
         assert index.row("https://t.test/b").date == date(2021, 1, 1)
+
+
+def test_set_dates_follows_the_add_rule(tmp_path: Path) -> None:
+    """``set_dates`` gives the same date as ``add`` would, for every stored kind and date."""
+    stored = [None, "published", "url_path", "listing", "sitemap", "sampled_child",
+              "first_capture", "lastmod"]  # fmt: skip
+    old_days = [date(2020, 1, 1), date(2020, 6, 1)]
+    new_day = date(2020, 3, 1)
+    with UrlIndex(tmp_path / "a.sqlite") as by_add, UrlIndex(tmp_path / "b.sqlite") as by_set:
+        for kind in ["published", "sitemap", "sampled_child", "first_capture"]:
+            urls = [f"https://x.test/{kind}/none"]
+            for index in (by_add, by_set):
+                index.add(urls[0], "s", DiscoveryMethod.SITEMAP)  # undated
+            for old in stored:
+                for day in old_days:
+                    url = f"https://x.test/{kind}/{old}/{day}"
+                    urls.append(url)
+                    for index in (by_add, by_set):
+                        index.add(url, "s", DiscoveryMethod.SITEMAP, day, old)
+            for url in urls:
+                by_add.add(url, "s", DiscoveryMethod.SITEMAP, new_day, kind)
+            by_set.set_dates([(canonical_url(u), new_day) for u in urls], kind)
+            for url in urls:
+                a, b = by_add.row(canonical_url(url)), by_set.row(canonical_url(url))
+                assert (a.date, a.date_kind) == (b.date, b.date_kind), url
+        by_set.set_dates([("https://x.test/unknown", new_day)], "sampled_child")
+        assert by_set.row("https://x.test/unknown") is None

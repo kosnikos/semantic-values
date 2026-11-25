@@ -307,6 +307,30 @@ class UrlIndex:
         return canonical
 
     @_locked
+    def set_dates(self, items: Iterable[tuple[str, date]], kind: str) -> None:
+        """Give each indexed ``(canonical, date)`` that date, of ``kind``, where it is better
+        than the stored one (the rule of ``add``). One UPDATE per URL, in one transaction; no
+        method is added and unknown URLs are left out."""
+        rank = date_kind_rank(kind)
+        kept = DATE_KIND_ORDER[: rank + 1]  # kinds as good or better: kept, but see ``same``
+        legacy = "1" if rank < _LEGACY_RANK else "0"  # a date stored without a kind
+        same = {"sampled_child": "date != ?", "first_capture": "? < date"}.get(kind)
+        marks = ",".join("?" * len(kept))
+        sql = (
+            "UPDATE urls SET date = ?, date_kind = ? WHERE canonical = ? AND (date IS NULL"
+            f" OR (date_kind IS NULL AND {legacy}) OR date_kind NOT IN ({marks})"
+            + (f" OR (date_kind = ? AND {same})" if same else "")
+            + ")"
+        )
+
+        def args(canonical: str, day: date) -> tuple:
+            extra = (kind, day.isoformat()) if same else ()
+            return (day.isoformat(), kind, canonical, *kept, *extra)
+
+        with self._db:
+            self._db.executemany(sql, (args(c, d) for c, d in items))
+
+    @_locked
     def add_many(
         self,
         items: Iterable[

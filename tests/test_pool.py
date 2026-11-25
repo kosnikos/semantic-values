@@ -492,36 +492,68 @@ def plan_years(tmp_path: Path, a: Source, depth: dict[int, int], seeding) -> Poo
                          since=YEAR - 1, until=YEAR, max_source_share=1.0)  # fmt: skip
 
 
-def test_collect_holds_a_page_for_its_own_year(tmp_path: Path) -> None:
-    a = source("gb-a", "a.test")
+def spill_plan(tmp_path: Path, a: Source, late_target: int) -> PoolPlan:
+    """2022: two pages of 2023 picked in May (child-dated), four of 2022 in June; 2023: two
+    URL-path-dated candidates in March and a target of ``late_target``."""
 
     def seeding(index: UrlIndex) -> None:
-        seed_child(index, a, {YEAR - 1: 4, YEAR: 2}, date(YEAR - 1, 6, 1))  # 2 really of YEAR
+        seed_child(index, a, {YEAR: 2}, date(YEAR - 1, 5, 1))  # really of YEAR
+        seed_child(index, a, {YEAR - 1: 4}, date(YEAR - 1, 6, 1))
         index.add_many([(f"https://a.test/opinion/{YEAR}/03/{i:03d}", "gb-a",
                          DiscoveryMethod.SITEMAP, date(YEAR, 3, 15), "url_path")
                         for i in range(2)])  # fmt: skip
 
-    p = plan_years(tmp_path, a, {YEAR - 1: 4, YEAR: 2}, seeding)
-    targets = {cy.year: cy.sources["gb-a"].target for cy in p.years}
-    assert targets == {YEAR - 1: 4, YEAR: 2}
+    p = plan_years(tmp_path, a, {YEAR - 1: 4, YEAR: late_target}, seeding)
+    assert {cy.year: cy.sources["gb-a"].target for cy in p.years} == {
+        YEAR - 1: 4, YEAR: late_target,
+    }  # fmt: skip
+    assert p.years[0].sources["gb-a"].months == {5: 2, 6: 2}  # May is taken first
+    return p
+
+
+SPILLED = [f"https://a.test/opinion/{YEAR}/06/{i:03d}" for i in range(2)]  # 2023 pages
+MARCH = [f"https://a.test/opinion/{YEAR}/03/{i:03d}" for i in range(2)]
+
+
+def test_collect_holds_a_page_for_its_own_year(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    p = spill_plan(tmp_path, a, late_target=2)
     transport = SiteTransport()
     manifest = collect(tmp_path, p, [a], transport)
-    early, late = manifest.stats["gb-a:2022"], manifest.stats["gb-a:2023"]
-    moved = early.get("other_year", 0)
-    assert moved >= 1  # a pick for 2022 was a 2023 page
-    assert early["got"] == 4 and early["fetched"] == 4  # 2022 drew others for it
-    assert manifest.stats["GB:2022"]["other_year"] == moved
-    assert manifest.stats["GB:2023"]["from_other_year"] == moved
-    assert late["got"] == 2 and late["held"] == moved  # it counts in 2023, with no request
+    early, late = manifest.stats[f"gb-a:{YEAR - 1}"], manifest.stats[f"gb-a:{YEAR}"]
+    assert early["other_year"] == 2  # both May picks were 2023 pages
+    assert early["got"] == 4 and early["fetched"] == 4  # 2022 drew others for them
+    assert manifest.stats[f"GB:{YEAR - 1}"]["other_year"] == 2
+    assert manifest.stats[f"GB:{YEAR}"]["from_other_year"] == 2
+    assert late["got"] == 2 and late["held"] == 2 and late.get("tried", 0) == 0
     years = Counter(d.date.year for d in manifest.documents if d.date)
-    assert years == {YEAR - 1: 4, YEAR: max(2, moved)}
+    assert years == {YEAR - 1: 4, YEAR: 2}
     assert len({d.id for d in manifest.documents}) == len(manifest.documents)
-    assert max(transport.article_calls().values()) == 1  # nothing requested twice
+    calls = transport.article_calls()
+    assert max(calls.values()) == 1 and not set(MARCH) & set(calls)  # 2023 needed no fetch
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
-        for i in range(2):  # the pages of 2023 picked for 2022: held, with their own date
-            row = index.row(canonical_url(f"https://a.test/opinion/{YEAR}/06/{i:03d}"))
-            if row.status is not FetchStatus.PENDING:
-                assert row.page_date.year == YEAR and row.doc_id is not None
+        for url in SPILLED:  # held for 2023, with their own date
+            row = index.row(canonical_url(url))
+            assert row.status is FetchStatus.OK
+            assert row.page_date.year == YEAR and row.doc_id is not None
+
+
+def test_collect_spill_never_exceeds_the_other_year_target(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    p = spill_plan(tmp_path, a, late_target=1)
+    transport = SiteTransport()
+    manifest = collect(tmp_path, p, [a], transport)
+    assert manifest.stats[f"gb-a:{YEAR - 1}"]["other_year"] == 2
+    assert manifest.stats[f"GB:{YEAR}"]["from_other_year"] == 1  # one room left in 2023
+    assert manifest.stats[f"gb-a:{YEAR}"]["got"] == 1
+    years = Counter(d.date.year for d in manifest.documents if d.date)
+    assert years == {YEAR - 1: 4, YEAR: 1}  # the target, not the spill
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        rows = [index.row(canonical_url(u)) for u in SPILLED]
+        assert all(r.doc_id is not None and r.page_date.year == YEAR for r in rows)  # held
+    again = collect(tmp_path, p, [a], transport)  # a rerun gives the same totals
+    assert Counter(d.date.year for d in again.documents if d.date) == years
+    assert max(transport.article_calls().values()) == 1
 
 
 def test_collect_caps_draws_for_other_years(tmp_path: Path) -> None:
@@ -532,11 +564,11 @@ def test_collect_caps_draws_for_other_years(tmp_path: Path) -> None:
     assert p.years[0].year == YEAR - 1 and sy.target == 2 and sy.pages == 2 and sy.approx == 8
     transport = SiteTransport()
     manifest = collect(tmp_path, p, [a], transport)
-    stats = manifest.stats["gb-a:2022"]
+    stats = manifest.stats[f"gb-a:{YEAR - 1}"]
     # 2 x 2 tries, plus 0.5 x 2 = 1 extra draw for the picks of another year: then it stops
     assert stats["tried"] == 5 and stats["other_year"] == 5 and stats["got"] == 0
     assert len(transport.article_calls()) == 5
-    assert manifest.stats["GB:2022"]["other_year"] == 5
+    assert manifest.stats[f"GB:{YEAR - 1}"]["other_year"] == 5
     assert not manifest.documents  # no target in 2023: held in the index only, as on a rerun
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         rows = index.dated_urls("gb-a", date(YEAR, 1, 1), date(YEAR, 12, 31))

@@ -15,6 +15,7 @@ from semval.sampling.depth import (
     DepthReport,
     LossRate,
     SourceDepth,
+    child_series_dates,
     depth_sources,
     host_groups,
     load_depth,
@@ -411,13 +412,16 @@ def test_child_dates_recorded_in_index(tmp_path: Path) -> None:
     pages, crawl, one, two = child_site()
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:  # a better date known already
         index.add(one[2], "gb-test", DiscoveryMethod.WAYBACK, date(2023, 8, 1), "listing")
-    measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)])
+    (src,) = measure(tmp_path, CountingTransport(pages), [source(crawl=crawl)]).sources
+    assert src.child_order == "oldest_first"
+    # child 1 (sampled 2023-05-05): the midpoint to child 2 (2024-02-02); child 2, the last:
+    # its neighbour's span again, so up to 2024-11-01, midpoint 2024-06-17
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         row = index.row(canonical_url(one[1]))
-        assert row.date == date(2023, 5, 5) and row.date_kind == "sampled_child"
+        assert row.date == date(2023, 9, 18) and row.date_kind == "sampled_child"
         assert row.status is FetchStatus.PENDING and row.page_date is None
         row = index.row(canonical_url(two[2]))
-        assert row.date == date(2024, 2, 2) and row.date_kind == "sampled_child"
+        assert row.date == date(2024, 6, 17) and row.date_kind == "sampled_child"
         row = index.row(canonical_url(one[2]))  # never over a better kind
         assert row.date == date(2023, 8, 1) and row.date_kind == "listing"
         row = index.row(canonical_url(one[3]))  # dated by its URL path: not the child's date
@@ -452,8 +456,79 @@ def test_child_dates_recorded_again_without_requests(tmp_path: Path) -> None:
     assert len(pages_calls(transport)) == calls  # sitemaps from the cache, dating from the index
     assert second.model_dump_json() == first.model_dump_json()
     with UrlIndex(path) as index:
-        assert index.row(canonical_url(one[1])).date == date(2023, 5, 5)
-        assert index.row(canonical_url(two[1])).date == date(2024, 2, 2)
+        assert index.row(canonical_url(one[1])).date == date(2023, 9, 18)
+        assert index.row(canonical_url(two[1])).date == date(2024, 6, 17)
+
+
+def test_child_series_oldest_first() -> None:
+    kids = [f"https://a.test/post-sitemap{n}.xml" for n in ("", "2", "3")]
+    children = [(kids[0], date(2010, 1, 1)), (kids[2], date(2012, 1, 1)),
+                (kids[1], date(2011, 1, 1)), ("https://a.test/page-sitemap.xml", date(2015, 5, 5))]  # fmt: skip
+    days, order = child_series_dates(children, date(2012, 6, 30))
+    assert order == "oldest_first"
+    assert days == [
+        date(2010, 7, 2),  # 1: midpoint of its date and child 2's
+        date(2012, 3, 31),  # 3, the last: a year's span again, cut at the window end
+        date(2011, 7, 2),  # 2: midpoint to child 3
+        date(2015, 5, 5),  # another series of one: its sampled date
+    ]
+
+
+def test_child_series_newest_first() -> None:
+    kids = [f"https://a.test/sitemap-posts-{n}.xml" for n in (1, 2, 3)]
+    days, order = child_series_dates(
+        [(kids[0], date(2020, 1, 1)), (kids[1], date(2019, 1, 1)), (kids[2], date(2018, 1, 1))],
+        date(2020, 12, 31),
+    )
+    assert order == "newest_first"
+    # the first URL of a child is its newest: a child spans back to the next one's date
+    assert days == [date(2019, 7, 2), date(2018, 7, 2), date(2017, 7, 2)]
+
+
+def test_child_series_without_order_keeps_dates() -> None:
+    kids = [f"https://a.test/post-sitemap{n}.xml" for n in (1, 2, 3)]
+    sampled = [date(2020, 1, 1), date(2021, 1, 1), date(2020, 6, 1)]  # one rise, one fall
+    days, order = child_series_dates(list(zip(kids, sampled, strict=True)), date(2021, 12, 31))
+    assert order == "unknown" and days == sampled
+    assert child_series_dates([(kids[0], sampled[0])], date(2021, 12, 31)) == ([sampled[0]], None)
+    mixed = [(kids[0], sampled[0]), (kids[1], sampled[1]),
+             ("https://a.test/news-1.xml", sampled[1]), ("https://a.test/news-2.xml", sampled[0])]  # fmt: skip
+    assert child_series_dates(mixed, date(2021, 12, 31))[1] == "mixed"
+
+
+def test_newest_first_children_dated_by_midpoints(tmp_path: Path) -> None:
+    kids = [f"https://a.test/post-sitemap{n}.xml" for n in (1, 2)]
+    one = [f"https://a.test/opinion/a{i}" for i in range(2)]
+    two = [f"https://a.test/opinion/b{i}" for i in range(2)]
+    pages = {
+        "https://a.test/index.xml": Response(200, sitemapindex(*kids)),
+        kids[0]: Response(200, locs(*one)),
+        kids[1]: Response(200, locs(*two)),
+        one[0]: Response(200, article("OpinionNewsArticle", "2024-11-01")),
+        two[0]: Response(200, article("OpinionNewsArticle", "2024-03-01")),
+    }
+    crawl = {"sitemaps": ["https://a.test/index.xml"], **OPINION_RULES}
+    transport = CountingTransport(pages)
+    report = measure(tmp_path, transport, [source(crawl=crawl)])
+    calls = len(pages_calls(transport))
+    again = measure(tmp_path, transport, [source(crawl=crawl)])
+    assert again.model_dump_json() == report.model_dump_json()  # the dating page moved at once
+    assert len(pages_calls(transport)) == calls
+    (src,) = report.sources
+    assert src.child_order == "newest_first"
+    # child 1: midpoint of 2024-11-01 and 2024-03-01; child 2: 245 days back from 2024-03-01
+    assert bare(src.years) == {
+        2023: Bucket(urls=1, urls_estimate=True, opinion=1, opinion_estimate=True, child_dated=1),
+        2024: Bucket(urls=3, urls_estimate=True, opinion=3, opinion_estimate=True, child_dated=2),
+    }  # two[0], the dating page, moves to its own date (2024-03-01); two[1] stays in 2023
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        assert index.row(canonical_url(one[1])).date == date(2024, 7, 1)
+        assert index.row(canonical_url(two[1])).date == date(2023, 10, 30)
+    assert load_depth(write_depth(report, tmp_path / "depth")).sources[0].child_order == (
+        "newest_first"
+    )
+    md = render_depth_md(report)
+    assert "Child sitemaps (numbered, by their sampled dates): newest first" in md
 
 
 def test_report_names_date_basis() -> None:
