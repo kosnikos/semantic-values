@@ -55,10 +55,11 @@ ArchiveStatus = Literal["ok", "n/a", "robots", "challenge", "transient", "error"
 class ArchiveUnavailable(Exception):
     """The archive host cannot be asked any more in this run."""
 
-    def __init__(self, status: ArchiveStatus, url: str) -> None:
-        super().__init__(f"{status}: {url}")
+    def __init__(self, status: ArchiveStatus, url: str, detail: str | None = None) -> None:
+        super().__init__(f"{status}: {url}" + (f" ({detail})" if detail else ""))
         self.status: ArchiveStatus = status
         self.url = url
+        self.detail = detail  # why, in a few words (for the report)
 
 
 def _backoff_waits() -> Iterator[float]:
@@ -84,6 +85,7 @@ class ArchiveClient:
         self.fetcher = fetcher
         self.refresh = refresh
         self.stopped: ArchiveStatus | None = None
+        self.reason: str | None = None  # why it stopped, in a few words
 
     def get(self, url: str) -> FetchResult:
         """The result for ``url`` (from the cache when there, unless ``refresh``).
@@ -93,7 +95,7 @@ class ArchiveClient:
         is returned once (so a caller can record it), and stops the client.
         """
         if self.stopped is not None:
-            raise ArchiveUnavailable(self.stopped, url)
+            raise ArchiveUnavailable(self.stopped, url, self.reason)
         if not self.refresh and (negative := self.fetcher.cached_negative(url)) is not None:
             return FetchResult(FetchOutcome.HTTP_ERROR, negative, None)
         waits = _backoff_waits()
@@ -102,10 +104,12 @@ class ArchiveClient:
             if result.outcome is FetchOutcome.ROBOTS_DISALLOWED:
                 unreachable = result.reason is BlockReason.ROBOTS_UNREACHABLE
                 self.stopped = "transient" if unreachable else "robots"
+                self.reason = "robots.txt unreadable" if unreachable else "robots.txt disallows"
                 log.warning("archive %s: %s; stopped for this run", url, self.stopped)
                 return result
             if result.outcome is FetchOutcome.CHALLENGE:
                 self.stopped = "challenge"
+                self.reason = "bot challenge"
                 log.warning("archive %s: bot challenge; stopped for this run", url)
                 return result
             if not _overloaded(result):
@@ -115,8 +119,10 @@ class ArchiveClient:
             wait = next(waits, None)
             if wait is None:
                 self.stopped = "transient"
+                answer = f"HTTP {result.status}" if result.status else "no response"
+                self.reason = f"{answer} through the back-off"
                 log.warning("archive %s: still %s after back-off; stopped", url, result.status)
-                raise ArchiveUnavailable("transient", url)
+                raise ArchiveUnavailable("transient", url, self.reason)
             log.warning("archive %s gave %s; waiting %.0f s", url, result.status, wait)
             self.fetcher.clock.sleep(wait)
 

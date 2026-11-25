@@ -11,6 +11,7 @@ own index page, and URLs failing the source's ``include``/``exclude`` are droppe
 
 import logging
 import re
+from collections import Counter
 from collections.abc import Iterable, Iterator
 from datetime import date
 from urllib.parse import urlsplit
@@ -83,8 +84,8 @@ class ArchiveIndexDiscovery:
     overload past the back-off), later sources are not asked, and their ``status`` says why.
     A query the index answered with an error other than "no captures" (such as a 400 or 403)
     makes the source's status ``error``; the URLs the other queries found are still given.
-    After each ``discover``: ``status``, ``requests`` (made by it), ``urls_found`` and
-    ``failed`` (queries that gave such an error).
+    After each ``discover``: ``status``, ``requests`` (made by it), ``urls_found``, ``failed``
+    (queries that gave such an error) and ``detail`` (why it was not ok, in a few words).
     """
 
     method: DiscoveryMethod
@@ -96,7 +97,10 @@ class ArchiveIndexDiscovery:
         self.requests = 0
         self.urls_found = 0
         self.failed = 0
+        self.detail: str | None = None
+        self._failed_statuses: Counter[int | None] = Counter()
         self._stopped: ArchiveStatus | None = None
+        self._stopped_detail: str | None = None
 
     def discover(
         self,
@@ -107,11 +111,13 @@ class ArchiveIndexDiscovery:
         until: date,
     ) -> Iterator[DiscoveredUrl]:
         self.requests = self.urls_found = self.failed = 0
+        self.detail = None
+        self._failed_statuses.clear()
         if not config.archive_prefixes:
             self.status = "n/a"
             return
         if self._stopped is not None:
-            self.status = self._stopped
+            self.status, self.detail = self._stopped, self._stopped_detail
             log.info("%s: %s not asked (%s earlier in this run)", source.id, self.method,
                      self._stopped)  # fmt: skip
             return
@@ -126,11 +132,15 @@ class ArchiveIndexDiscovery:
                     collected.offer(prefix, original, timestamp)
         except ArchiveUnavailable as err:
             self.status = self._stopped = err.status
+            self.detail = self._stopped_detail = err.detail
             log.warning("%s: %s stopped: %s", source.id, self.method, err)
         finally:
             self.requests = fetcher.requests - before
         if self.status == "ok" and self.failed:
             self.status = "error"
+            codes = sorted(self._failed_statuses, key=lambda c: c or 0)
+            answers = ", ".join(f"HTTP {c}" if c else "no answer" for c in codes)
+            self.detail = f"{answers} on {self.failed} queries"
             log.warning("%s: %s: %d queries failed", source.id, self.method, self.failed)
         found = sorted(collected.best.values(), key=lambda d: d.url)
         self.urls_found = len(found)
@@ -156,8 +166,9 @@ class ArchiveIndexDiscovery:
         if result.outcome is FetchOutcome.OK and result.html is not None:
             return result.html
         if client.stopped is not None:
-            raise ArchiveUnavailable(client.stopped, url)
+            raise ArchiveUnavailable(client.stopped, url, client.reason)
         if result.status not in (404, 410):
             self.failed += 1
+            self._failed_statuses[result.status] += 1
             log.warning("archive %s gave %s %s; skipped", url, result.outcome, result.status)
         return None

@@ -13,6 +13,8 @@ from semval.sources import Source
 __all__ = ["DateKind", "DiscoveredUrl", "Discovery"]
 
 # published = the page's own publication date; url_path = a date in the URL;
+# listing = (listing discovery) the day of the dated listing page the URL was on: a
+#   publication date, below url_path (the URL's own date) and above sitemap;
 # sitemap = the period the listing sitemap is named for (sitemap-2009-03.xml, ?yyyy=2009):
 #   archive sitemaps are split by publication period, so this is a publication date to the
 #   precision the name gives (the first of the month or year when it names no day);
@@ -21,10 +23,12 @@ __all__ = ["DateKind", "DiscoveredUrl", "Discovery"]
 # first_capture = (archive discovery) the earliest capture of the URL in Wayback or Common
 #   Crawl: an upper bound on publication, usually within days for news; an estimate;
 # modified = a last-modified date (not the article's year); none = no date known.
-# Best first: published, url_path, sitemap, sampled_child, first_capture (index.DATE_KIND_ORDER).
+# Best first: published, url_path, listing, sitemap, sampled_child, first_capture
+# (index.DATE_KIND_ORDER).
 DateKind = Literal[
-    "published", "url_path", "sitemap", "sampled_child", "first_capture", "modified", "none"
-]
+    "published", "url_path", "listing", "sitemap", "sampled_child", "first_capture",
+    "modified", "none",
+]  # fmt: skip
 
 
 @dataclass(frozen=True)

@@ -79,14 +79,14 @@ class CommonCrawlDiscovery(ArchiveIndexDiscovery):
         if self._crawls is None:
             result = client.get(COLLINFO_URL)
             if client.stopped is not None:
-                raise ArchiveUnavailable(client.stopped, COLLINFO_URL)
+                raise ArchiveUnavailable(client.stopped, COLLINFO_URL, client.reason)
             try:
                 crawls = json.loads(result.html) if result.html else None
             except json.JSONDecodeError:
                 crawls = None
             if not isinstance(crawls, list):
                 log.warning("commoncrawl: no crawl list (%s %s)", result.outcome, result.status)
-                raise ArchiveUnavailable("error", COLLINFO_URL)
+                raise ArchiveUnavailable("error", COLLINFO_URL, "no crawl list")
             self._crawls = [c for c in crawls if isinstance(c, dict) and c.get("id")]
             log.info("commoncrawl: %d crawls listed", len(self._crawls))
         return self._crawls

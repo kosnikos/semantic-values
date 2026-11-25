@@ -10,10 +10,11 @@ by a lock. The file is in WAL mode with a busy timeout, so other connections (pr
 read while one writes.
 
 A URL's ``date`` is the best one any discovery method gave, by its ``date_kind``: published,
-url_path, sitemap, sampled_child, then first_capture (the earliest archive capture: an upper
-bound on publication); among first captures, the earliest. A date stored without a kind (by an
-older run, a listing or the backfill) ranks with ``sitemap``: a publication date of unknown
-precision, below ``published`` and ``url_path``, above ``sampled_child`` and ``first_capture``.
+url_path, listing (the day listing page it was on), sitemap, sampled_child, then first_capture
+(the earliest archive capture: an upper bound on publication); among first captures, the
+earliest. A date stored without a kind (by an older run, ``semval sample`` or the backfill)
+ranks with ``sitemap``: a publication date of unknown precision, below ``published``,
+``url_path`` and ``listing``, above ``sampled_child`` and ``first_capture``.
 A URL whose live page is gone can be fetched from its Wayback capture
 (``IndexedFetcher.get_or_archived``); the outcome is recorded under the original URL with
 ``archived`` set. While the archive gives no definite answer, the live outcome stays GONE and
@@ -77,7 +78,7 @@ MAX_ARCHIVE_TRIES = 3  # archive attempts for a gone page, as for transient fail
 UNKNOWN_SOURCE = "unknown"  # backfilled cache URLs on a host no known document is on
 # Date kinds, best first (see semval.sampling.discovery.DateKind). A date stored without a
 # kind ranks with "sitemap": a publication date of unknown precision.
-DATE_KIND_ORDER = ("published", "url_path", "sitemap", "sampled_child", "first_capture")
+DATE_KIND_ORDER = ("published", "url_path", "listing", "sitemap", "sampled_child", "first_capture")
 _LEGACY_RANK = DATE_KIND_ORDER.index("sitemap")
 
 

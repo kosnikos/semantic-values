@@ -443,7 +443,7 @@ def methods_report() -> DepthReport:
     def src(sid: str, access: str, years: dict, loss: LossRate) -> SourceDepth:
         return SourceDepth(
             id=sid, name=sid, country="GB", access=access, adapter="generic", status="ok",
-            sitemaps_read=1, years=years, loss=loss,
+            sitemaps_read=1, years=years, loss=loss, archives={"wayback": "ok"},
         )  # fmt: skip
 
     def split(sitemap: int, archive: int, both: int) -> dict[str, int]:
@@ -667,5 +667,5 @@ def test_method_split_keeps_a_bounded_sample(tmp_path: Path, monkeypatch) -> Non
     assert bucket.by_methods == {"sitemap": 12, "archive": 0, "both": 0}
     assert bucket.by_methods_estimate and not bucket.opinion_estimate  # only the split
     md = render_depth_md(DepthReport(**{**depth_kwargs(), "sources": [src]}))
-    assert "| 2023 | ~12 | ~0 | ~0 | ~12 | +~0 (~0%) |" in md
+    assert "| 2023 | ~12 | ~0 | ~0 | ~12 | not measured |" in md  # no archive method ran
     assert "| 2023 | 32 | 12 |" in md or "| 2023 | 12 |" in md  # the opinion total has no ~

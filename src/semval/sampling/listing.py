@@ -18,15 +18,35 @@ import hashlib
 from collections.abc import Callable, Iterable, Iterator
 from datetime import date, timedelta
 from itertools import pairwise
+from typing import Protocol, runtime_checkable
 
 from bs4 import BeautifulSoup
 
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher
 from semval.sampling.parsing import soup
 
+__all__ = ["DatedListing", "dated_spread", "fetch_soup", "paged_spread", "spaced_dates"]
+
 Item = tuple[str, date | None]
 PageItems = Callable[[BeautifulSoup], list[Item]]
 MAX_PAGE = 4096
+
+
+@runtime_checkable
+class DatedListing(Protocol):
+    """A source with one listing page per day (a hand-written adapter's day listing).
+
+    ``semval depth --methods listing`` reads such pages for any source whose adapter has these
+    two methods; nothing else is asked of it.
+    """
+
+    def day_url(self, day: date) -> str:
+        """The listing page for ``day``."""
+        ...
+
+    def day_items(self, page: BeautifulSoup) -> list[str]:
+        """The article URLs (absolute) on a listing page."""
+        ...
 
 
 def fetch_soup(fetcher: PoliteFetcher, url: str) -> BeautifulSoup | None:
