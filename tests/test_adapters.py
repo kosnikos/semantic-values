@@ -198,10 +198,12 @@ def test_slugger_parse_takes_the_url_date_not_the_related_posts_date() -> None:
     assert art.date == date(2007, 2, 23)
     assert art.genre == Genre.OPINION
     paras = art.text.split("\n\n")
-    assert len(paras) == 5
+    assert len(paras) == 6
     assert paras[0].endswith("First invented paragraph for the test.")
+    assert paras[5].endswith("Sixth invented paragraph.")  # body inside a group block kept
     assert "Invented Author writes" not in art.text  # author box dropped
-    assert "donations" not in art.text  # appeal box dropped
+    assert "subscribe" not in art.text.lower()  # email-subscription box dropped
+    assert "Type your email" not in art.text
 
 
 def test_slugger_parse_needs_a_dated_post_url() -> None:

@@ -9,8 +9,12 @@ from semval.sampling.adapters.generic import GenericAdapter
 from semval.sampling.article import ParsedArticle, ParseError
 from semval.sampling.parsing import paragraphs, soup, text_of, url_date
 
-# The author box and the donation appeal sit inside the body.
-_NOT_BODY = ".saboxplugin-wrap, .wp-block-group, script, style, figure"
+# The author box and the email-subscription box (a group block holding a Jetpack
+# subscriptions form) sit inside the body; other group blocks can hold body paragraphs.
+_NOT_BODY = (
+    ".saboxplugin-wrap, .wp-block-group:has(.wp-block-jetpack-subscriptions),"
+    " .wp-block-jetpack-subscriptions, script, style, figure"
+)
 
 
 class SluggerOToole(GenericAdapter):
