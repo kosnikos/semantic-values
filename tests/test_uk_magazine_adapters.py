@@ -8,10 +8,12 @@ import pytest
 from conftest import make_source
 from semval.sampling.adapters import CONFIGURED, GenericAdapter
 from semval.sampling.adapters.ekklesia import Ekklesia
+from semval.sampling.adapters.lwlies import LittleWhiteLies
 from semval.sampling.adapters.newhumanist import NewHumanist, article_types
 from semval.sampling.adapters.premier import PremierChristianity, rfc822_date
 from semval.sampling.article import NOT_SAMPLED, Genre, ParseError
 from semval.sampling.crawl_config import CrawlConfig, GenreRule
+from semval.sampling.fetch import paywall_marked
 from semval.sampling.parsing import soup
 from semval.sources import Source
 from test_adapters import page
@@ -196,3 +198,50 @@ def test_rfc822_date() -> None:
     assert rfc822_date("Thu, 15 May 2025 10:19:05 GMT") == date(2025, 5, 15)
     assert rfc822_date("not a date") is None
     assert rfc822_date(None) is None
+
+
+# -- Little White Lies ------------------------------------------------------------------------
+
+LW_RULES = rules(
+    (r"^/(interviews|in-conversation)/", Genre.INTERVIEW),
+    (r"^/(first-person|long-read)/", Genre.OPINION),
+)
+
+
+def lwlies() -> LittleWhiteLies:
+    config = CrawlConfig(genre_rules=LW_RULES)
+    return LittleWhiteLies(source("gb-little-white-lies", "https://www.lwlies.com/"), config)
+
+
+def test_lwlies_is_configured() -> None:
+    assert CONFIGURED["gb-little-white-lies"] is LittleWhiteLies
+    assert isinstance(lwlies(), GenericAdapter)
+
+
+def test_lwlies_parse_takes_the_website_object_date() -> None:
+    url = "https://www.lwlies.com/interviews/an-invented-director"
+    html = page("lwlies_interview.html")
+    art = lwlies().parse(url, html)
+    assert art.title == "An invented director: on waiting for the weather"
+    assert art.date == date(2014, 9, 26)  # datePublished, not dateModified
+    assert art.genre == Genre.INTERVIEW
+    assert "Invented answer number 1" in art.text
+    assert "Invented site footer" not in art.text
+    assert not paywall_marked(html)  # the plugin's script alone is no cut marker
+    with pytest.raises(ParseError):
+        lwlies().parse(url, html.replace('"datePublished"', '"dateX"'))
+
+
+def test_lwlies_genre_from_the_path() -> None:
+    html = page("lwlies_interview.html")
+    cases = {
+        "/interviews/x": Genre.INTERVIEW,
+        "/in-conversation/x": Genre.INTERVIEW,
+        "/first-person/x": Genre.OPINION,
+        "/long-read/x": Genre.OPINION,
+        "/reviews/x": NOT_SAMPLED,  # single-film reviews are not in the pool
+        "/cannes-film-festival/x": NOT_SAMPLED,
+        "/podcast/x": NOT_SAMPLED,
+    }
+    for path, genre in cases.items():
+        assert lwlies().parse("https://www.lwlies.com" + path, html).genre == genre, path
