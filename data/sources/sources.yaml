@@ -1490,15 +1490,20 @@
     stay recorded as wrong genre (fetch once). Parse check 2026-11-25: 3/3 posts from
     2010 parsed (opinion, 5,200-16,900 chars; one is a speech transcript). Later years
     mix news with comment.
+    Fix round 1 (2026-11-25): pages carry no section (no articleSection, no category
+    classes on the post; the /category/ links on the page are the site menu, the same on
+    every page), and URLs name none, so the opinion rule is narrowed to 2009-2012 (rule
+    (c)), the years whose posts read were comment; later posts are counted but not
+    opinion. The briefing exclude now matches slugs that start with 8-in-the-morning.
   crawl:
     sitemaps:
       - https://labourlist.org/sitemap_index.xml
     sitemap_exclude: ['/(page|event|event-category|event-type|library-type|location|topic|update-type|author)-sitemap\d*\.xml$']
     include: ['^/20\d\d/\d\d/[a-z0-9-]+/?$']
-    exclude: ['-8-in-the-morning-', '^/20\d\d/\d\d/party-lines-']
+    exclude: ['8-in-the-morning', '^/20\d\d/\d\d/party-lines-']
     url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
     genre_rules:
-      - {pattern: '^/20\d\d/\d\d/', genre: opinion}
+      - {pattern: '^/20(09|1[0-2])/\d\d/', genre: opinion}
     language: en
     min_delay_s: 10
     archive_prefixes: ['/20']
@@ -2156,7 +2161,7 @@
   year_end: null
   year_end_basis: observed
   languages: [en]
-  genres: [opinion, news]
+  genres: [opinion, columns, news]
   access_method: scrape
   licence: no terms page found (home page links About and a privacy policy only)
   tdm_opt_out: "unknown"
@@ -2171,6 +2176,8 @@
     - https://leftfootforward.org/sitemap_index.xml
     - https://leftfootforward.org/post-sitemap2.xml
     - https://leftfootforward.org/post-sitemap5.xml
+    - https://leftfootforward.org/category-sitemap.xml
+    - https://leftfootforward.org/post-sitemap26.xml
   notes: >-
     No terms page found (/terms-and-conditions/ is 404; home page links About and a
     privacy policy only), so restriction_scope unknown (open until checked). robots.txt
@@ -2178,10 +2185,17 @@
     sitemaps; no tdmrep.json (404), no tdm meta on the home page. Progressive politics
     blog launched 2009; post-sitemap2.xml holds 2010 (994 posts), post-sitemap5.xml 2011
     (940). URLs are /YYYY/MM/slug/ (no day), dated by url_date_regex to the 1st of the
-    month. The site mixes comment with short news-style posts and has no section in URL
-    or metadata, so all posts map to opinion (a political blog's voice, as for spiked
-    and CapX). Parse check 2026-11-25 (Task 8b): 3/3 posts (2010, 2011, 2011) parsed
-    (opinion, 3,100-9,300 chars, dates from the page).
+    month. Genre comes from the page (rule (b) of fix round 1): the URL names no
+    section, but the JSON-LD articleSection lists the post's categories, and the
+    category sitemap (category-sitemap.xml) has opinion, columnists, news and analysis
+    besides topic categories. All posts are admitted (opaque_urls) and only pages whose
+    section is Opinion or Comment become opinion, and Columnists columns; the rest are
+    wrong genre. Parse check 2026-11-25 (Task 8b): 3 posts from 2010-2011 parsed
+    (3,100-9,300 chars) but their articleSection holds topic categories only (Right-Wing
+    Watch, Green Politics), so they are judged other (wrong genre; their index rows were
+    corrected); 2 posts from Oct 2026 were kept (sections Columnists and Opinion, 9,635
+    and 5,108 chars): columns and opinion under these rules. So the 2009-2012 archive
+    gives little or no opinion by this rule: its old posts carry topic categories only.
   crawl:
     sitemaps:
       - https://leftfootforward.org/sitemap_index.xml
@@ -2189,7 +2203,9 @@
     include: ['^/20\d\d/\d\d/[a-z0-9-]+/?$']
     url_date_regex: '^/(?P<year>20\d\d)/(?P<month>\d\d)/'
     genre_rules:
-      - {pattern: '^/20\d\d/\d\d/', genre: opinion}
+      - {pattern: '(?i)^columnists?$', genre: columns}
+      - {pattern: '(?i)^(opinion|comment)$', genre: opinion}
+    opaque_urls: true
     language: en
     archive_prefixes: ['/20']
 

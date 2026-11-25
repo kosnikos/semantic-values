@@ -442,15 +442,16 @@ Task 4a: robots.txt for our user-agent, `tdmrep.json`, the home page's `tdm-rese
 the sitemaps (through `PoliteFetcher`), terms pages (WebFetch, or `PoliteFetcher`), and a
 parse check of 3 article pages from 2005-2012 per configured source through `IndexedFetcher`,
 so those pages count toward the pool. Blogs whose every post is commentary map all post URLs
-to opinion (as spiked and CapX do).
+to opinion (as spiked and CapX do); LabourList only for 2009-2012, and Left Foot Forward
+by the section on the page (fix round 1).
 
 | Source | Decision | Reason | Earliest year (basis) | 2005-2012 opinion volume (rough) | Parse check |
 |---|---|---|---|---|---|
 | `gb-conservativehome` (existing) | crawl | sitemap redirect resolved: `/sitemap.xml` 301 to Yoast `/sitemap_index.xml` | 2005 (verified); oldest seen 2007 | 2007-2012: hundreds to 1,000+ a year | 3/3 (2010, 2011, 2012) |
-| `gb-labourlist` (existing) | crawl | `/YYYY/MM/slug/` dated by `url_date_regex`; all posts opinion, daily briefings excluded; Crawl-delay 10 | 2009 (verified) | 2009-2012: ~2,000-3,000 a year | 3/3 (2010) |
+| `gb-labourlist` (existing) | crawl | `/YYYY/MM/slug/` dated by `url_date_regex`; no section in URL or page, so opinion only for 2009-2012 posts (the comment-blog years); daily briefings excluded; Crawl-delay 10 | 2009 (verified) | 2009-2012: ~2,000-3,000 a year | 3/3 (2010) |
 | `gb-politicalbetting` | crawl | `ai_training_only` (Content-Signal); polling commentary blog | 2004 (observed, sitemap) | 2005-2007: ~520-590 a year; 2009: 586+, 2010: 1,247 | 3/3 (2005, 2006, 2007) |
 | `gb-slugger-otoole` | crawl + hand-written adapter | `all_reuse` (open, s.29A(5)); generic parse misdated old posts | 2003 (observed, sitemap) | ~4,000 posts in 2007 (1,000 in Jan-Mar); other years inferred | 2/4 (2 too short) |
-| `gb-left-foot-forward` | crawl | no terms page (`unknown`); `/YYYY/MM/slug/` | 2009 (observed) | 2010: ~2,000; 2011: ~2,000; 2009 and 2012 partly seen | 3/3 (2010, 2011, 2011) |
+| `gb-left-foot-forward` | crawl (`opaque_urls`, genre from the page's `articleSection`) | no terms page (`unknown`); only Opinion/Comment (opinion) and Columnists (columns) sections count | 2009 (observed); opinion sections seen 2026 only | 2009-2012: little or none (old posts have topic sections only) | 3 posts of 2010-2011 wrong genre (topic sections); 2/2 posts of Oct 2026 kept |
 | `gb-bella-caledonia` | crawl | no terms page (`unknown`) | 2007 (observed) | 2010: 142, 2011: 364, 2012: 409 (2009: 57) | 3/3 (2011, 2011, 2012) |
 | `gb-guido-fawkes` | open, no crawl | posts self-labelled `News` (JSON-LD `articleSection`); body not extractable | 2004 (observed) | ~2,000 posts a year, but news | 0/3 (empty body) |
 | `gb-new-internationalist` | open, no crawl | ~20 opinion-like URLs a year in 2005-2012 (mostly features) | 1973 (observed) | ~20 a year | not run |
@@ -470,22 +471,25 @@ three excluded rows have access `restricted`, as `gb-the-sun` does, so coverage 
 them as usable.
 
 Free, open GB sources with about 60 or more opinion URLs a year that depth can count
-(sitemaps or a day listing), 2005-2012, after this task (`*` = from sitemap samples, not yet
-measured by depth; `?` = inferred, not seen in the sitemaps read):
+(sitemaps or a day listing), 2005-2012, after this task and its fix round 1:
 
 | Year | Sources | Count |
 |---|---|---|
-| 2005 | spiked, PoliticalBetting*, Slugger?, (ConservativeHome?) | 3 |
-| 2006 | spiked, Guardian (listing), PoliticalBetting*, Slugger?, (ConservativeHome?) | 4 |
+| 2005 | spiked, PoliticalBetting*, Slugger? | 3 |
+| 2006 | spiked, Guardian (listing), PoliticalBetting*, Slugger? | 4 |
 | 2007 | spiked, Guardian, PoliticalBetting*, Slugger*, ConservativeHome* | 5 |
 | 2008 | spiked, Guardian, PoliticalBetting?, Slugger?, ConservativeHome* | 5 |
-| 2009 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Left Foot Forward? | 7 |
-| 2010 | as 2009, plus Bella Caledonia* | 8 |
-| 2011 | as 2010 | 8 |
-| 2012 | as 2010 | 8 |
+| 2009 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList* | 6 |
+| 2010 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
+| 2011 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
+| 2012 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
 
-Sources in brackets are not counted. The 2005 count rests on Slugger, whose 2005 posts were not
-seen (its numbered sitemaps are not in date order); the next depth run settles it.
+`*` = seen in the sitemaps read (not yet measured by depth); `?` = inferred, not seen. The
+Guardian counts from 2006 through its day listing (Task 8a). ConservativeHome is not counted
+for 2005-2006: no post from before 2007 was seen. Left Foot Forward is not counted: its
+2009-2012 posts carry topic sections only, so its section-based opinion rule finds little or
+no opinion there. The 2005 count rests on Slugger, whose 2005 posts were not seen (its
+numbered sitemaps are not in date order); the next depth run settles it.
 
 ## FR
 
