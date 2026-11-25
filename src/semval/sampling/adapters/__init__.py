@@ -17,6 +17,7 @@ from semval.sampling.adapters.slugger import SluggerOToole
 from semval.sampling.adapters.standard import Standard
 from semval.sampling.adapters.tanea import TaNea
 from semval.sampling.adapters.tovima import ToVima
+from semval.sampling.adapters.whitereview import WhiteReview
 from semval.sources import Source
 
 __all__ = [
@@ -53,6 +54,7 @@ CONFIGURED: dict[str, type[GenericAdapter]] = {
         Ekklesia,
         PremierChristianity,
         LittleWhiteLies,
+        WhiteReview,
     )
 }
 

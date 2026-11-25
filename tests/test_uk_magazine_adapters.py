@@ -12,6 +12,7 @@ from semval.sampling.adapters.ekklesia import Ekklesia
 from semval.sampling.adapters.lwlies import LittleWhiteLies
 from semval.sampling.adapters.newhumanist import NewHumanist, article_types
 from semval.sampling.adapters.premier import PremierChristianity, rfc822_date
+from semval.sampling.adapters.whitereview import WhiteReview, body_text
 from semval.sampling.article import NOT_SAMPLED, Genre, ParseError
 from semval.sampling.crawl_config import CrawlConfig, GenreRule
 from semval.sampling.depth import UrlRules
@@ -258,6 +259,71 @@ def test_lwlies_genre_from_the_path() -> None:
     }
     for path, genre in cases.items():
         assert lwlies().parse("https://www.lwlies.com" + path, html).genre == genre, path
+
+
+# -- The White Review (Task 8i) -----------------------------------------------------------------
+
+WR_RULES = rules(
+    (r"^/feature/(books-of-the-year|white-review-anthology|[^/]*prize)", NOT_SAMPLED),
+    (r"^/feature/(interview|[^/]*roundtable)", Genre.INTERVIEW),
+    (r"^/feature/([^/]*-)?editorial", Genre.EDITORIAL),
+    (r"^/feature/", Genre.OPINION),
+)
+
+
+def white_review() -> WhiteReview:
+    config = CrawlConfig(genre_rules=WR_RULES, date_fallbacks=["webpage"])
+    return WhiteReview(source("gb-the-white-review", "https://www.thewhitereview.org/"), config)
+
+
+def test_white_review_is_configured() -> None:
+    assert CONFIGURED["gb-the-white-review"] is WhiteReview
+    assert isinstance(white_review(), GenericAdapter)
+
+
+def test_white_review_interview_keeps_questions_and_answers() -> None:
+    url = "https://www.thewhitereview.org/feature/interview-with-an-invented-writer/"
+    html = page("whitereview_interview.html")
+    art = white_review().parse(url, html)
+    assert art.date == date(2015, 2, 5)  # the WebPage datePublished, not dateModified
+    assert art.genre == Genre.INTERVIEW
+    assert art.title == "Interview with an Invented Writer - The White Review"
+    parts = art.text.split("\n\n")
+    assert parts[0].startswith("Invented introduction paragraph")
+    assert parts[1] == "The invented interviewer asks about invented books number 1?"
+    assert parts[2].endswith("Invented answer number 1.")
+    assert parts[-1].endswith("Invented answer number 5.")
+    assert len(parts) == 11
+    for left_out in ("Issue No. 3", "standfirst", "print-only", "contributor note", "footer", "WR"):
+        assert left_out not in art.text, left_out
+    with pytest.raises(ParseError):  # no WebPage date
+        white_review().parse(url, html.replace('"datePublished"', '"dateX"'))
+
+
+def test_white_review_body_text_without_blocks_is_empty() -> None:
+    assert body_text("<html><body><p>Not in a block.</p></body></html>") == ""
+
+
+def test_white_review_genre_from_the_slug() -> None:
+    html = page("whitereview_interview.html")
+    base = "https://www.thewhitereview.org/feature/"
+    cases = {
+        "interview-with-x/": Genre.INTERVIEW,
+        "on-work-roundtable/": Genre.INTERVIEW,
+        "roundtable-on-meat/": Genre.INTERVIEW,
+        "editorial-issue-33/": Genre.EDITORIAL,
+        "the-white-review-no-10-editorial/": Genre.EDITORIAL,
+        "editorial/": Genre.EDITORIAL,
+        "books-of-the-year-2021/": NOT_SAMPLED,
+        "white-review-short-story-prize-2017-shortlist/": NOT_SAMPLED,
+        "the-2014-white-review-short-story-prize-announced/": NOT_SAMPLED,
+        "an-invented-essay/": Genre.OPINION,
+    }
+    for slug, genre in cases.items():
+        assert white_review().parse(base + slug, html).genre == genre, slug
+    assert white_review().parse("https://www.thewhitereview.org/fiction/x/", html).genre == (
+        NOT_SAMPLED
+    )
 
 
 # -- Registry rows ----------------------------------------------------------------------------
