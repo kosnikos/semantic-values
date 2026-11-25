@@ -125,10 +125,24 @@ def _leaf_blocks(container: Tag | None) -> str:
     return text
 
 
+def _own_category(page: BeautifulSoup) -> Tag | None:
+    """The article's own category link: in the ``dd`` after the ``dt`` "Στην κατηγορία" (not
+    a category menu elsewhere on the page), or None."""
+    for dt in page.find_all("dt"):
+        if greek_key(dt.get_text(" ")) != "ΣΤΗΝ ΚΑΤΗΓΟΡΙΑ":
+            continue
+        dd = dt.find_next_sibling(["dd", "dt"])
+        if dd is None or dd.name != "dd":
+            return None
+        link = dd.select_one('a[href*="news.el.categories"]')
+        return link if isinstance(link, Tag) else None
+    return None
+
+
 def parse_new(url: str, html: str) -> ParsedArticle:
     """A page of the 2009-2014 site (``/?i=news.el.article&id=...``)."""
     page = soup(html)
-    category = page.select_one('a[href*="news.el.categories"]')
+    category = _own_category(page)
     return ParsedArticle(
         title=text_of(page, "h2.page-title") or "",
         date=greek_date(text_of(page, ".source-container small")),

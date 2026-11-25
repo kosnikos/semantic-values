@@ -426,3 +426,41 @@ def test_registry_rules_for_old_greek_url_shapes() -> None:
         assert not rules.classify(url)[0], url
     regex = re.compile(enet.crawl.url_date_regex)
     assert _path_date(enet.crawl.rule_target(OLD_ENET), regex) == date(2008, 7, 19)
+
+
+def test_old_shapes_with_or_without_www_and_port() -> None:
+    tovima_adapter, tanea_adapter = ADAPTERS["gr-tovima-website"], ADAPTERS["gr-tanea-website"]
+    tv, tn = page("tovima_old_article.html"), page("tanea_old_article.html")
+    for host in ("tovima.gr", "tovima.gr:80", "www.tovima.gr:80", "tovima.dolnet.gr:80"):
+        url = OLD_TOVIMA.replace("www.tovima.gr", host)
+        assert tovima_adapter.parse(url, tv).genre == Genre.OPINION, url
+    for host in ("tanea.gr", "tanea.gr:80", "www.tanea.gr:80"):
+        url = OLD_TANEA.replace("www.tanea.gr", host)
+        assert tanea.genre_of(url) == Genre.OPINION, url
+        assert tanea_adapter.parse(url, tn).date == date(2010, 2, 6), url
+    # new-site URLs as archives give them (http, no www) keep their section genre too
+    assert tovima.genre_of("http://tovima.gr/print/opinions/x/") == Genre.OPINION
+    assert tanea.genre_of("http://tanea.gr:80/2010/02/06/opinions/x/") == Genre.OPINION
+
+
+def test_tanea_old_genre_agrees_with_the_registry_rules_on_escaped_ampersands() -> None:
+    rules = UrlRules({s.id: s for s in load_sources(REGISTRY)}["gr-tanea-website"].crawl)
+    for url in (
+        OLD_TANEA.replace("&", "&amp;"),
+        "http://www.tanea.gr/default.asp?pid=2&amp;ct=13&amp;artId=7",
+    ):
+        assert tanea.genre_of(url) == Genre.OPINION, url
+        assert rules.classify(url) == (True, True), url
+    for url in ("http://www.tanea.gr/default.asp?pid=2&amp;ct=2&amp;artid=7",
+                "http://www.tanea.gr/default.asp?pid=96&amp;ct=13&amp;artid=7"):  # fmt: skip
+        assert tanea.genre_of(url) == NOT_SAMPLED, url
+        assert rules.classify(url)[0] is False, url
+
+
+def test_eleftherotypia_new_site_category_is_the_articles_own() -> None:
+    adapter = ADAPTERS["gr-eleftherotypia"]
+    html = page("eleftherotypia_new_article.html")
+    assert html.index("c=epistoles") < html.index("Στην κατηγορία")  # a menu comes first
+    assert adapter.parse(NEW_ENET, html).genre == Genre.OPINION  # not the menu's "Επιστολές"
+    no_label = html.replace("Στην κατηγορία", "Σχετικά")
+    assert adapter.parse(NEW_ENET, no_label).genre == NOT_SAMPLED  # never the first menu link

@@ -32,11 +32,13 @@ from semval.sampling.parsing import (
 BASE = "https://www.tanea.gr"
 LISTING = f"{BASE}/category/opinions/"
 N_PAGES = 8
-_SECTION = re.compile(r"^https://www\.tanea\.gr/(?:print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/")
+_SECTION = re.compile(
+    r"^https?://(?:www\.)?tanea\.gr(?::\d+)?/(?:print/)?\d{4}/\d{2}/\d{2}/(opinions|stiles)/"
+)
 _GENRES = {"opinions": Genre.OPINION, "stiles": Genre.COLUMNS}
 # The old site's article views (pid 2: article, 10: section article) on /default.asp.
-_OLD_ARTICLE = re.compile(r"^https?://www\.tanea\.gr(?::\d+)?/default\.asp\?", re.IGNORECASE)
-_OLD_PARAM = re.compile(r"(?:^|&)(pid|ct|artid)=(\d+)", re.IGNORECASE)
+_OLD_ARTICLE = re.compile(r"^https?://(?:www\.)?tanea\.gr(?::\d+)?/default\.asp\?", re.IGNORECASE)
+_OLD_PARAM = re.compile(r"\b(pid|ct|artid)=(\d+)", re.IGNORECASE)
 _OLD_VIEWS = frozenset({"2", "10"})
 _OLD_GENRES = {"13": Genre.OPINION}  # ct=13: "Γνώμες"
 # the byline paragraph the old text starts with ("Του Ονόματος Επωνύμου")
@@ -49,7 +51,8 @@ def genre_of(url: str) -> Genre | NotSampled:
     if m:
         return _GENRES[m.group(1)]
     if _OLD_ARTICLE.match(url):
-        params = {k.lower(): v for k, v in _OLD_PARAM.findall(url.split("?", 1)[1])}
+        query = url.split("?", 1)[1].replace("&amp;", "&")  # as the registry's \b rules
+        params = {k.lower(): v for k, v in _OLD_PARAM.findall(query)}
         if params.get("pid") in _OLD_VIEWS and "artid" in params:
             return _OLD_GENRES.get(params.get("ct", ""), NOT_SAMPLED)
     return NOT_SAMPLED

@@ -80,6 +80,9 @@ class ArchiveUnavailable(Exception):
         self.detail = detail  # why, in a few words (for the report)
 
 
+_KEY = re.compile(r"[\x21-\x7e]+")  # printable ASCII, no space: safe in a header
+
+
 class ArchiveAuth:
     """The owner's Internet Archive keys, sent only on Wayback CDX queries (a ``RequestAuth``).
 
@@ -91,6 +94,9 @@ class ArchiveAuth:
     def __init__(self, access: str, secret: str) -> None:
         if not access or not secret:
             raise ValueError("both Internet Archive keys are needed")
+        if not (_KEY.fullmatch(access) and _KEY.fullmatch(secret)):
+            # never echo the value: a CR/LF in a header would make http.client print it
+            raise ValueError("Internet Archive keys must not hold whitespace or control characters")
         self._access = access
         self._secret = secret
 
@@ -223,18 +229,33 @@ def snapshot_url(timestamp: str, original: str) -> str:
 
 # A capture that is not the article: the site's error page, a parked or for-sale domain, or a
 # cookie wall in front of the text. Matched on the page title (errors) or its visible text.
-_ERROR_TITLE = re.compile(
-    r"^\W*(?:error\W*)?(?:404|410|500|502|503)\b|(?:page|file|document) not found|"
-    r"^\W*not found\W*$|service unavailable|internal server error|"
-    r"(?:η )?σελίδα δεν βρέθηκε|σφάλμα 404",
+# A rejected capture is never retried, so only unmistakable forms count: a title part (split at
+# " | ", " - ", ": ") that is wholly an error ("404 Not Found", "Error 500", "Σφάλμα 404",
+# "Η σελίδα δεν βρέθηκε"), never a title that merely starts with a number.
+_CODE = r"(?:40[0134]|410|50[0234])"
+_ERROR_PART = re.compile(
+    rf"(?:(?:http )?error\s*)?{_CODE}\s*(?:error|not found|forbidden|gone|bad request|"
+    r"internal server error|bad gateway|service unavailable|gateway time-?out)|"
+    rf"(?:error|σφάλμα)\s*{_CODE}|(?:page|file|document) not found|not found|"
+    r"service unavailable|internal server error|(?:η )?σελίδα δεν βρέθηκε|"
+    r"(?:η )?σελίδα δεν υπάρχει",
     re.IGNORECASE,
 )
+_TITLE_PARTS = re.compile(r"\s+[|\-–—:]\s+|\s*\|\s*")
 _PARKED = re.compile(
     r"this domain (?:name )?(?:is|may be) for sale|buy this domain|domain is parked|"
     r"parked (?:free|domain)|sedoparking|parkingcrew|hugedomains|domain parking",
     re.IGNORECASE,
 )
-_COOKIE_WALL = re.compile(r"cookie|consent|συγκατάθεση|συναίνεση", re.IGNORECASE)
+# the wording of a consent banner, not a mere mention of cookies or consent
+_COOKIE_WALL = re.compile(
+    r"accept (?:all )?cookies|we use cookies|this (?:web)?site uses cookies|"
+    r"cookie (?:settings|preferences|consent)|manage (?:your )?(?:cookie|consent|privacy) "
+    r"(?:settings|preferences|choices)|consent to (?:the use of )?cookies|"
+    r"αποδοχή (?:όλων|cookies)|αποδέχομαι (?:όλα|τα cookies)|χρησιμοποιούμε cookies|"
+    r"χρησιμοποιεί cookies",
+    re.IGNORECASE,
+)
 COOKIE_WALL_MAX_CHARS = 1500  # a cookie notice with this little text around it is a wall
 
 
@@ -247,7 +268,7 @@ def unusable_capture(html: str) -> str | None:
         el.decompose()
     title = page.title.get_text(" ", strip=True) if page.title else ""
     text = " ".join(page.get_text(" ").split())
-    if title and _ERROR_TITLE.search(title):
+    if title and any(_ERROR_PART.fullmatch(part.strip()) for part in _TITLE_PARTS.split(title)):
         return "error page"
     if _PARKED.search(title) or _PARKED.search(text):
         return "parked domain"

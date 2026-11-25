@@ -32,7 +32,9 @@ from semval.sampling.parsing import (
 BASE = "https://www.tovima.gr"
 LISTING = f"{BASE}/category/opinions/"
 N_PAGES = 8
-_SECTION = re.compile(r"^https://www\.tovima\.gr/(?:\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/")
+_SECTION = re.compile(
+    r"^https?://(?:www\.)?tovima\.gr(?::\d+)?/(?:\d{4}/\d{2}/\d{2}/|print/)(opinions|stiles)/"
+)
 _GENRES = {"opinions": Genre.OPINION, "stiles": Genre.COLUMNS}
 _DROP = ".whsk_parent__div, .google-preferred-source, script, style"
 # The pre-relaunch archive was bulk-imported on these days: its URLs and pages carry the
@@ -41,7 +43,7 @@ IMPORT_DAYS = frozenset({date(2008, 11, 24), date(2008, 11, 25)})
 _IMPORT_PATH = re.compile(r"/2008/11/2[45]/")
 # The pre-2008 print-edition article view, on www.tovima.gr or tovima.dolnet.gr.
 _OLD_ARTICLE = re.compile(
-    r"^https?://(?:www\.tovima\.gr|tovima\.dolnet\.gr)(?::\d+)?/print_article\.php\?"
+    r"^https?://(?:(?:www\.)?tovima\.gr|tovima\.dolnet\.gr)(?::\d+)?/print_article\.php\?"
 )
 # The old pages' sections (the <title> after "Το ΒΗΜΑ onLine - "), by greek_key.
 _OLD_SECTIONS = {"ΓΝΩΜΕΣ": Genre.OPINION, "ΚΥΡΙΟ ΑΡΘΡΟ": Genre.EDITORIAL}

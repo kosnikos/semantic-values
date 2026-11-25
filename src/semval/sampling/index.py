@@ -647,6 +647,15 @@ class IndexedFetcher:
         try:
             lookup = self._archive.get(wayback_lookup_url(url))
             if lookup.outcome is not FetchOutcome.OK or lookup.html is None:
+                if lookup.outcome is FetchOutcome.HTTP_ERROR and lookup.status in (401, 403):
+                    # the CDX API wants the owner's keys: no answer about this URL, so the
+                    # attempt stays due (not counted) and nothing more is asked this run
+                    log.warning("archive lookup refused (HTTP %s): authorization required; "
+                                "archive stopped for this run", lookup.status)  # fmt: skip
+                    self._archive.stopped = "error"
+                    self._archive.reason = "authorization required"
+                    self.index.note_archive_try(row.canonical, tried=False)
+                    return live
                 if lookup.status not in (404, 410):  # robots, challenge, another error
                     log.info("archive lookup for %s: %s %s", url, lookup.outcome, lookup.status)
                     self.index.note_archive_try(row.canonical, tried=True)

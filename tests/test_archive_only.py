@@ -208,6 +208,16 @@ def test_unusable_captures() -> None:
     wall = "We use cookies. Please accept to continue."
     assert unusable_capture(page.format("Ένα άρθρο", wall)) == "cookie wall"
     assert unusable_capture(page.format("Ένα άρθρο", wall + long_text)) is None
+    # real articles that only look alike are kept (a rejection is permanent)
+    for title in ("500 λόγοι να μείνουμε", "404 ημέρες στη φυλακή", "Error of judgment",
+                  "Σφάλμα του κράτους | Η εφημερίδα", "Η σελίδα που δεν διαβάστηκε"):  # fmt: skip
+        assert unusable_capture(page.format(title, long_text)) is None, title
+    for title in ("404 Not Found", "Error 500 | Site", "Site - 503 Service Unavailable",
+                  "Σφάλμα 404", "500 Internal Server Error"):  # fmt: skip
+        assert unusable_capture(page.format(title, long_text)) == "error page", title
+    letter = "Κύριε διευθυντά, χωρίς τη συναίνεση των πολιτών και με cookie στο χέρι, consent."
+    assert unusable_capture(page.format("Επιστολή", letter)) is None
+    assert unusable_capture(page.format("x", "Accept all cookies to read on.")) == "cookie wall"
 
 
 # -- depth ------------------------------------------------------------------------------------
@@ -313,3 +323,36 @@ def test_depth_samples_old_url_shapes_from_the_archive_when_the_site_lost_them(
     assert (bucket.sampled, bucket.sampled_opinion) == (4, 2)
     assert all(transport.pages().count(u) == 1 for u in urls)  # asked live once: 404
     assert all(r.archived for r in rows)
+
+
+def test_a_refused_lookup_never_uses_up_the_archive_tries(tmp_path: Path) -> None:
+    urls = [f"http://www.gone.test/?i=article&id={n}" for n in (1, 2)]
+    keyed = {"on": False}
+    healthy = archive_site({}, {u: Response(200, ARTICLE.format("Λέξη " * 300)) for u in urls})
+
+    def handler(url: str) -> Response:
+        if is_wayback_cdx(url) and not keyed["on"]:
+            return Response(403, "This type of CDX query requires authorization")
+        return healthy(url)
+
+    transport = Router(handler)
+    src = gone_source()
+
+    def run() -> list[tuple[FetchStatus, bool, int | None]]:
+        with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+            indexed = IndexedFetcher(fetcher(tmp_path, transport), index, archive_sources=[src])
+            out = []
+            for url in urls:
+                index.add(url, src.id, WB)
+                indexed.get_or_archived(url)
+                row = index.row(canonical_url(url))
+                out.append((row.status, row.archived, row.archive_tries))
+            return out
+
+    for _ in range(4):  # more keyless runs than MAX_ARCHIVE_TRIES
+        before = len([u for u in transport.pages() if is_wayback_cdx(u)])
+        assert run() == [(FetchStatus.GONE, False, 0)] * 2  # still due, nothing counted
+        after = len([u for u in transport.pages() if is_wayback_cdx(u)])
+        assert after - before == 1  # the first refusal stops the archive for the run
+    keyed["on"] = True
+    assert run() == [(FetchStatus.OK, True, 0)] * 2

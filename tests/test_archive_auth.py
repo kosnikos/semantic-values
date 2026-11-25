@@ -135,3 +135,13 @@ def test_cli_says_only_whether_keys_were_found(monkeypatch, caplog) -> None:
     assert isinstance(auth, ArchiveAuth)
     assert "authenticated" in caplog.text
     assert SECRET not in caplog.text and ACCESS not in caplog.text
+
+
+def test_malformed_keys_are_refused_without_echoing_them() -> None:
+    for access, secret in ((ACCESS, "abc\r\nX-Evil: 1"), ("acc ess", SECRET), (ACCESS, "a\tb"),
+                           (ACCESS, "sécret")):  # fmt: skip
+        with pytest.raises(ValueError) as err:
+            ArchiveAuth(access, secret)
+        assert secret not in str(err.value) and access not in str(err.value)
+    with pytest.raises(ValueError):
+        ArchiveAuth.from_env({"IA_S3_ACCESS": ACCESS, "IA_S3_SECRET": "x\ny"})
