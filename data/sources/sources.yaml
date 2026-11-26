@@ -5092,12 +5092,12 @@
   source_type: newspaper_archive
   url: https://www.in.gr/apopsi/
   access: free
-  year_start: 2026
+  year_start: 2005
   year_start_basis: observed
   year_end: null
   year_end_basis: observed
   languages: [el]
-  genres: [opinion, news]
+  genres: [opinion, interview, news]
   access_method: scrape
   licence: in.gr Όροι Χρήσης (Alter Ego Media; strictly personal use; single personal copy allowed)
   tdm_opt_out: "no"
@@ -5105,13 +5105,18 @@
   llm_api_allowed: "unknown"
   per_text_publish_allowed: "no"
   text_quality: born_digital
-  volume_estimate: unknown
-  verified_on: 2026-11-24
+  volume_estimate: "/apopsi/ listing: about 724 pages of 25 (opinion and editorials, 2005-2026); /interviews/: about 110 pages (2013-2026)"
+  verified_on: 2026-11-26
   evidence_urls:
     - https://www.in.gr/oroi-xrisis/
     - https://www.in.gr/robots.txt
     - https://www.in.gr/wp-content/uploads/json/sitemap-news.xml
     - https://www.in.gr/sitemap_index.xml
+    - https://www.in.gr/sitemaps/category-sitemap.xml
+    - https://www.in.gr/apopsi/
+    - https://www.in.gr/apopsi/page/720/
+    - https://www.in.gr/interviews/
+    - https://www.in.gr/2005/06/02/apopsi/to-fthinopwro-tha-anapsoyn-ta-kokkina-fwtakia-sta-sokakia-toy-diadiktyoy/
   notes: >-
     Alter Ego Media portal (same group as To Vima / Ta Nea). Terms: "Το σύνολο του
     περιεχομένου ... διατίθεται στους επισκέπτες αυστηρά για προσωπική χρήση"; no copying
@@ -5119,11 +5124,33 @@
     robots.txt: no AI blocks, no Crawl-delay; no tdmrep.json (404). Opinion is linked as
     /apopsi/ and /YYYY/MM/DD/editorial/slug/. Discovery is the problem: sitemap_index.xml
     (named in robots.txt) is 404, and the news sitemap lists URLs on the CMS host
-    wp.mgmt.in.gr, none of them opinion (0/100). Open, no crawl config: needs hand-written
-    adapter (section listings, or reuse the To Vima adapter pattern). year_start 2026 =
-    oldest page seen.
+    wp.mgmt.in.gr, none of them opinion (0/100).
     Task 8c follow-up (2026-11-25): not re-probed; no usable sitemap (index 404, news
     sitemap on the CMS host), so no route to 2005-2012.
+    Task 8k (2026-11-26): hand-written adapter (InGr) reads two section listings, page n at
+    /page/n/ (robots allows both; a page past the end is 404). /apopsi/ lists opinion
+    (/YYYY/MM/DD/apopsi/, JSON-LD articleSection "Opinion") and editorials
+    (/YYYY/MM/DD/editorial/, "Editorial"), 25 per page: page 200 is 2022-05, 400 2020-07,
+    600 2018-08, 700 2010-01..06, 720 2005-04..06; 750 and 800 are 404. year_start 2005 =
+    oldest listed page (observed); the page's own datePublished matches its URL date (no bulk
+    import date seen). /interviews/ lists /YYYY/MM/DD/interviews/ pages (articleSection
+    "Interviews"), page 100 is 2014-03..06, 112 is 404; since about mid-2026 it also lists
+    interviews filed under news sections (/life/culture-live/), which the URL cannot tell
+    from news, so they are not sampled. Rough opinion volume per year from the page dates:
+    about 650 (2025-26), 1,100 (2022-24), 2,700 (2018-21), about 300 a year on average
+    2010-17 (100 pages for 2010-01..2018-08; spread unknown) and about 100 a year 2005-09. Page check 3/3 (2005, 2020, 2026) and one 2014 interview, all
+    isAccessibleForFree true. Pre-2013 in.gr URL shapes were not looked for (left to the
+    archive pass); the old pieces the listing holds sit under the new dated paths, so no
+    archive_prefixes.
+  crawl:
+    include: ['^/\d{4}/\d{2}/\d{2}/(apopsi|editorial|interviews)/']
+    genre_rules:
+      - {pattern: '^/\d{4}/\d{2}/\d{2}/editorial/', genre: editorial}
+      - {pattern: '^/\d{4}/\d{2}/\d{2}/apopsi/', genre: opinion}
+      - {pattern: '^/\d{4}/\d{2}/\d{2}/interviews/', genre: interview}
+    url_date_regex: '^/(?P<year>(?:19|20)\d\d)/(?P<month>\d\d)/(?P<day>\d\d)/'
+    language: el
+    min_delay_s: 5
 
 - id: gr-protothema
   name: Proto Thema (protothema.gr)

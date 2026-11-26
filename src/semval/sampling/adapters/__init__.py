@@ -7,6 +7,7 @@ from semval.sampling.adapters.ekklesia import Ekklesia
 from semval.sampling.adapters.eleftherotypia import Eleftherotypia
 from semval.sampling.adapters.generic import GenericAdapter, apply_politeness
 from semval.sampling.adapters.guardian import Guardian
+from semval.sampling.adapters.ingr import InGr
 from semval.sampling.adapters.lifo import LiFO
 from semval.sampling.adapters.lwlies import LittleWhiteLies
 from semval.sampling.adapters.newhumanist import NewHumanist
@@ -55,6 +56,7 @@ CONFIGURED: dict[str, type[GenericAdapter]] = {
         PremierChristianity,
         LittleWhiteLies,
         WhiteReview,
+        InGr,
     )
 }
 
