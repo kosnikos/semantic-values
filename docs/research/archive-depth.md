@@ -1,6 +1,6 @@
 # Archive depth
 
-Opinion-type article URLs per year, found by discovery method(s) sitemap, listing, paged, from 2005-01-01 to 2026-11-25. Generated 2026-11-25 by `semval depth`; the counts are in `data/depth/2026-11-25-sitemap+listing+paged.json`, and `semval depth --report-only data/depth/2026-11-25-sitemap+listing+paged.json` regenerates this page from them.
+Opinion-type article URLs per year, found by discovery method(s) sitemap, listing, paged, from 2005-01-01 to 2026-11-26. Generated 2026-11-26 by `semval depth`; the counts are in `data/depth/2026-11-26-sitemap+listing+paged.json`, and `semval depth --report-only data/depth/2026-11-26-sitemap+listing+paged.json` regenerates this page from them.
 
 How to read the numbers:
 
@@ -24,29 +24,29 @@ How to read the numbers:
 
 | Year | GR opinion | GR opinion (free access) | GR all URLs | GB opinion | GB opinion (free access) | GB all URLs |
 |---|---|---|---|---|---|---|
-| 2005 | ~5,254 | ~5,254 | ~55,309 | ~8,692 | ~7,582 | ~118,047 |
-| 2006 | ~5,779 | ~5,779 | ~67,731 | ~15,304 | ~14,498 | ~142,882 |
-| 2007 | ~5,724 | ~5,724 | ~83,473 | ~17,482 | ~17,087 | ~144,616 |
-| 2008 | ~6,607 | ~6,607 | ~116,279 | ~18,800 | ~18,022 | ~171,368 |
-| 2009 | ~10,708 | ~10,708 | ~162,304 | ~20,074 | ~19,177 | ~183,982 |
-| 2010 | ~11,080 | ~11,080 | ~184,721 | ~20,080 | ~19,076 | ~192,449 |
-| 2011 | ~19,601 | ~19,601 | ~190,159 | ~19,538 | ~18,428 | ~228,366 |
-| 2012 | ~25,913 | ~25,913 | ~199,379 | ~20,151 | ~19,068 | ~303,355 |
-| 2013 | ~39,393 | ~39,393 | ~255,776 | ~22,147 | ~21,326 | ~252,075 |
-| 2014 | ~13,733 | ~13,733 | ~226,484 | ~26,891 | ~26,374 | ~231,962 |
-| 2015 | ~21,362 | ~21,362 | ~304,405 | ~25,296 | ~24,870 | ~253,620 |
-| 2016 | ~30,131 | ~30,131 | ~383,199 | ~25,296 | ~24,177 | ~272,485 |
-| 2017 | ~25,296 | ~25,296 | ~423,595 | ~25,599 | ~23,181 | ~424,948 |
-| 2018 | ~40,365 | ~40,365 | ~440,303 | ~22,799 | ~19,733 | ~435,612 |
-| 2019 | ~36,240 | ~36,240 | ~467,801 | ~23,165 | ~20,455 | ~442,839 |
-| 2020 | ~35,824 | ~35,824 | ~457,148 | ~25,682 | ~22,361 | ~472,905 |
-| 2021 | ~37,629 | ~37,629 | ~494,418 | ~24,002 | ~20,377 | ~545,163 |
-| 2022 | ~23,361 | ~23,361 | ~462,266 | ~25,919 | ~21,591 | ~614,234 |
-| 2023 | ~20,760 | ~20,760 | ~440,484 | ~23,344 | ~18,936 | ~528,583 |
-| 2024 | ~24,291 | ~24,291 | ~398,747 | ~21,980 | ~17,692 | ~492,750 |
-| 2025 | ~27,320 | ~27,320 | ~469,119 | ~21,731 | ~17,103 | ~484,702 |
-| 2026 | ~29,020 | ~29,020 | ~493,006 | ~18,069 | ~14,130 | ~405,826 |
-| undated | ~1,356 | ~1,356 | 17,681 | ~230 | ~230 | 78,417 |
+| 2005 | ~5,329 | ~5,329 | ~55,384 | ~8,749 | ~7,582 | ~156,830 |
+| 2006 | ~5,834 | ~5,834 | ~67,786 | ~15,413 | ~14,498 | ~208,146 |
+| 2007 | ~5,853 | ~5,853 | ~83,602 | ~17,649 | ~17,087 | ~251,116 |
+| 2008 | ~6,765 | ~6,765 | ~116,437 | ~19,181 | ~18,022 | ~261,434 |
+| 2009 | ~10,848 | ~10,848 | ~162,444 | ~21,658 | ~19,177 | ~261,097 |
+| 2010 | ~11,274 | ~11,274 | ~184,915 | ~22,512 | ~19,076 | ~284,948 |
+| 2011 | ~19,939 | ~19,939 | ~190,497 | ~21,229 | ~18,428 | ~322,942 |
+| 2012 | ~26,177 | ~26,177 | ~199,643 | ~20,629 | ~19,068 | ~359,066 |
+| 2013 | ~39,540 | ~39,540 | ~255,923 | ~22,226 | ~21,326 | ~312,899 |
+| 2014 | ~13,929 | ~13,929 | ~226,680 | ~26,963 | ~26,374 | ~321,536 |
+| 2015 | ~21,618 | ~21,618 | ~304,661 | ~25,313 | ~24,870 | ~389,269 |
+| 2016 | ~30,464 | ~30,464 | ~383,532 | ~25,315 | ~24,177 | ~406,710 |
+| 2017 | ~25,440 | ~25,440 | ~423,739 | ~25,600 | ~23,181 | ~542,159 |
+| 2018 | ~43,343 | ~43,343 | ~443,320 | ~22,803 | ~19,733 | ~540,361 |
+| 2019 | ~38,746 | ~38,746 | ~470,330 | ~23,167 | ~20,455 | ~551,999 |
+| 2020 | ~38,805 | ~38,805 | ~460,244 | ~25,682 | ~22,361 | ~581,690 |
+| 2021 | ~40,486 | ~40,486 | ~497,432 | ~24,011 | ~20,377 | ~663,747 |
+| 2022 | ~25,956 | ~25,956 | ~464,988 | ~25,920 | ~21,591 | ~750,452 |
+| 2023 | ~22,470 | ~22,470 | ~442,394 | ~23,353 | ~18,936 | ~671,598 |
+| 2024 | ~24,942 | ~24,942 | ~399,525 | ~21,993 | ~17,692 | ~654,287 |
+| 2025 | ~27,804 | ~27,804 | ~469,717 | ~21,779 | ~17,103 | ~630,188 |
+| 2026 | ~29,673 | ~29,673 | ~493,915 | ~18,188 | ~14,182 | ~511,805 |
+| undated | ~1,356 | ~1,356 | 19,416 | ~230 | ~230 | 78,417 |
 
 ## Method comparison
 
@@ -54,29 +54,29 @@ Opinion URLs by the methods that found them, all open and partial-paywall source
 
 | Year | GR site index only | GR archive only | GR both | GR total | GR archive gain | GB site index only | GB archive only | GB both | GB total | GB archive gain |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2005 | ~5,254 | ~0 | ~0 | ~5,254 | not measured | ~8,692 | ~0 | ~0 | ~8,692 | not measured |
-| 2006 | ~5,779 | ~0 | ~0 | ~5,779 | not measured | ~15,304 | ~0 | ~0 | ~15,304 | not measured |
-| 2007 | ~5,724 | ~0 | ~0 | ~5,724 | not measured | ~17,482 | ~0 | ~0 | ~17,482 | not measured |
-| 2008 | ~6,607 | ~0 | ~0 | ~6,607 | not measured | ~18,800 | ~0 | ~0 | ~18,800 | not measured |
-| 2009 | ~10,708 | ~0 | ~0 | ~10,708 | not measured | ~20,074 | ~0 | ~0 | ~20,074 | not measured |
-| 2010 | ~11,080 | ~0 | ~0 | ~11,080 | not measured | ~20,080 | ~0 | ~0 | ~20,080 | not measured |
-| 2011 | ~19,601 | ~0 | ~0 | ~19,601 | not measured | ~19,538 | ~0 | ~0 | ~19,538 | not measured |
-| 2012 | ~25,913 | ~0 | ~0 | ~25,913 | not measured | ~20,151 | ~0 | ~0 | ~20,151 | not measured |
-| 2013 | ~39,393 | ~0 | ~0 | ~39,393 | not measured | ~22,147 | ~0 | ~0 | ~22,147 | not measured |
-| 2014 | ~13,733 | ~0 | ~0 | ~13,733 | not measured | ~26,891 | ~0 | ~0 | ~26,891 | not measured |
-| 2015 | ~21,362 | ~0 | ~0 | ~21,362 | not measured | ~25,296 | ~0 | ~0 | ~25,296 | not measured |
-| 2016 | ~30,131 | ~0 | ~0 | ~30,131 | not measured | ~25,296 | ~0 | ~0 | ~25,296 | not measured |
-| 2017 | ~25,296 | ~0 | ~0 | ~25,296 | not measured | ~25,599 | ~0 | ~0 | ~25,599 | not measured |
-| 2018 | ~40,365 | ~0 | ~0 | ~40,365 | not measured | ~22,799 | ~0 | ~0 | ~22,799 | not measured |
-| 2019 | ~36,240 | ~0 | ~0 | ~36,240 | not measured | ~23,165 | ~0 | ~0 | ~23,165 | not measured |
-| 2020 | ~35,824 | ~0 | ~0 | ~35,824 | not measured | ~25,682 | ~0 | ~0 | ~25,682 | not measured |
-| 2021 | ~37,629 | ~0 | ~0 | ~37,629 | not measured | ~24,002 | ~0 | ~0 | ~24,002 | not measured |
-| 2022 | ~23,361 | ~0 | ~0 | ~23,361 | not measured | ~25,919 | ~0 | ~0 | ~25,919 | not measured |
-| 2023 | ~20,760 | ~0 | ~0 | ~20,760 | not measured | ~23,344 | ~0 | ~0 | ~23,344 | not measured |
-| 2024 | ~24,291 | ~0 | ~0 | ~24,291 | not measured | ~21,980 | ~0 | ~0 | ~21,980 | not measured |
-| 2025 | ~27,320 | ~0 | ~0 | ~27,320 | not measured | ~21,731 | ~0 | ~0 | ~21,731 | not measured |
-| 2026 | ~29,020 | ~0 | ~0 | ~29,020 | not measured | ~18,069 | ~0 | ~0 | ~18,069 | not measured |
-| all years | ~495,391 | ~0 | ~0 | ~495,391 | not measured | ~472,041 | ~0 | ~0 | ~472,041 | not measured |
+| 2005 | ~5,329 | ~0 | ~0 | ~5,329 | not measured | ~8,749 | ~0 | ~0 | ~8,749 | not measured |
+| 2006 | ~5,834 | ~0 | ~0 | ~5,834 | not measured | ~15,413 | ~0 | ~0 | ~15,413 | not measured |
+| 2007 | ~5,853 | ~0 | ~0 | ~5,853 | not measured | ~17,649 | ~0 | ~0 | ~17,649 | not measured |
+| 2008 | ~6,765 | ~0 | ~0 | ~6,765 | not measured | ~19,181 | ~0 | ~0 | ~19,181 | not measured |
+| 2009 | ~10,848 | ~0 | ~0 | ~10,848 | not measured | ~21,658 | ~0 | ~0 | ~21,658 | not measured |
+| 2010 | ~11,274 | ~0 | ~0 | ~11,274 | not measured | ~22,512 | ~0 | ~0 | ~22,512 | not measured |
+| 2011 | ~19,939 | ~0 | ~0 | ~19,939 | not measured | ~21,229 | ~0 | ~0 | ~21,229 | not measured |
+| 2012 | ~26,177 | ~0 | ~0 | ~26,177 | not measured | ~20,629 | ~0 | ~0 | ~20,629 | not measured |
+| 2013 | ~39,540 | ~0 | ~0 | ~39,540 | not measured | ~22,226 | ~0 | ~0 | ~22,226 | not measured |
+| 2014 | ~13,929 | ~0 | ~0 | ~13,929 | not measured | ~26,963 | ~0 | ~0 | ~26,963 | not measured |
+| 2015 | ~21,618 | ~0 | ~0 | ~21,618 | not measured | ~25,313 | ~0 | ~0 | ~25,313 | not measured |
+| 2016 | ~30,464 | ~0 | ~0 | ~30,464 | not measured | ~25,315 | ~0 | ~0 | ~25,315 | not measured |
+| 2017 | ~25,440 | ~0 | ~0 | ~25,440 | not measured | ~25,600 | ~0 | ~0 | ~25,600 | not measured |
+| 2018 | ~43,343 | ~0 | ~0 | ~43,343 | not measured | ~22,803 | ~0 | ~0 | ~22,803 | not measured |
+| 2019 | ~38,746 | ~0 | ~0 | ~38,746 | not measured | ~23,167 | ~0 | ~0 | ~23,167 | not measured |
+| 2020 | ~38,805 | ~0 | ~0 | ~38,805 | not measured | ~25,682 | ~0 | ~0 | ~25,682 | not measured |
+| 2021 | ~40,486 | ~0 | ~0 | ~40,486 | not measured | ~24,011 | ~0 | ~0 | ~24,011 | not measured |
+| 2022 | ~25,956 | ~0 | ~0 | ~25,956 | not measured | ~25,920 | ~0 | ~0 | ~25,920 | not measured |
+| 2023 | ~22,470 | ~0 | ~0 | ~22,470 | not measured | ~23,353 | ~0 | ~0 | ~23,353 | not measured |
+| 2024 | ~24,942 | ~0 | ~0 | ~24,942 | not measured | ~21,993 | ~0 | ~0 | ~21,993 | not measured |
+| 2025 | ~27,804 | ~0 | ~0 | ~27,804 | not measured | ~21,779 | ~0 | ~0 | ~21,779 | not measured |
+| 2026 | ~29,673 | ~0 | ~0 | ~29,673 | not measured | ~18,188 | ~0 | ~0 | ~18,188 | not measured |
+| all years | ~515,235 | ~0 | ~0 | ~515,235 | not measured | ~479,333 | ~0 | ~0 | ~479,333 | not measured |
 
 No archive method ran, so the archive gain is not measured.
 
@@ -88,12 +88,13 @@ No country-year is thin: each is expected to give 50 or more.
 
 | Source | Country | Access | Adapter | Status | Sitemaps read | Opinion URLs | All URLs | Listing | Paged listing | Expected loss |
 |---|---|---|---|---|---|---|---|---|---|---|
-| [gb-guardian-website](#gb-guardian-website) | GB | free | hand-written | ok | 2 | ~148,654 | ~149,102 | ok 9,793 URLs (528 days) | n/a | 46% |
+| [gb-guardian-website](#gb-guardian-website) | GB | free | hand-written | ok | 2 | ~148,706 | ~149,154 | ok 9,796 URLs (528 days) | n/a | 46% |
 | [gb-independent](#gb-independent) | GB | partial_paywall (**partial paywall**) | generic | ok | 606 | ~12,660 | ~2,028,186 | n/a | n/a | 15% (country median) |
 | [gb-inews](#gb-inews) | GB | partial_paywall (**partial paywall**) | generic | ok | 265 | ~22,243 | ~240,104 | n/a | n/a | 15% (country median) |
 | [gb-evening-standard](#gb-evening-standard) | GB | free | hand-written | ok | 239 | ~5,694 | ~1,035,277 | n/a | n/a | 50% |
 | [gb-conversation-uk](#gb-conversation-uk) | GB | free | hand-written | ok | 16 | 49,325 | 49,325 | n/a | n/a | 48% |
 | [gb-unherd](#gb-unherd) | GB | partial_paywall (**partial paywall**) | generic | ok | 29 | ~11,128 | ~22,198 | n/a | n/a | 15% (country median) |
+| [gb-mirror](#gb-mirror) | GB | partial_paywall (**partial paywall**) | generic | ok | 264 | ~7,240 | 2,291,458 | n/a | n/a | 15% (country median) |
 | [gb-metro](#gb-metro) | GB | free | generic | ok | 402 | ~0 | ~993,588 | n/a | n/a | 15% (country median) |
 | [gb-express](#gb-express) | GB | partial_paywall (**partial paywall**) | generic | ok | 835 | 766 | 1,473,235 | n/a | n/a | 67% |
 | [gb-capx](#gb-capx) | GB | free | generic | ok | 13 | ~10,986 | ~10,989 | n/a | n/a | 0% |
@@ -116,9 +117,9 @@ No country-year is thin: each is expected to give 50 or more.
 | [gb-loud-and-quiet](#gb-loud-and-quiet) | GB | free | generic | ok | 1 | ~706 | ~707 | n/a | n/a | 15% (country median) |
 | [gb-studio-international](#gb-studio-international) | GB | free | generic | ok | 4 | ~1,080 | ~5,118 | n/a | n/a | 0% |
 | [gr-tovima-website](#gr-tovima-website) | GR | free | hand-written | ok | 967 | ~55,423 | ~802,241 | n/a | n/a | 10% |
-| [gr-tanea-website](#gr-tanea-website) | GR | free | hand-written | ok | 1,637 | 96,781 | 1,349,767 | n/a | n/a | 19% |
+| [gr-tanea-website](#gr-tanea-website) | GR | free | hand-written | ok | 1,638 | 96,782 | 1,349,871 | n/a | n/a | 19% |
 | [gr-efsyn-website](#gr-efsyn-website) | GR | free | hand-written | ok | 500 | ~49,674 | ~494,275 | n/a | n/a | 19% |
-| [gr-rizospastis-website](#gr-rizospastis-website) | GR | free | hand-written | ok | 0 | ~33,727 | ~33,727 | ok 2,221 URLs (528 days) | n/a | 0% (country median) |
+| [gr-rizospastis-website](#gr-rizospastis-website) | GR | free | hand-written | ok | 0 | ~33,867 | ~33,867 | ok 2,231 URLs (528 days) | n/a | 0% (country median) |
 | [gr-protagon](#gr-protagon) | GR | free | hand-written | ok | 259 | ~30,005 | ~257,467 | n/a | n/a | 18% |
 | [gr-eleftherostypos](#gr-eleftherostypos) | GR | free | generic | ok | 517 | ~20,196 | ~507,438 | n/a | n/a | 0% |
 | [gr-capital](#gr-capital) | GR | free | generic | ok | 265 | ~25,709 | 1,134,751 | n/a | n/a | 0% (country median) |
@@ -127,6 +128,7 @@ No country-year is thin: each is expected to give 50 or more.
 | [gr-estia](#gr-estia) | GR | free | generic | ok | 86 | ~5,703 | ~15,043 | n/a | n/a | 0% |
 | [gr-ot](#gr-ot) | GR | free | generic | ok | 232 | ~7,428 | 230,103 | n/a | n/a | 0% (country median) |
 | [gr-liberal](#gr-liberal) | GR | free | generic | ok | 132 | ~26,343 | ~620,695 | n/a | n/a | 0% |
+| [gr-in-gr](#gr-in-gr) | GR | free | hand-written | ok | 4 | ~19,703 | ~22,493 | n/a | ok 6,883 URLs (350 pages) | 0% (country median) |
 | [gr-lifo](#gr-lifo) | GR | free | hand-written | ok | 0 | ~8,765 | ~9,972 | n/a | ok 5,152 URLs (315 pages) | 0% (country median) |
 | [gr-eleftheria-larissa](#gr-eleftheria-larissa) | GR | free | generic | ok | 428 | ~23,420 | ~426,183 | n/a | n/a | 5% |
 | [gr-haniotika-nea](#gr-haniotika-nea) | GR | free | generic | ok | 179 | ~97,258 | ~440,555 | n/a | n/a | 0% |
@@ -158,7 +160,7 @@ The Guardian website (theguardian.com) (GB, free, hand-written adapter)
 | 2023 | ~5,338 | ~5,338 |  |  | ~5,338 | ~0 | ~0 |
 | 2024 | ~3,309 | ~3,309 |  |  | ~3,309 | ~0 | ~0 |
 | 2025 | ~4,684 | ~4,684 |  |  | ~4,684 | ~0 | ~0 |
-| 2026 | ~4,237 | ~3,789 |  |  | ~3,789 | ~0 | ~0 |
+| 2026 | ~4,289 | ~3,841 |  |  | ~3,841 | ~0 | ~0 |
 | undated | 0 | 0 |  |  | – | – | – |
 
 ## gb-independent
@@ -280,6 +282,36 @@ Child sitemaps (numbered, by their sampled dates): oldest first; each child's UR
 | 2024 | ~2,934 | ~1,182 |  | ~1,752 child sample | ~1,182 | ~0 | ~0 |
 | 2025 | ~3,828 | ~1,863 |  | ~1,965 child sample | ~1,863 | ~0 | ~0 |
 | 2026 | ~4,012 | ~1,657 |  | ~2,355 child sample | ~1,657 | ~0 | ~0 |
+| undated | 0 | 0 |  |  | – | – | – |
+
+## gb-mirror
+
+Daily Mirror (mirror.co.uk, incl. Opinion and leaders) (GB, partial_paywall, generic adapter). **partial paywall**
+
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
+|---|---|---|---|---|---|---|---|
+| 2005 | 38,783 | 57 |  | 38,783 sitemap | 57 | 0 | 0 |
+| 2006 | 65,264 | 109 |  | 65,264 sitemap | 109 | 0 | 0 |
+| 2007 | 106,500 | 167 |  | 106,500 sitemap | 167 | 0 | 0 |
+| 2008 | 90,066 | 381 |  | 90,066 sitemap | 381 | 0 | 0 |
+| 2009 | 77,115 | 1,584 |  | 77,115 sitemap | 1,584 | 0 | 0 |
+| 2010 | 92,499 | 2,432 |  | 92,499 sitemap | 2,432 | 0 | 0 |
+| 2011 | 94,576 | 1,691 |  | 94,576 sitemap | 1,691 | 0 | 0 |
+| 2012 | 55,711 | 478 |  | 55,711 sitemap | 478 | 0 | 0 |
+| 2013 | 60,824 | 79 |  | 60,824 sitemap | 79 | 0 | 0 |
+| 2014 | 89,574 | 72 |  | 89,574 sitemap | 72 | 0 | 0 |
+| 2015 | 135,649 | 17 |  | 135,649 sitemap | 17 | 0 | 0 |
+| 2016 | 134,225 | 19 |  | 134,225 sitemap | 19 | 0 | 0 |
+| 2017 | 117,211 | 1 |  | 117,211 sitemap | 1 | 0 | 0 |
+| 2018 | 104,749 | 4 |  | 104,749 sitemap | 4 | 0 | 0 |
+| 2019 | 109,160 | 2 |  | 109,160 sitemap | 2 | 0 | 0 |
+| 2020 | 108,785 | ~0 | 0/5 | 108,785 sitemap | ~0 | ~0 | ~0 |
+| 2021 | 118,584 | 9 |  | 118,584 sitemap | 9 | 0 | 0 |
+| 2022 | 136,218 | 1 |  | 136,218 sitemap | 1 | 0 | 0 |
+| 2023 | 143,015 | 9 |  | 143,015 sitemap | 9 | 0 | 0 |
+| 2024 | 161,537 | 13 |  | 161,537 sitemap | 13 | 0 | 0 |
+| 2025 | 145,486 | 48 |  | 145,486 sitemap | 48 | 0 | 0 |
+| 2026 | 105,927 | 67 |  | 105,927 sitemap | 67 | 0 | 0 |
 | undated | 0 | 0 |  |  | – | – | – |
 
 ## gb-metro
@@ -836,7 +868,7 @@ Ta Nea website (tanea.gr) (GR, free, hand-written adapter)
 | 2023 | 72,874 | 5,104 |  |  | ~5,104 | ~0 | ~0 |
 | 2024 | 71,122 | 6,060 |  |  | ~6,060 | ~0 | ~0 |
 | 2025 | 71,420 | 5,068 |  |  | ~5,068 | ~0 | ~0 |
-| 2026 | 83,174 | 6,577 |  |  | ~6,577 | ~0 | ~0 |
+| 2026 | 83,278 | 6,578 |  |  | ~6,578 | ~0 | ~0 |
 | undated | 0 | 0 |  |  | – | – | – |
 
 ## gr-efsyn-website
@@ -889,7 +921,7 @@ Rizospastis website archive (rizospastis.gr) (GR, free, hand-written adapter)
 | 2023 | ~1,095 | ~1,095 |  |  | ~1,095 | ~0 | ~0 |
 | 2024 | ~839 | ~839 |  |  | ~839 | ~0 | ~0 |
 | 2025 | ~913 | ~913 |  |  | ~913 | ~0 | ~0 |
-| 2026 | ~685 | ~685 |  |  | ~685 | ~0 | ~0 |
+| 2026 | ~825 | ~825 |  |  | ~825 | ~0 | ~0 |
 | undated | 0 | 0 |  |  | – | – | – |
 
 ## gr-protagon
@@ -1076,6 +1108,36 @@ Child sitemaps (numbered, by their sampled dates): oldest first; each child's UR
 | 2025 | 52,778 | 1,251 |  | 52,778 sitemap | 1,251 | 0 | 0 |
 | 2026 | 49,218 | 1,543 |  | 49,218 sitemap | 1,543 | 0 | 0 |
 | undated | 0 | 0 |  |  | – | – | – |
+
+## gr-in-gr
+
+in.gr (GR, free, hand-written adapter)
+
+| Year | All URLs | Opinion URLs | Sampled (opinion/judged) | Dated by | Site index only | Archive only | Both |
+|---|---|---|---|---|---|---|---|
+| 2005 | 75 | 75 |  |  | 75 | 0 | 0 |
+| 2006 | 55 | 55 |  |  | 55 | 0 | 0 |
+| 2007 | 129 | 129 |  |  | 129 | 0 | 0 |
+| 2008 | 158 | 158 |  |  | 158 | 0 | 0 |
+| 2009 | 140 | 140 |  |  | 140 | 0 | 0 |
+| 2010 | 194 | 194 |  |  | 194 | 0 | 0 |
+| 2011 | ~338 | ~338 |  |  | ~338 | ~0 | ~0 |
+| 2012 | ~264 | ~264 |  |  | ~264 | ~0 | ~0 |
+| 2013 | 147 | 147 |  |  | 147 | 0 | 0 |
+| 2014 | 196 | 196 |  |  | 196 | 0 | 0 |
+| 2015 | 256 | 256 |  |  | 256 | 0 | 0 |
+| 2016 | 333 | 333 |  |  | 333 | 0 | 0 |
+| 2017 | 144 | 144 |  |  | 144 | 0 | 0 |
+| 2018 | ~3,017 | ~2,978 |  |  | ~2,978 | ~0 | ~0 |
+| 2019 | ~2,529 | ~2,506 |  |  | ~2,506 | ~0 | ~0 |
+| 2020 | ~3,096 | ~2,981 |  |  | ~2,981 | ~0 | ~0 |
+| 2021 | ~3,014 | ~2,857 |  |  | ~2,857 | ~0 | ~0 |
+| 2022 | ~2,722 | ~2,595 |  |  | ~2,595 | ~0 | ~0 |
+| 2023 | ~1,910 | ~1,710 |  |  | ~1,710 | ~0 | ~0 |
+| 2024 | ~778 | ~651 |  |  | ~651 | ~0 | ~0 |
+| 2025 | ~598 | ~484 |  |  | ~484 | ~0 | ~0 |
+| 2026 | ~665 | ~512 |  |  | ~512 | ~0 | ~0 |
+| undated | 1,735 | ? | 0/0 |  | – | – | – |
 
 ## gr-lifo
 
