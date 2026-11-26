@@ -118,6 +118,10 @@ class Source(BaseModel):
     evidence_urls: list[HttpUrl] = Field(min_length=1)
     notes: str = ""
     crawl: CrawlConfig | None = None  # generic-crawler settings; None = no generic adapter
+    # The owner's exception to the v0 partial-paywall rule, for this source only: its free
+    # pages may go into the pool without --include-partial-paywall (pages served as not free
+    # are skipped as always). Only for partial_paywall sources.
+    pool_partial_paywall: bool = False
 
     @field_validator("id")
     @classmethod
@@ -148,6 +152,8 @@ class Source(BaseModel):
     def _years(self) -> "Source":
         if self.year_end is not None and self.year_end < self.year_start:
             raise ValueError("year_end must be >= year_start")
+        if self.pool_partial_paywall and self.access != "partial_paywall":
+            raise ValueError("pool_partial_paywall is only for partial_paywall sources")
         return self
 
 

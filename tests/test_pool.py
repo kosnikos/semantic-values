@@ -25,7 +25,7 @@ from semval.sampling.pool import (
     render_plan,
     write_plan,
 )
-from semval.sampling.pool_plan import _allocate
+from semval.sampling.pool_plan import _allocate, is_pool_source
 from semval.sampling.urls import canonical_url
 from semval.sources import Source
 from test_url_index import ALLOW_ALL, NoClock
@@ -220,6 +220,19 @@ def test_partial_paywall_excluded_by_default(tmp_path: Path) -> None:
     p2 = plan(tmp_path / "2", [a, pp], depth, seeds, max_source_share=1.0,
               include_partial_paywall=True)  # fmt: skip
     assert set(p2.years[0].sources) == {"gb-a", "gb-pp"}
+
+
+def test_partial_paywall_source_with_its_own_exception(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+    pp = source("gb-pp", "pp.test", access="partial_paywall")
+    flagged = source("gb-ok", "ok.test", access="partial_paywall").model_dump(mode="json")
+    ok = Source(**{**flagged, "pool_partial_paywall": True})
+    assert not is_pool_source(pp, False) and is_pool_source(ok, False)
+    assert is_pool_source(pp, True) and is_pool_source(ok, True)
+    depth = report(*(depth_entry(s, {YEAR: 500}) for s in (a, pp, ok)))
+    seeds = {"gb-a": all_months(50), "gb-pp": all_months(50), "gb-ok": all_months(50)}
+    p = plan(tmp_path, [a, pp, ok], depth, seeds, max_source_share=1.0)
+    assert set(p.years[0].sources) == {"gb-a", "gb-ok"}  # only the flagged one, by default
 
 
 def test_plan_json_has_counts_only(tmp_path: Path) -> None:

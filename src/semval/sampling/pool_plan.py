@@ -245,7 +245,10 @@ def pool_day(row: UrlRecord) -> date:
 
 
 def is_pool_source(src: Source, include_partial_paywall: bool) -> bool:
-    allowed = USABLE_ACCESS | ({PARTIAL_PAYWALL} if include_partial_paywall else set())
+    """Open, with a crawl block, and free; or a partial paywall, when the run includes those
+    or the source has its own exception (``pool_partial_paywall``)."""
+    paywalled = include_partial_paywall or src.pool_partial_paywall
+    allowed = USABLE_ACCESS | ({PARTIAL_PAYWALL} if paywalled else set())
     return is_open(src) and src.access in allowed and src.crawl is not None
 
 
