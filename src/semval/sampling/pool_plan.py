@@ -83,6 +83,7 @@ class SourceYearPlan(BaseModel):
     approx: int = 0  # of which dated only approximately (APPROX_KINDS, no page date yet)
     held: int  # of which already in the pool (no request)
     target: int
+    max_share: float | None = None  # the source's own cap, where it is below the global one
     months: dict[int, int]  # month -> target (months with none left out)
     pages: int  # pages expected to be fetched: (target - held) / yield_rate
 
@@ -282,8 +283,8 @@ def plan_pool(
 ) -> PoolPlan:
     """The pool plan (see the module docstring). ``delays``: known robots Crawl-delays per
     source id; otherwise the source's ``min_delay_s`` or the 5 s floor. ``cap_exempt_thin``:
-    no share cap for a country-year whose expected count is under ``THIN_THRESHOLD``. No
-    request is made."""
+    no global share cap for a country-year whose expected count is under ``THIN_THRESHOLD``
+    (a source's own ``max_pool_share`` still holds). No request is made."""
     delays = delays or {}
     by_id = {s.id: s for s in registry}
     used: list[Source] = []
@@ -354,15 +355,16 @@ def _month_supply(per_month: Counter[int], held: Counter[int], y: float) -> dict
 
 
 def _capped(
-    target: int, expected: Mapping[str, float], base: Mapping[str, int], share: float
+    target: int, expected: Mapping[str, float], base: Mapping[str, int], share: Mapping[str, float]
 ) -> dict[str, int]:
-    """The allocation in which no source is above ``share`` of what is planned: re-allocate
+    """The allocation in which no source is above its ``share`` of what is planned: re-allocate
     with ``cap = floor(share x planned)`` until ``planned`` stops changing (it only falls, so
     this ends; with fewer than ``1 / share`` sources it ends at 0)."""
     planned = target
     while True:
-        cap = math.floor(share * planned + 1e-9)
-        alloc = _allocate(target, expected, {k: min(v, cap) for k, v in base.items()})
+        alloc = _allocate(target, expected, {
+            k: min(v, math.floor(share[k] * planned + 1e-9)) for k, v in base.items()
+        })  # fmt: skip
         new = sum(alloc.values())
         if new >= planned:
             return alloc
@@ -403,7 +405,13 @@ def _plan_country_year(
     }
     free = _allocate(target, expected, base)
     exempt = cap_exempt_thin and total_expected < THIN_THRESHOLD
-    alloc = free if exempt else _capped(target, expected, base, max_source_share)
+    own = {
+        s.id: s.crawl.max_pool_share for s in sources
+        if s.id in expected and s.crawl is not None and s.crawl.max_pool_share is not None
+    }  # fmt: skip
+    # a thin-year exemption lifts the global cap only; a source's own cap always holds
+    shares = {sid: min(own.get(sid, 1.0), 1.0 if exempt else max_source_share) for sid in expected}
+    alloc = _capped(target, expected, base, shares)
     plans: dict[str, SourceYearPlan] = {}
     for sid, n in alloc.items():
         months = _allocate(n, dict.fromkeys(MONTHS, 1.0), month_caps[sid])
@@ -414,7 +422,8 @@ def _plan_country_year(
             expected=round(expected[sid], 2), loss=losses[sid], yield_rate=round(y, 4),
             candidates=sum(counts[sid].get(year, Counter()).values()),
             approx=approx[sid][year], held=n_held,
-            target=n, months={m: k for m, k in months.items() if k},
+            target=n, max_share=own[sid] if own.get(sid, 1.0) < max_source_share else None,
+            months={m: k for m, k in months.items() if k},
             pages=math.ceil((n - have) / y - 1e-9) if n > have and y > 0 else 0,
         )  # fmt: skip
     planned = sum(alloc.values())
@@ -425,12 +434,16 @@ def _plan_country_year(
     )  # fmt: skip
 
 
+def _cap_cell(s: SourceYearPlan) -> str:
+    return f" [cap {s.max_share:.0%}]" if s.max_share is not None else ""
+
+
 def render_plan(plan: PoolPlan) -> str:
     """A compact text table: per country-year, then the totals."""
     lines = [(f"{'country-year':<14}{'target':>7}{'expected':>10}{'forgone':>9}  thin  "
              "sources (target/pages, ~share of candidates dated approximately)")]  # fmt: skip
     for cy in plan.years:
-        srcs = ", ".join(f"{sid} {s.target}/{s.pages}{_approx_cell(s)}"
+        srcs = ", ".join(f"{sid} {s.target}/{s.pages}{_approx_cell(s)}{_cap_cell(s)}"
                          for sid, s in cy.sources.items() if s.target)  # fmt: skip
         thin = ("THIN" if cy.thin else "") + ("*" if cy.cap_exempt else "")
         lines.append(f"{cy.country} {cy.year:<9}{cy.target:>7}{cy.expected:>10.0f}"
@@ -450,7 +463,8 @@ def render_plan(plan: PoolPlan) -> str:
     targets = sum(cy.target for cy in plan.years)
     forgone = sum(cy.forgone for cy in plan.years)
     exempt = "on (* = no cap)" if plan.cap_exempt_thin else "off"
-    lines.append(f"share cap {plan.max_source_share:.0%}: forgoes {forgone} articles in all "
+    lines.append(f"share cap {plan.max_source_share:.0%} (a source's own lower cap, shown as "
+                 f"[cap n%], also holds in thin years): forgoes {forgone} articles in all "
                  f"(planned {targets} vs {targets + forgone} uncapped); "
                  f"thin-year exemption {exempt}")  # fmt: skip
     candidates = sum(s.candidates for cy in plan.years for s in cy.sources.values())

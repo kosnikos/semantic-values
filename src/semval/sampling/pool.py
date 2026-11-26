@@ -6,7 +6,9 @@ expected losses. The target is shared among the sources in proportion to their e
 none may take more than ``max_source_share`` of what is planned, and what a capped source
 cannot take goes to the others; if they cannot absorb it, the target shrinks, and the cap is
 re-applied to the shrunk total until it holds (fewer than ``1 / share`` sources plan nothing).
-With ``cap_exempt_thin``, a country-year expected under ``THIN_THRESHOLD`` has no cap. A
+A source may set its own ``crawl.max_pool_share``; its cap is the lower of the two.
+With ``cap_exempt_thin``, a country-year expected under ``THIN_THRESHOLD`` has no global cap
+(a source's own cap still holds). A
 country-year planned under ``THIN_THRESHOLD`` is still planned, with what exists, and marked
 thin; the plan records what the cap forgoes per country-year. Each source-year target
 is spread evenly over the 12 months by the candidate URLs the index dates in each month (page

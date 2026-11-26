@@ -5851,7 +5851,10 @@
     (/agrotika/, /athlitismos/...; only 1 URL under /sunenteukseis/), so only the page's
     section could tell, which would need opaque_urls for the whole site. /proswpa/ (1,981
     URLs) holds people news and portraits, not interviews.
+    Owner decision 2026-11-26: regional papers get at most 5% of a country-year each
+    (crawl.max_pool_share), a stand-in for circulation weighting after v0.
   crawl:
+    max_pool_share: 0.05
     sitemaps:
       - https://www.eleftheria.gr/sitemap_index.xml
     sitemap_exclude: ['/(category|post_tag|page|author)-sitemap\d*\.xml$']
@@ -5909,7 +5912,10 @@
     Task 8g (2026-11-25): No interview rule: the categories include
     international/interviews, the English-language section for foreign residents (not Greek
     text), and chania-se-proto-prosopo (first-person stories); no Greek interview category.
+    Owner decision 2026-11-26: regional papers get at most 5% of a country-year each
+    (crawl.max_pool_share), a stand-in for circulation weighting after v0.
   crawl:
+    max_pool_share: 0.05
     sitemaps:
       - https://www.haniotika-nea.gr/sitemap_index.xml
     sitemap_exclude: ['/(category|post_tag|page|author)-sitemap\d*\.xml$']

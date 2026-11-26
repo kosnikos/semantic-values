@@ -1,6 +1,7 @@
 """Pool plan and pool collection against fake transports and a fake clock (no network)."""
 
 import json
+import math
 import threading
 import time
 from collections import Counter
@@ -573,3 +574,56 @@ def test_collect_caps_draws_for_other_years(tmp_path: Path) -> None:
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         rows = index.dated_urls("gb-a", date(YEAR, 1, 1), date(YEAR, 12, 31))
         assert sum(r.doc_id is not None and r.page_date.year == YEAR for r in rows) == 5
+
+
+# -- per-source share cap ---------------------------------------------------------------------
+
+
+def test_source_own_cap_frees_slots_for_others(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test", max_pool_share=0.05)
+    b, c = source("gb-b", "b.test"), source("gb-c", "c.test")
+    depth = report(depth_entry(a, {YEAR: 1000}), depth_entry(b, {YEAR: 200}),
+                   depth_entry(c, {YEAR: 200}))  # fmt: skip
+    p = plan(tmp_path, [a, b, c], depth, {s.id: all_months(100) for s in (a, b, c)},
+             max_source_share=0.6)  # fmt: skip
+    (cy,) = p.years
+    got = {sid: s.target for sid, s in cy.sources.items()}
+    assert cy.target == 300 and got["gb-a"] == 15 and got["gb-b"] + got["gb-c"] == 285
+    assert cy.sources["gb-a"].max_share == 0.05 and cy.sources["gb-b"].max_share is None
+    assert "[cap 5%]" in render_plan(p)
+    assert load_plan(write_plan(p, tmp_path / "plan.json")).years[0].sources["gb-a"].max_share
+
+
+def test_source_cap_above_global_has_no_effect(tmp_path: Path) -> None:
+    kw = {"gb-a": 1000, "gb-b": 200, "gb-c": 200}
+    plans = []
+    for i, own in enumerate((None, 0.9)):
+        extra = {} if own is None else {"max_pool_share": own}
+        a = source("gb-a", "a.test", **extra)
+        b, c = source("gb-b", "b.test"), source("gb-c", "c.test")
+        depth = report(*(depth_entry(s, {YEAR: kw[s.id]}) for s in (a, b, c)))
+        p = plan(tmp_path / str(i), [a, b, c], depth, {s.id: all_months(100) for s in (a, b, c)})
+        plans.append(p.years[0])
+    assert {k: v.target for k, v in plans[0].sources.items()} == \
+           {k: v.target for k, v in plans[1].sources.items()}  # fmt: skip
+    assert plans[1].sources["gb-a"].max_share is None
+
+
+@pytest.mark.parametrize("bad", [0, -0.1, 1.5])
+def test_invalid_source_cap_rejected(bad: float) -> None:
+    with pytest.raises(ValueError):
+        source("gb-a", "a.test", max_pool_share=bad)
+    assert source("gb-a", "a.test", max_pool_share=1).crawl.max_pool_share == 1
+
+
+def test_thin_exemption_lifts_global_cap_not_own(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test", max_pool_share=0.2)
+    b = source("gb-b", "b.test")
+    depth = report(depth_entry(a, {YEAR: 30}), depth_entry(b, {YEAR: 10}))
+    seeds = {"gb-a": all_months(5), "gb-b": all_months(5)}
+    p = plan(tmp_path, [a, b], depth, seeds, cap_exempt_thin=True)
+    (cy,) = p.years
+    assert cy.cap_exempt and cy.thin and cy.uncapped == 40
+    # the global 40% cap is lifted (b takes all 10), but a keeps its own 20% of what is planned
+    ta, tb = cy.sources["gb-a"].target, cy.sources["gb-b"].target
+    assert tb == 10 and ta == 2 and ta <= math.floor(0.2 * cy.target + 1e-9)

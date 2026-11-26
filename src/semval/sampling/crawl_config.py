@@ -4,7 +4,7 @@ import re
 from typing import Literal
 from urllib.parse import urlsplit
 
-from pydantic import BaseModel, ConfigDict, HttpUrl, field_validator, model_validator
+from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
 from semval.sampling.article import Genre, NotSampled
 
@@ -76,6 +76,10 @@ class CrawlConfig(BaseModel):
     opaque_urls: bool = False
     language: str | None = None
     min_delay_s: float | None = None
+    # This source's own ceiling on its share of a country-year's planned pool, in (0, 1]; the
+    # plan applies min(its global max_source_share, this). Unlike the global cap it also holds
+    # in thin years under cap_exempt_thin.
+    max_pool_share: float | None = Field(default=None, gt=0, le=1)
     # Literal URL path prefixes (``/opinion/``) whose captures archive indexes (Wayback, Common
     # Crawl) are asked for; discovery by archive runs only for sources that have them. A
     # prefix may name its own host (``archive.example.org/online/``) for a site's old hosts;

@@ -489,3 +489,11 @@ def test_generic_sources_genres_from_the_path() -> None:
         for url, opinion in urls.items():
             assert url_rules.classify(url)[1] is opinion, url
     assert adapters_for([rows["gb-the-quietus"]])["gb-the-quietus"].__class__ is GenericAdapter
+
+
+def test_regional_greek_papers_capped_at_five_percent() -> None:
+    rows = {s.id: s for s in load_sources(REGISTRY)}
+    for sid in ("gr-haniotika-nea", "gr-eleftheria-larissa"):
+        crawl = rows[sid].crawl
+        assert crawl is not None and crawl.max_pool_share == 0.05, sid
+        assert "2026-11-26" in (rows[sid].notes or ""), sid
