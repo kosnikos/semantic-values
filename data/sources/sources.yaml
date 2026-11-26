@@ -495,6 +495,59 @@
     but the home page returned a 403 bot challenge to semval-research, so probing stopped
     and the host is skipped: no crawl config. Excluded from crawling until the challenge
     goes away (never worked around).
+    2026-11-26 (Task 8k): the owner allowed the free Mail articles as an exception to the v0
+    partial-paywall rule, subject to one polite re-check through PoliteFetcher. robots.txt
+    (200) still allows article paths for our UA, but the home page again returned a 403 bot
+    challenge, so the re-check stopped there (no opinion page asked). It stays excluded with
+    no crawl config and no pool_partial_paywall. Licensing contact named in robots.txt:
+    partnerships@dmgmedia.co.uk.
+
+- id: gb-telegraph
+  name: The Daily Telegraph (telegraph.co.uk, incl. Opinion and letters)
+  country: GB
+  source_type: newspaper_archive
+  url: https://www.telegraph.co.uk/opinion/
+  access: paywall
+  year_start: 2026
+  year_start_basis: observed
+  year_end: null
+  year_end_basis: observed
+  languages: [en]
+  genres: [opinion, letters, columns, news]
+  access_method: scrape
+  licence: Telegraph Media Group terms (not read; see notes)
+  tdm_opt_out: "unknown"
+  restriction_scope: unknown
+  llm_api_allowed: "no"
+  per_text_publish_allowed: "unknown"
+  text_quality: born_digital
+  volume_estimate: "daily-news sitemap: 9 /opinion/ URLs among 389 (2026-11-24..26)"
+  verified_on: 2026-11-26
+  evidence_urls:
+    - https://www.telegraph.co.uk/robots.txt
+    - https://www.telegraph.co.uk/.well-known/tdmrep.json
+    - https://www.telegraph.co.uk/about-us/terms-and-conditions/
+    - https://www.telegraph.co.uk/custom/main-pages/sitemap.xml
+    - https://www.telegraph.co.uk/custom/daily-news/sitemap.xml
+  notes: >-
+    Assessment only (Task 8k, 2026-11-26), no crawl config: the owner decides. robots.txt
+    (200): our UA (unnamed, so "User-agent: *") may read article paths, /opinion/ and the
+    terms page; the disallows are technical paths (/search/, /content/telegraph/, /amp,
+    query variants); no Crawl-delay. AI crawlers are blocked by name (anthropic-ai,
+    cohere-ai, Scrapy and others; ClaudeBot, GPTBot, CCBot per the 2026-11-26 owner read).
+    No TDM or licensing comment lines. /.well-known/tdmrep.json is 404. Terms: the page is
+    /about-us/terms-and-conditions/ (listed in the main-pages sitemap; the older
+    /customer-service/terms-conditions/ is 404). Through PoliteFetcher it was served with a
+    not-free marker, so its text was not read (not worked around); WebFetch is refused for
+    the host and web search found no copy. So tdm_opt_out and restriction_scope stay
+    unknown until the terms are read by hand. Opinion URLs are /opinion/YYYY/MM/DD/slug/
+    (letters as /opinion/.../letters-...). Page check: 3/3 opinion pages from the
+    daily-news sitemap (two 2026-11-25 pieces, one 2026-11-24 letters page) were served as not
+    free (isAccessibleForFree false or a paywall marker; recorded NOT_FREE), hence
+    access paywall; year_start 2026 = newest pages seen, archive depth not checked. Unless
+    free opinion pages turn up, the source gives nothing to the pool whatever its terms say.
+    Circulation 360,345 (2020, per the
+    research table). Right-of-centre broadsheet.
 
 - id: gb-inews
   name: The i Paper (inews.co.uk)
@@ -990,6 +1043,33 @@
     config: needs hand-written adapter: Opinion pieces are missing from the sitemaps (0
     /opinion/ URLs among 440 in map_news.xml and 5,143 in map_art_2026-11-01.xml; 1 among
     7,537 in map_art_2026-08-01.xml), so discovery would need the /opinion/ listing pages.
+    2026-11-26 (Task 8k): owner exception to the v0 partial-paywall rule: the Mirror's free
+    pages may go into the pool (pool_partial_paywall); pages served as not free are skipped as
+    always. Crawl config from the full-history sitemap index (318 monthly map_art_YYYY-MM-01
+    children, 1998-01 to 2026-11; 2001 on every month). The sitemaps list the columns and
+    editorials under news paths, typed OpinionNewsArticle on the page: "Voice of the Mirror"
+    leaders (voice-mirror-..., 28 in 2020-06) and named columnists (kevin-maguire-,
+    brian-reade-, paul-routledge-, polly-hudson-, fiona-phillips-: 1-4 each a month). Those
+    slugs are genre_from_page (the page's type decides; news about the same people is
+    skipped as wrong genre); /opinion/ URLs (44 under /opinion/money-opinion/ in 2008-06, none
+    in 2015-06, 2020-06 or 2026-11) are opinion by path. The /opinion/ section itself (most
+    of today's opinion, back to 2013) is not in the sitemaps: still needs the listing pages.
+    No interview rule: there is no interview section (interviews sit in news, sport and 3am).
+    Sitemap volume (opinion-slug URLs per sampled month): 2008-06 about 45, 2015-06 about 5,
+    2020-06 about 46, 2026-11 about 1. Old sitemap entries carry a 2012 lastmod (the load
+    date), so URLs take their child's month, not lastmod. Robots Crawl-delay 10.
+  pool_partial_paywall: true
+  crawl:
+    sitemaps: [https://www.mirror.co.uk/sitemaps/sitemap_index.xml]
+    include:
+      - '^/opinion/'
+      - '/(voice-mirror|kevin-maguire|brian-reade|paul-routledge|polly-hudson|fiona-phillips)-[^/]*$'
+    genre_from_page:
+      - '/(voice-mirror|kevin-maguire|brian-reade|paul-routledge|polly-hudson|fiona-phillips)-[^/]*$'
+    genre_rules:
+      - {pattern: '^/opinion/', genre: opinion}
+    language: en
+    min_delay_s: 10
 
 - id: gb-manchester-evening-news
   name: Manchester Evening News (manchestereveningnews.co.uk)

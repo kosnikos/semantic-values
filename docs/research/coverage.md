@@ -52,6 +52,7 @@ As above, minus sources whose restriction scope excludes them. Open scopes (sett
 - gb-gdelt-url-index: llm_api_allowed, per_text_publish_allowed
 - gb-british-newspaper-archive: llm_api_allowed, per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gb-daily-mail: per_text_publish_allowed
+- gb-telegraph: per_text_publish_allowed, tdm_opt_out, restriction_scope
 - gb-inews: per_text_publish_allowed
 - gb-evening-standard: llm_api_allowed, per_text_publish_allowed, tdm_opt_out
 - gb-conversation-uk: llm_api_allowed, tdm_opt_out

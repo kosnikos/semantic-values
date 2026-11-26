@@ -497,3 +497,20 @@ def test_regional_greek_papers_capped_at_five_percent() -> None:
         crawl = rows[sid].crawl
         assert crawl is not None and crawl.max_pool_share == 0.05, sid
         assert "2026-11-26" in (rows[sid].notes or ""), sid
+
+
+def test_tabloid_and_telegraph_rows() -> None:  # Task 8k
+    rows = registry()
+    mirror = rows["gb-mirror"]
+    assert mirror.access == "partial_paywall" and mirror.pool_partial_paywall and is_open(mirror)
+    assert mirror.crawl is not None and mirror.crawl.min_delay_s == 10
+    rules = UrlRules(mirror.crawl)  # columns under news paths: the page decides
+    base = "https://www.mirror.co.uk"
+    assert rules.from_page(f"{base}/news/uk-news/voice-mirror-x-22122859")
+    assert rules.from_page(f"{base}/news/politics/brian-reade-x-22144619")
+    assert rules.classify(f"{base}/opinion/x-37472922") == (True, True)
+    assert rules.classify(f"{base}/news/uk-news/x-22122859")[0] is False
+    assert not rules.from_page(f"{base}/3am/celebrity-news/polly-hudsons-view-311280")
+    mail = rows["gb-daily-mail"]  # 403 bot challenge again on 2026-11-26
+    assert mail.crawl is None and not mail.pool_partial_paywall
+    assert rows["gb-telegraph"].crawl is None and rows["gb-telegraph"].access == "paywall"
