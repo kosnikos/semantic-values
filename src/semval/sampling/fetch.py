@@ -116,11 +116,14 @@ class SystemClock:
 
 
 class HostGate:
-    """Per-host locks and next-request times shared by the PoliteFetchers of one run.
+    """Per-host locks, next-request times and challenges shared by the PoliteFetchers of one
+    run.
 
     Fetchers that share a gate never request one host at the same time, and each waits for
     the delay after the others' last request to that host, not only after its own. The delay
-    is the largest any of them uses for the host (default, robots Crawl-delay or raised).
+    is the largest any of them uses for the host (default, robots Crawl-delay or raised). A
+    host that challenged one of them is not requested again by any of them (an archive host is
+    asked by every worker of a run).
     """
 
     def __init__(self) -> None:
@@ -128,6 +131,15 @@ class HostGate:
         self._locks: dict[str, threading.Lock] = {}
         self.next_ok: dict[str, float] = {}
         self.delay: dict[str, float] = {}
+        self._challenged: set[str] = set()
+
+    def mark_challenged(self, host: str) -> None:
+        with self._guard:
+            self._challenged.add(host)
+
+    def challenged(self, host: str) -> bool:
+        with self._guard:
+            return host in self._challenged
 
     def lock(self, host: str) -> threading.Lock:
         with self._guard:
@@ -223,7 +235,7 @@ class PoliteFetcher:
                 log.warning(
                     "bot challenge at %s (status %s); host skipped", current, response.status
                 )
-                self._challenged.add(_host(current))
+                self._mark_challenged(_host(current))
                 return FetchResult(FetchOutcome.CHALLENGE, response.status, None)
             target = _redirect_target(current, response)
             if target is None:
@@ -287,7 +299,9 @@ class PoliteFetcher:
     def _precheck(self, url: str) -> FetchResult | None:
         """A result if ``url`` must not be requested (challenged host or robots.txt)."""
         host = _host(url)
-        if host in self._challenged:
+        if host in self._challenged or (
+            self.host_gate is not None and self.host_gate.challenged(host)
+        ):
             return FetchResult(FetchOutcome.CHALLENGE, None, None, BlockReason.HOST_CHALLENGED)
         robots = self._robots_for(host)
         if robots is None:  # robots.txt itself was a challenge
@@ -297,6 +311,11 @@ class PoliteFetcher:
             reason = BlockReason.ROBOTS_UNREACHABLE if host in self._robots_unreachable else None
             return FetchResult(FetchOutcome.ROBOTS_DISALLOWED, None, None, reason)
         return None
+
+    def _mark_challenged(self, host: str) -> None:
+        self._challenged.add(host)
+        if self.host_gate is not None:
+            self.host_gate.mark_challenged(host)
 
     def _classify_ok(self, url: str, status: int, body: str) -> FetchResult:
         if is_not_free(body) or paywall_marked(body):
@@ -352,7 +371,7 @@ class PoliteFetcher:
         response = self._fetch_robots(host)
         if looks_like_challenge(response):
             log.warning("bot challenge on %s/robots.txt; host skipped", host)
-            self._challenged.add(host)
+            self._mark_challenged(host)
             return None
         status = response.status
         if status == 200:

@@ -30,6 +30,7 @@ from urllib.parse import urlsplit
 
 from semval.sampling.adapters import apply_politeness
 from semval.sampling.adapters.base import SourceAdapter
+from semval.sampling.archive import ArchiveClient
 from semval.sampling.article import MIN_TEXT_CHARS, Genre, OutOfScope, ParseError
 from semval.sampling.depth import UrlRules, host_groups, rank_url
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher, RequestBudgetExceeded
@@ -218,14 +219,14 @@ class _YearRun:
             return
         self.tries += 1
         self.stats["tried"] += 1
-        before = self.indexed.fetcher.requests
+        before = self.indexed.requests
         scratch: Counter[str] = Counter()
         try:  # any date in the window is kept: the page's own year decides where it counts
             doc = _try_url(self.src, self.adapter, row.url, self.run.since, self.run.until,
                            self.indexed, self.run.raw_dir, scratch, method=None,
                            archived=True)  # fmt: skip
         finally:
-            self.stats["requests"] += self.indexed.fetcher.requests - before
+            self.stats["requests"] += self.indexed.requests - before
         if doc is not None and doc.date is not None and doc.date.year != self.year:
             self.other_year(doc.date.year)
             if self.run.keep(doc, self.src.country, doc.date.year, only_if_room=True):
@@ -428,12 +429,16 @@ def collect_pool(
     run = _Collector(raw_dir, date(plan.since, 1, 1), date(plan.until, 12, 31), targets,
                      countries)  # fmt: skip
     gate, budget = HostGate(), _Budget(max_requests)
+    # one archive client for all workers: a stop or back-off holds for the archive host
+    archive_fetcher = fetcher_factory(gate)
+    archive_fetcher.transport = budget.wrap(archive_fetcher.transport)
+    archive = ArchiveClient(archive_fetcher)
 
     def worker(group: list[Source]) -> None:
         fetcher = fetcher_factory(gate)
         fetcher.transport = budget.wrap(fetcher.transport)
         apply_politeness(fetcher, group)
-        indexed = IndexedFetcher(fetcher, index, archive_sources=group)
+        indexed = IndexedFetcher(fetcher, index, archive_sources=group, archive=archive)
         for src in group:
             errors = 0  # consecutive source-year failures of this source
             for year, sy in sorted(work[src.id], key=lambda w: w[0]):

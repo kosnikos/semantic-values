@@ -833,3 +833,48 @@ def test_a_rerun_takes_every_held_document_before_a_fresh_try(tmp_path: Path) ->
     assert {d.id for d in second.documents} == {d.id for d in first.documents}
     stats = second.stats["gb-a:2023"]
     assert stats["held"] == 12 and stats["got"] == 12 and stats.get("tried", 0) == 0
+
+
+class GoneSitesBusyArchive:
+    """Every live page is gone (404), so each worker asks web.archive.org; the archive answers
+    ``first`` (a plain 503) ``overloaded`` times, then a bot challenge (or 503 for ever)."""
+
+    def __init__(self, overloaded: int | None) -> None:
+        self.overloaded = overloaded  # None: overloaded for ever
+        self.archive: list[tuple[str, int]] = []  # (url, status) served by the archive
+        self._lock = threading.Lock()
+
+    def __call__(self, url: str, headers: dict[str, str]) -> Response:
+        if url.endswith("/robots.txt"):
+            return ALLOW_ALL
+        if "web.archive.org" not in url:
+            return Response(404, "")
+        with self._lock:
+            served = sum(1 for u, _ in self.archive if not u.endswith("/robots.txt"))
+            if self.overloaded is None or served < self.overloaded:
+                response = Response(503, "Service Unavailable")
+            else:
+                response = Response(403, "<html><title>Just a moment...</title>cf-chl</html>")
+            self.archive.append((url, response.status))
+        return response
+
+
+def test_an_archive_challenge_stops_every_worker(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    transport = GoneSitesBusyArchive(overloaded=1)
+    collect(tmp_path, p, sources, transport)
+    statuses = [s for _, s in transport.archive]
+    assert statuses == [503, 403]  # one back-off retry, then the challenge: nothing after it
+
+
+def test_one_archive_back_off_for_all_workers(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    transport = GoneSitesBusyArchive(overloaded=None)
+    manifest = collect(tmp_path, p, sources, transport)
+    # each worker's turns on the shared archive count among its own requests
+    counted = sum(c.get("requests", 0) for k, c in manifest.stats.items() if k.startswith("gb-"))
+    assert counted == manifest.requests
+    # one back-off ladder (30 s ... 600 s: 6 waits, 7 requests) for the run, then stopped
+    assert len(transport.archive) == 7
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        assert index.row(canonical_url(opinion_url("b.test", 1, 0))).status is FetchStatus.GONE

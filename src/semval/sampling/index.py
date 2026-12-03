@@ -637,10 +637,18 @@ class IndexedFetcher:
     ``archive_sources``: the sources whose gone pages ``get_or_archived`` may fetch from the
     Wayback Machine; only open ones (``is_open``) are kept. Those that are archive-only
     (``crawl.archive_only``) are fetched only from the archive.
+    ``archive``: the run's one ``ArchiveClient``, shared by all its workers so that a stop or
+    back-off holds for the archive host as a whole; if None, one is made on ``fetcher`` when
+    first needed.
     """
 
     def __init__(
-        self, fetcher: PoliteFetcher, index: UrlIndex, *, archive_sources: Iterable[Source] = ()
+        self,
+        fetcher: PoliteFetcher,
+        index: UrlIndex,
+        *,
+        archive_sources: Iterable[Source] = (),
+        archive: ArchiveClient | None = None,
     ) -> None:
         self.fetcher = fetcher
         self.index = index
@@ -650,8 +658,16 @@ class IndexedFetcher:
         self._archive_only = frozenset(
             s.id for s in sources if s.crawl is not None and s.crawl.archive_only
         )
-        self._archive: ArchiveClient | None = None
+        self._archive: ArchiveClient | None = archive
         self._archive_asked: set[str] = set()  # asked of the archive in this run
+
+    @property
+    def requests(self) -> int:
+        """Requests made for this fetcher's worker: its own, plus its turns on a shared archive."""
+        archive = self._archive
+        if archive is None or archive.fetcher is self.fetcher:
+            return self.fetcher.requests
+        return self.fetcher.requests + archive.thread_requests
 
     def get(self, url: str) -> FetchResult | None:
         """The fetch result for ``url``, or None when it must not be requested.
@@ -730,6 +746,7 @@ class IndexedFetcher:
         if self._archive.stopped is not None:  # no request now: the attempt stays due
             self.index.note_archive_try(row.canonical, tried=False)
             return live
+        before = self._archive.thread_requests
         try:
             lookup = self._archive.get(wayback_lookup_url(url))
             if lookup.outcome is not FetchOutcome.OK or lookup.html is None:
@@ -738,13 +755,14 @@ class IndexedFetcher:
                     # attempt stays due (not counted) and nothing more is asked this run
                     log.warning("archive lookup refused (HTTP %s): authorization required; "
                                 "archive stopped for this run", lookup.status)  # fmt: skip
-                    self._archive.stopped = "error"
-                    self._archive.reason = "authorization required"
+                    self._archive.stop("error", "authorization required")
                     self.index.note_archive_try(row.canonical, tried=False)
                     return live
                 if lookup.status not in (404, 410):  # robots, challenge, another error
                     log.info("archive lookup for %s: %s %s", url, lookup.outcome, lookup.status)
-                    self.index.note_archive_try(row.canonical, tried=True)
+                    # a host challenged earlier (by any worker) was not asked: not a try
+                    asked = lookup.reason is not BlockReason.HOST_CHALLENGED
+                    self.index.note_archive_try(row.canonical, tried=asked)
                     return live
                 capture = None
             else:
@@ -755,8 +773,11 @@ class IndexedFetcher:
                 return live
             snap = self._archive.get(snapshot_url(*capture))
         except ArchiveUnavailable as err:
-            log.info("archive for %s: %s; attempt counted", url, err.status)
-            self.index.note_archive_try(row.canonical, tried=True)
+            # stopped by another worker before this call asked anything: not a try
+            asked = self._archive.thread_requests > before
+            log.info("archive for %s: %s; attempt %s", url, err.status,
+                     "counted" if asked else "still due")  # fmt: skip
+            self.index.note_archive_try(row.canonical, tried=asked)
             return live
         except RequestBudgetExceeded:  # stopped before an answer: the attempt stays due
             self.index.note_archive_try(row.canonical, tried=False)

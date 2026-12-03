@@ -27,9 +27,10 @@ method has one dedicated worker that asks for every source in turn and hands eac
 URLs to its source worker; a source worker reads its sitemaps meanwhile and waits only for its
 own archive results. An archive-only source (``archive_only``: its site is gone) is found by
 the archives alone, and its sampled pages are its Wayback captures; so are the sampled pages
-of old URL shapes (``genre_from_page``) the site now answers 404 for. A rerun reads sitemaps
-and archive answers from the cache and sampled pages from the index: it requests nothing
-twice.
+of old URL shapes (``genre_from_page``) the site now answers 404 for (through one archive
+client that all source workers share, so its stop and back-off hold host-wide). A rerun reads
+sitemaps and archive answers from the cache and sampled pages from the index: it requests
+nothing twice.
 
 The output is counts only (no URLs, no titles): ``data/depth/<date>-<methods>.json`` and the
 Markdown report rendered from it alone.
@@ -55,7 +56,7 @@ from pydantic import BaseModel, ConfigDict
 
 from semval.sampling.adapters import ADAPTERS, CONFIGURED, apply_politeness
 from semval.sampling.adapters.base import Genre, OutOfScope, ParseError, SourceAdapter
-from semval.sampling.archive import ArchiveStatus
+from semval.sampling.archive import ArchiveClient, ArchiveStatus
 from semval.sampling.article import MIN_TEXT_CHARS, NOT_SAMPLED
 from semval.sampling.crawl_config import CrawlConfig
 from semval.sampling.discovery import DiscoveredUrl
@@ -914,9 +915,9 @@ class _SourceRun:
                 log.info("%s: child-dating cap reached at %s", self.src.id, sitemap)
                 return None
             self.child_tries += 1
-            before = self.indexed.fetcher.requests
+            before = self.indexed.requests
             verdict = self.judge(canonical_url(d.url), d.url)
-            self.child_requests += self.indexed.fetcher.requests - before
+            self.child_requests += self.indexed.requests - before
             if verdict is not None and verdict.page_date is not None:
                 self.child_dates += 1
                 log.info(
@@ -1201,11 +1202,14 @@ def run_depth(
                     per_source[method].set_result(_ArchiveResult("error"))
             log.info("%s: done, %d requests", method, requests)
 
+    # sampled pages of archive-only sources and old URL shapes may come from the archive: one
+    # client for all source workers, so a stop or back-off holds for the archive host
+    archive = ArchiveClient(fetcher_factory(gate))
+
     def work(group: list[Source]) -> None:
         fetcher = fetcher_factory(gate)
         apply_politeness(fetcher, group)
-        # sampled pages of archive-only sources and old URL shapes may come from the archive
-        indexed = IndexedFetcher(fetcher, index, archive_sources=group)
+        indexed = IndexedFetcher(fetcher, index, archive_sources=group, archive=archive)
         for src in group:
             results[src.id] = _measure(src, adapters.get(src.id), indexed, opts, futures[src.id])
 

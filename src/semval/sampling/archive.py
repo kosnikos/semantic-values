@@ -10,6 +10,11 @@ robots.txt that disallows the path, or a bot challenge, also stops the client: n
 circumvented. A robots.txt that cannot be read now (429, 5xx, no response) stops it as
 ``transient``: nothing beyond the robots.txt request is asked while its rules are unknown.
 
+One client may serve every worker of a run (pool collect, depth's sampled pages): it is
+thread-safe, and one call at a time holds it through its requests and back-off waits, so the
+host sees one back-off ladder per run, not one per worker, and a stop (robots, challenge,
+back-off run out, ``stop``) holds for every worker at once.
+
 Definite negative answers (404/410: no captures; 400: a query the index rejects) are cached
 like pages (``PoliteFetcher.cache_negative``), so a rerun does not ask again; overloaded and
 other transient answers never are.
@@ -32,6 +37,7 @@ import json
 import logging
 import os
 import re
+import threading
 from collections.abc import Iterator, Mapping
 from datetime import date
 from typing import Literal
@@ -146,13 +152,29 @@ def _overloaded(result: FetchResult) -> bool:
 
 
 class ArchiveClient:
-    """GETs on archive hosts through one PoliteFetcher, with back-off; stops when refused."""
+    """GETs on archive hosts through one PoliteFetcher, with back-off; stops when refused.
+
+    Thread-safe: workers sharing one client take turns (see the module docstring).
+    """
 
     def __init__(self, fetcher: PoliteFetcher, *, refresh: bool = False) -> None:
         self.fetcher = fetcher
         self.refresh = refresh
         self.stopped: ArchiveStatus | None = None
         self.reason: str | None = None  # why it stopped, in a few words
+        self._lock = threading.RLock()  # held by one call through its requests and waits
+        self._mine = threading.local()  # requests made by the calling thread
+
+    @property
+    def thread_requests(self) -> int:
+        """Requests this client made for the calling thread (its worker's share)."""
+        return getattr(self._mine, "requests", 0)
+
+    def stop(self, status: ArchiveStatus, reason: str) -> None:
+        """Ask nothing more in this run, for any worker (the first reason is kept)."""
+        with self._lock:
+            if self.stopped is None:
+                self.stopped, self.reason = status, reason
 
     def get(self, url: str) -> FetchResult:
         """The result for ``url`` (from the cache when there, unless ``refresh``).
@@ -161,6 +183,14 @@ class ArchiveClient:
         call), or an earlier call met robots.txt or a challenge. A robots or challenge result
         is returned once (so a caller can record it), and stops the client.
         """
+        with self._lock:
+            before = self.fetcher.requests
+            try:
+                return self._get(url)
+            finally:
+                self._mine.requests = self.thread_requests + self.fetcher.requests - before
+
+    def _get(self, url: str) -> FetchResult:
         if self.stopped is not None:
             raise ArchiveUnavailable(self.stopped, url, self.reason)
         if not self.refresh and (negative := self.fetcher.cached_negative(url)) is not None:

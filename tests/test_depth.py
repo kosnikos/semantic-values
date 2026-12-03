@@ -271,7 +271,7 @@ def test_host_groups_share_a_worker(tmp_path: Path) -> None:
     with UrlIndex(tmp_path / "urls.sqlite") as index:
         report = run_depth([a, b, c, d], adapters_for([a, b, c, d]), SINCE, UNTIL, index=index,
                            fetcher_factory=factory)  # fmt: skip
-    assert len(made) == 2
+    assert len(made) == 3  # one per host group, and the archive client all of them share
     assert [s.id for s in report.sources] == ["gb-a", "gb-b", "gb-c", "gb-d"]
 
 

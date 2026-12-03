@@ -466,3 +466,21 @@ def test_host_gate_shares_a_raised_delay(tmp_path: Path) -> None:
     times = dict(zip(transport.calls, transport.request_times, strict=True))
     assert times["https://a.test/x"] - times["https://a.test/robots.txt"] >= 30.0
     assert times["https://a.test/y"] - times["https://a.test/x"] >= 30.0
+
+
+def test_host_gate_shares_a_challenge(tmp_path: Path) -> None:
+    from semval.sampling.fetch import BlockReason, HostGate
+
+    pages = {
+        "https://a.test/robots.txt": robots(OPEN_ROBOTS_TXT),
+        "https://a.test/x": Response(403, CHALLENGE_PAGE),
+        "https://a.test/y": Response(200, FREE_PAGE),
+    }
+    transport = FakeTransport(pages)
+    gate = HostGate()
+    a, b = (PoliteFetcher(UA, cache_dir=tmp_path / n, transport=transport, clock=FakeClock(),
+                          host_gate=gate) for n in "ab")  # fmt: skip
+    assert a.get("https://a.test/x").outcome is FetchOutcome.CHALLENGE
+    result = b.get("https://a.test/y")  # another worker: the host is not asked again
+    assert (result.outcome, result.reason) == (FetchOutcome.CHALLENGE, BlockReason.HOST_CHALLENGED)
+    assert transport.calls == ["https://a.test/robots.txt", "https://a.test/x"]
