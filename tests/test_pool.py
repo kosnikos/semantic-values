@@ -297,13 +297,13 @@ class SiteTransport:
         return Counter(u for u in self.calls if not u.endswith("/robots.txt"))
 
 
-def collect(tmp_path: Path, p: PoolPlan, sources: list[Source], transport, **kw):
+def collect(tmp_path: Path, p: PoolPlan, sources: list[Source], transport, adapters=None, **kw):
     def factory(gate: HostGate) -> PoliteFetcher:
         return PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http", transport=transport,
                              clock=NoClock(), host_gate=gate)  # fmt: skip
 
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
-        return collect_pool(p, sources, adapters_for(sources), index=index,
+        return collect_pool(p, sources, adapters or adapters_for(sources), index=index,
                             fetcher_factory=factory, raw_dir=tmp_path / "raw",
                             out_dir=tmp_path / "pool", **kw)  # fmt: skip
 
@@ -697,3 +697,111 @@ def test_collect_never_refetches_a_reset_page_gone_from_the_cache(tmp_path: Path
     assert second.stats["gb-a:2023"]["reparse_not_cached"] == 1
     with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
         assert index.row(canonical_url(doc.url)).status is FetchStatus.OK
+
+
+class _OutOfScopeFor:
+    """The generic adapter, but ``urls`` are out of scope (as an adapter change could make them)."""
+
+    def __init__(self, inner, urls: set[str]) -> None:
+        self.inner, self.urls = inner, urls
+        self.source_id = inner.source_id
+
+    def list_candidates(self, *args, **kwargs):
+        return self.inner.list_candidates(*args, **kwargs)
+
+    def parse(self, url: str, html: str):
+        from semval.sampling.article import OutOfScope
+
+        if url in self.urls:
+            raise OutOfScope(f"test: {url}")
+        return self.inner.parse(url, html)
+
+
+def _reset_with_page(tmp_path: Path, doc_url: str, html: str) -> None:
+    """Reset gb-a's held pages for a re-parse; ``doc_url``'s cached page becomes ``html``."""
+    fetcher = PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http", clock=NoClock())
+    fetcher._cache_write(doc_url, html)
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        index.reset("gb-a", [FetchStatus.OK], include_ok=True)
+
+
+def _assert_old_doc_kept(tmp_path: Path, manifest, old, old_text: str) -> None:
+    kept = [d for d in manifest.documents if d.id == old.id]
+    assert [(d.text_sha256, d.date) for d in kept] == [(old.text_sha256, old.date)]
+    assert doc_text_path(tmp_path / "raw", old.id).read_text(encoding="utf-8") == old_text
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        row = index.row(canonical_url(old.url))
+        assert row.status is FetchStatus.OK
+        assert (row.doc_id, row.text_sha256, row.page_date, row.genre) == (
+            old.id, old.text_sha256, old.date, old.genre,
+        )  # fmt: skip
+
+
+@pytest.mark.parametrize(
+    "outcome",
+    ["parse_error", "too_short", "wrong_genre", "out_of_scope", "duplicate_text", "not_free"],
+)
+def test_a_failed_reparse_keeps_the_held_document(tmp_path: Path, outcome: str) -> None:
+    sources, p = two_hosts(tmp_path)
+    if outcome == "wrong_genre":  # the page, not the URL, decides the genre
+        sources = [source(s.id, str(s.url).split("/")[2], genre_rules=[]) for s in sources]
+    transport = SiteTransport()
+    first = collect(tmp_path, p, sources, transport)
+    held = sorted((d for d in first.documents if d.source_id == "gb-a"), key=lambda d: d.url)
+    old, other = held[0], held[1]
+    old_text = doc_text_path(tmp_path / "raw", old.id).read_text(encoding="utf-8")
+    html = {
+        "parse_error": "<html><body></body></html>",
+        "too_short": article_html(old.url).replace("Words. ", ""),
+        "wrong_genre": article_html(old.url).replace("OpinionNewsArticle", "NewsArticle"),
+        "out_of_scope": article_html(old.url).replace("Words.", "More words."),
+        "duplicate_text": article_html(other.url),  # the text of another held document
+        "not_free": article_html(old.url).replace(
+            '"@type"', '"isAccessibleForFree": false, "@type"'
+        ),
+    }[outcome]
+    _reset_with_page(tmp_path, old.url, html)
+    adapters = adapters_for(sources)
+    if outcome == "out_of_scope":
+        adapters["gb-a"] = _OutOfScopeFor(adapters["gb-a"], {old.url})
+    requested = Counter(transport.article_calls())
+
+    second = collect(tmp_path, p, sources, transport, adapters=adapters)
+    assert transport.article_calls() == requested  # no request
+    assert len(second.documents) == len(first.documents) == 24
+    assert {d.id for d in second.documents} == {d.id for d in first.documents}
+    _assert_old_doc_kept(tmp_path, second, old, old_text)
+    stats = second.stats["gb-a:2023"]
+    assert stats["reparse_failed"] == 1 and stats["reparsed"] == 11 and stats["got"] == 12
+    third = collect(tmp_path, p, sources, transport, adapters=adapters)  # held again, as is
+    _assert_old_doc_kept(tmp_path, third, old, old_text)
+    assert third.stats["gb-a:2023"]["held"] == 12
+
+
+def test_a_reparse_moving_to_a_full_year_keeps_the_held_document(tmp_path: Path) -> None:
+    a = source("gb-a", "a.test")
+
+    def seeding(index: UrlIndex) -> None:
+        index.add_many([(f"https://a.test/opinion/{y}/{m:02d}/000", "gb-a",
+                         DiscoveryMethod.SITEMAP, date(y, m, 10), "url_path")
+                        for y in (YEAR - 1, YEAR) for m in range(1, 13)])  # fmt: skip
+
+    p = plan_years(tmp_path, a, {YEAR - 1: 12, YEAR: 12}, seeding)
+    assert {cy.year: cy.sources["gb-a"].target for cy in p.years} == {YEAR - 1: 12, YEAR: 12}
+    transport = SiteTransport()
+    first = collect(tmp_path, p, [a], transport)
+    assert len(first.documents) == 24
+    old = next(d for d in first.documents if d.url == f"https://a.test/opinion/{YEAR}/01/000")
+    old_text = doc_text_path(tmp_path / "raw", old.id).read_text(encoding="utf-8")
+    moved = article_html(old.url).replace(
+        f'"datePublished": "{YEAR}-', f'"datePublished": "{YEAR - 1}-'
+    )
+    assert moved != article_html(old.url)
+    _reset_with_page(tmp_path, old.url, moved)  # now dated in 2022, which is full by then
+
+    second = collect(tmp_path, p, [a], transport)
+    _assert_old_doc_kept(tmp_path, second, old, old_text)
+    assert Counter(d.date.year for d in second.documents if d.date) == {YEAR - 1: 12, YEAR: 12}
+    assert second.stats[f"gb-a:{YEAR}"]["reparse_failed"] == 1
+    assert max(transport.article_calls().values()) == 1
+    assert len(transport.article_calls()) == 24  # no new request

@@ -30,6 +30,7 @@ from urllib.parse import urlsplit
 
 from semval.sampling.adapters import apply_politeness
 from semval.sampling.adapters.base import SourceAdapter
+from semval.sampling.article import MIN_TEXT_CHARS, Genre, OutOfScope, ParseError
 from semval.sampling.depth import UrlRules, host_groups, rank_url
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher, RequestBudgetExceeded
 from semval.sampling.index import FetchStatus, IndexedFetcher, UrlIndex, UrlRecord
@@ -51,6 +52,8 @@ from semval.sampling.sample import (
     Skip,
     _try_url,
     doc_meta_path,
+    doc_text_path,
+    to_reference,
     write_manifest,
 )
 from semval.sampling.transport import Response, Transport
@@ -205,20 +208,11 @@ class _YearRun:
             self.stats["held"] += 1
             self.got[month] += 1
             return
-        reparse = is_reparse(row)  # a held page parsed again from the cache: no try spent
-        if reparse and self.indexed.fetcher.cached(row.url) is None:
-            # its page left the cache: never requested again (fetch once); the document
-            # it held stays, as it was
-            log.warning("%s: reset for a re-parse but not cached; old text kept", row.url)
-            self.indexed.index.record(row.canonical, FetchStatus.OK)
-            self.run.keep(self.run.held_doc(self.src, row), self.src.country, self.year)
-            self.stats["held"] += 1
-            self.stats["reparse_not_cached"] += 1
-            self.got[month] += 1
+        if is_reparse(row):  # a held page reset for a re-parse: no try spent, never lost
+            self.reparse(row, month)
             return
-        if not reparse:
-            self.tries += 1
-            self.stats["tried"] += 1
+        self.tries += 1
+        self.stats["tried"] += 1
         before = self.indexed.fetcher.requests
         scratch: Counter[str] = Counter()
         try:  # any date in the window is kept: the page's own year decides where it counts
@@ -237,7 +231,7 @@ class _YearRun:
         if doc is not None:
             self.run.keep(doc, self.src.country, self.year)
             self.got[month] += 1
-            self.stats["reparsed" if reparse else "fetched"] += 1
+            self.stats["fetched"] += 1
             return
         if scratch[str(Skip.OUT_OF_RANGE)]:
             found = self.indexed.index.row(row.canonical)
@@ -248,6 +242,90 @@ class _YearRun:
                 found = self.indexed.index.row(row.canonical)
                 key = str(found.status) if found is not None else key
             self.stats[str(key)] += n
+
+    def reparse(self, row: UrlRecord, month: int) -> None:
+        """Parse a held page again from the HTTP cache (after ``semval index reset
+        --include-ok``) and replace its document; never a request, never a lost document.
+
+        The new text is judged in full first (cached and free, parsed, opinion-type, dated in
+        the window, long enough, not another document's text) and its slot taken (in its own
+        year if the new date moved it, while that year has room) before anything is written.
+        Otherwise the row goes back to OK with its old document, which is kept as held: the
+        old raw text was never touched (``reparse_failed``).
+        """
+        assert row.doc_id is not None
+        doc, why = self._reparsed(row)
+        if doc is None:
+            self._keep_old(row, month, why)
+            return
+        assert doc.date is not None and doc.text is not None
+        year = doc.date.year
+        if year == self.year:
+            kept = self.run.keep(_reference(doc), self.src.country, year)
+        else:
+            kept = self.run.keep(_reference(doc), self.src.country, year, only_if_room=True)
+            if not kept:
+                self._keep_old(row, month, f"dated {year}, which is full")
+                return
+        if not kept:  # already in this run's pool (cannot happen for a pending row)
+            return
+        data = doc.text.encode("utf-8")
+        path = doc_text_path(self.run.raw_dir, row.doc_id)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+        to_reference(doc.model_copy(update={"text": None}), self.run.raw_dir)  # the title
+        self.indexed.index.record(row.canonical, FetchStatus.OK, doc_id=row.doc_id,
+                                  text_sha256=doc.text_sha256, page_date=doc.date,
+                                  genre=doc.genre)  # fmt: skip
+        self.stats["reparsed"] += 1
+        if year == self.year:
+            self.got[month] += 1
+        else:
+            self.stats["reparse_moved_year"] += 1
+            self.run.stats.setdefault(f"{self.src.id}:{year}", Counter())["from_other_year"] += 1
+            self.run.count(f"{self.src.country}:{year}", "from_other_year")
+
+    def _reparsed(self, row: UrlRecord) -> tuple["_Reparsed | None", str]:
+        """The new document of a held page from its cached copy, or None and why not."""
+        cached = self.indexed.fetcher.cached(row.url)  # never a request
+        if cached is None:
+            self.stats["reparse_not_cached"] += 1
+            return None, "not cached"
+        if cached.outcome is not FetchOutcome.OK or cached.html is None:
+            return None, str(cached.outcome)
+        try:
+            art = self.adapter.parse(row.url, cached.html)
+        except OutOfScope as err:
+            return None, f"out of scope: {err}"
+        except ParseError as err:
+            return None, f"parse error: {err}"
+        if art.genre not in set(Genre):
+            return None, f"wrong genre: {art.genre}"
+        if art.date is None or not self.run.since <= art.date <= self.run.until:
+            return None, f"dated {art.date}, outside the window"
+        if len(art.text) < MIN_TEXT_CHARS:
+            return None, f"too short: {len(art.text)} chars"
+        sha = hashlib.sha256(art.text.encode("utf-8")).hexdigest()
+        holder = self.indexed.index.text_seen(sha)
+        other = self.indexed.index.row(holder) if holder is not None else None
+        if other is not None and other.doc_id not in (None, row.doc_id):
+            return None, f"the text of {holder}"
+        doc = _Reparsed(
+            id=row.doc_id, source_id=self.src.id, country=self.src.country,
+            language=self.src.languages[0], date=art.date, genre=str(art.genre), url=row.url,
+            title=art.title, text_sha256=sha, text=art.text,
+        )  # fmt: skip
+        return doc, ""
+
+    def _keep_old(self, row: UrlRecord, month: int, why: str) -> None:
+        """The re-parse gave no usable document: the row is OK again with its old document
+        (its doc id, text hash, page date and genre were kept), held for this year."""
+        log.warning("%s: re-parse failed (%s); the held document is kept as it was", row.url, why)
+        self.indexed.index.record(row.canonical, FetchStatus.OK)
+        self.run.keep(self.run.held_doc(self.src, row), self.src.country, self.year)
+        self.stats["held"] += 1
+        self.stats["reparse_failed"] += 1
+        self.got[month] += 1
 
     def other_year(self, year: int | None) -> None:
         """The pick for this year was a page of ``year`` (None: outside the window): this year
@@ -285,6 +363,20 @@ class _YearRun:
         log.info("%s: %s %d: %d/%d (tried %d, %d requests)", host, self.src.id, self.year,
                  self.stats["got"], self.plan.target, self.stats["tried"],
                  self.stats["requests"])  # fmt: skip
+
+
+class _Reparsed(Document):
+    """A re-parsed document with its text, until it is written."""
+
+    text: str | None = None
+
+
+def _reference(doc: Document) -> Document:
+    """The pool's form of ``doc``: no title or text, the title's hash (as ``to_reference``),
+    without writing anything."""
+    title_hash = hashlib.sha256(doc.title.encode("utf-8")).hexdigest() if doc.title else None
+    return Document(**doc.model_dump(exclude={"title", "text", "title_sha256"}),
+                    title_sha256=title_hash)  # fmt: skip
 
 
 def collect_pool(
