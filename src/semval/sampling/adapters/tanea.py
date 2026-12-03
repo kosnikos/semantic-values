@@ -3,6 +3,10 @@
 Interviews have their own section in the URL: ``/YYYY/MM/DD/interviews/`` (site) and
 ``/print/YYYY/MM/DD/interviews/`` (print edition), "Συνεντεύξεις" (Task 8g).
 
+On the pages of about 2011-2018 the paragraphs of ``div.post__body`` are bare ``<div>``s
+(no attributes), with empty ``<p>``s and an ad slot between; the later and earlier pages use
+``<p>`` (Task 8l).
+
 Before its WordPress site (about 2011) Ta Nea served articles as
 ``/default.asp?pid=<view>&ct=<section>&artid=<id>`` (parameters in any order, ``artId`` or
 ``artid``), now only in the Wayback Machine. Section 13 is "Γνώμες" (opinion): its links on the
@@ -24,9 +28,9 @@ from semval.sampling.listing import Item, paged_spread
 from semval.sampling.parsing import (
     br_paragraphs,
     clean,
+    div_or_p_paragraphs,
     greek_date,
     iso_date,
-    paragraphs,
     soup,
     text_of,
     url_date,
@@ -47,6 +51,10 @@ _OLD_GENRES = {"13": Genre.OPINION}  # ct=13: "Γνώμες"
 # the byline paragraph the old text starts with ("Του Ονόματος Επωνύμου")
 PARAGRAPH_BREAK = "\n\n"
 _BYLINE = re.compile(r"^(?:Του|Της|Των)\s")
+# dropped from the text; the ad slots only on the 2011-2018 pages, so that the texts already
+# held of the other years (whose ad label sits inside a <p>) stay as they were
+_DROP = "script, style"
+_BLOCK_DROP = ".advert-slot, script, style"
 
 
 def genre_of(url: str) -> Genre | NotSampled:
@@ -90,7 +98,9 @@ class TaNea:
             title=clean(str(art.get("headline") or text_of(page, "h1") or "")),
             date=iso_date(art.get("datePublished")) or url_date(url),
             genre=genre_of(url),
-            text=paragraphs(page.select_one("div.post__body"), drop="script, style"),
+            text=div_or_p_paragraphs(
+                page.select_one("div.post__body"), drop=_DROP, block_drop=_BLOCK_DROP
+            ),
         )
 
 

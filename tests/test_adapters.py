@@ -56,6 +56,20 @@ def test_tovima_parse() -> None:
     assert tovima.genre_of("https://www.tovima.gr/2025/03/04/politics/x/") == NOT_SAMPLED
 
 
+def test_tovima_2011_2018_paragraphs_are_bare_divs() -> None:
+    url = "https://www.tovima.gr/2013/04/19/opinions/palio/"
+    art = ADAPTERS["gr-tovima-website"].parse(url, page("tovima_article_divs.html"))
+    assert art.title == "Παλιός συνθετικός τίτλος"
+    assert art.date == date(2013, 4, 19)
+    assert art.genre == Genre.OPINION
+    assert art.text.split(tanea.PARAGRAPH_BREAK) == [
+        "Πρώτη συνθετική παράγραφος με έμφαση για δοκιμή.",
+        "Δεύτερη παράγραφος με έντονα μέσα.",
+        "Τρίτη παράγραφος σε p.",
+        "Τέταρτη και τελευταία.",
+    ]
+
+
 def test_tovima_bulk_import_of_2008_11_24_25_is_out_of_scope() -> None:
     # The pre-relaunch archive was imported on 2008-11-24/25: those URLs and pages carry the
     # import date, not the publication date, so they are never sampled or dated.
@@ -93,6 +107,26 @@ def test_tanea_parse() -> None:
         "1. Ένα αριθμημένο σημείο.",
         "Ο συγγραφέας είναι φανταστικός.",
     ]
+
+
+def test_tanea_2011_2018_paragraphs_are_bare_divs() -> None:
+    url = "https://www.tanea.gr/2014/01/02/opinions/palia/"
+    art = ADAPTERS["gr-tanea-website"].parse(url, page("tanea_article_divs.html"))
+    assert art.title == "Παλιά συνθετική άποψη"
+    assert art.date == date(2014, 1, 2)
+    assert art.genre == Genre.OPINION
+    assert art.text.split("\n\n") == [
+        "Η πρώτη παράγραφος της δοκιμής.",
+        "Έντονο: η δεύτερη παράγραφος.",
+        "Μια γραμμή και η επόμενη.",
+        "Ο συγγραφέας είναι φανταστικός.",
+    ]
+
+
+def test_tanea_page_with_only_an_ad_slot_is_still_rejected() -> None:
+    url = "https://www.tanea.gr/2006/12/02/opinions/epistoles/"
+    with pytest.raises(ParseError):
+        ADAPTERS["gr-tanea-website"].parse(url, page("tanea_article_empty.html"))
 
 
 def test_tanea_interviews_section() -> None:

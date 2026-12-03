@@ -51,6 +51,62 @@ def paragraphs(container: Tag | None, selector: str = "p", drop: str | None = No
     return text
 
 
+def has_bare_divs(container: Tag | None) -> bool:
+    """Does ``container`` hold a child ``<div>`` with no attributes and some text? Such divs
+    are paragraphs on some older pages, which have few or no ``<p>`` tags."""
+    if container is None:
+        return False
+    return any(
+        not div.attrs and div.get_text(strip=True)
+        for div in container.find_all("div", recursive=False)
+    )
+
+
+_BLOCKS = ("p", "div")
+
+
+def block_paragraphs(container: Tag | None, drop: str | None = None) -> str:
+    """Text of ``container`` with one paragraph per block (``<p>`` or ``<div>``), for pages
+    whose paragraphs are ``<div>`` elements, alone or mixed with ``<p>``.
+
+    Each text node belongs to its nearest block inside ``container``; text outside any block
+    (a loose link or label) is left out. ``<br>`` is a space. ``drop`` as for ``paragraphs``.
+    """
+    if container is None:
+        raise ParseError("article body not found")
+    if drop:
+        for el in container.select(drop):
+            el.decompose()
+    for el in container.find_all(["script", "style"]):
+        el.decompose()
+    for br in container.find_all("br"):
+        br.replace_with(" ")
+    blocks: dict[int, list[str]] = {}  # by id of the block, in document order
+    for node in container.find_all(string=True):
+        if type(node) is not NavigableString:  # comments
+            continue
+        block = node.find_parent(_BLOCKS)
+        if block is None or block is container:
+            continue
+        if not any(parent is container for parent in block.parents):
+            continue
+        blocks.setdefault(id(block), []).append(str(node))
+    text = "\n\n".join(p for parts in blocks.values() if (p := clean("".join(parts))))
+    if not text:
+        raise ParseError("article body is empty")
+    return text
+
+
+def div_or_p_paragraphs(
+    container: Tag | None, drop: str | None = None, block_drop: str | None = None
+) -> str:
+    """``block_paragraphs`` if ``container`` has paragraphs in bare ``<div>``s, else
+    ``paragraphs`` (one per ``<p>``). ``block_drop``: the ``drop`` of the first, if another."""
+    if has_bare_divs(container):
+        return block_paragraphs(container, drop=block_drop or drop)
+    return paragraphs(container, drop=drop)
+
+
 def meta(page: BeautifulSoup, prop: str) -> str | None:
     """Content of ``<meta property=prop>`` or ``<meta name=prop>``."""
     tag = page.find("meta", attrs={"property": prop}) or page.find("meta", attrs={"name": prop})

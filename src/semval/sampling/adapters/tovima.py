@@ -5,6 +5,9 @@ Before the November 2008 relaunch the site served the print edition as
 the Wayback Machine. Those URLs carry no section: the page's ``<title>`` does ("Το ΒΗΜΑ
 onLine - ΓΝΩΜΕΣ"), and its issue line gives the date ("Κυριακή 6 Ιανουαρίου 2008 - Αρ.
 Φύλλου 15254"). Layout seen on a capture of 2008-01-06 (desk research, Task 8f).
+
+On the pages of about 2011-2018 the paragraphs are bare ``<div>``s, alone or mixed with
+``<p>``s, as on Ta Nea (same publisher; Task 8l).
 """
 
 import re
@@ -19,6 +22,7 @@ from semval.sampling.jsonld import find_typed
 from semval.sampling.listing import Item, paged_spread
 from semval.sampling.parsing import (
     clean,
+    div_or_p_paragraphs,
     dmy_date,
     greek_date,
     greek_key,
@@ -89,7 +93,7 @@ class ToVima:
             title=clean(str(art.get("headline") or text_of(page, "h1") or "")),
             date=day,
             genre=genre_of(url),
-            text=paragraphs(page.select_one("div.post-body.main-content"), drop=_DROP),
+            text=div_or_p_paragraphs(page.select_one("div.post-body.main-content"), drop=_DROP),
         )
 
 
