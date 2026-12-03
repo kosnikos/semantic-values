@@ -16,6 +16,7 @@ import pytest
 
 from conftest import bare, make_source
 from semval.sampling.adapters import adapters_for
+from semval.sampling.archive import wayback_lookup_url
 from semval.sampling.crawl_config import CrawlConfig
 from semval.sampling.depth import Bucket, render_depth_md, run_depth
 from semval.sampling.discovery import DiscoveredUrl
@@ -731,3 +732,32 @@ def test_budget_stop_before_the_archive_keeps_the_attempt_due(tmp_path: Path) ->
         row = index.row(canonical_url(gone))
         assert (row.status, row.archived) == (FetchStatus.OK, True)
     assert transport.pages().count(gone) == 1  # the live site was asked once
+
+
+def test_an_unreadable_negative_entry_never_reasks_a_recorded_url(tmp_path: Path) -> None:
+    """A ``.neg`` file cut short is a cache miss, but fetch once still holds: a URL the index
+    records as gone with no capture is never asked of the archive again."""
+    gone = "https://a.test/opinion/gone"
+
+    def handler(url: str) -> Response:  # live: gone; archive: "no captures" (a 404)
+        return Response(404, "")
+
+    transport = Router(handler)
+    src = source(crawl={"archive_prefixes": ["/opinion/"]})
+
+    def run() -> None:
+        with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+            index.add(gone, src.id, SM)
+            IndexedFetcher(fetcher(tmp_path, transport), index,
+                           archive_sources=[src]).get_or_archived(gone)  # fmt: skip
+
+    run()
+    asked = transport.pages()
+    assert asked == [gone, wayback_lookup_url(gone)]
+    (neg,) = (tmp_path / "http").glob("*.neg")
+    neg.write_text('{"url": "', encoding="utf-8")  # cut short by a hard kill
+    run()
+    assert transport.pages() == asked  # nothing asked again, live or archive
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        row = index.row(canonical_url(gone))
+        assert (row.status, row.archived) == (FetchStatus.GONE, True)

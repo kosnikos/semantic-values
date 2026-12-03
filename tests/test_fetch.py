@@ -484,3 +484,62 @@ def test_host_gate_shares_a_challenge(tmp_path: Path) -> None:
     result = b.get("https://a.test/y")  # another worker: the host is not asked again
     assert (result.outcome, result.reason) == (FetchOutcome.CHALLENGE, BlockReason.HOST_CHALLENGED)
     assert transport.calls == ["https://a.test/robots.txt", "https://a.test/x"]
+
+
+# -- cache files: atomic writes, unreadable files ---------------------------------------------
+
+
+def _fail_replace(monkeypatch) -> None:
+    """A hard stop between writing a cache file's content and putting it in place."""
+
+    def broken(src, dst) -> None:
+        raise OSError("killed mid-write")
+
+    monkeypatch.setattr("semval.sampling.fetch.os.replace", broken)
+
+
+def test_an_interrupted_cache_write_leaves_no_page(tmp_path: Path, monkeypatch) -> None:
+    fetcher, _ = make({}, tmp_path)
+    _fail_replace(monkeypatch)
+    with pytest.raises(OSError):
+        fetcher._cache_write("https://a.test/x", FREE_PAGE)
+    assert fetcher.cached("https://a.test/x") is None  # never a truncated page
+    assert list((tmp_path / "http").iterdir()) == []  # and no temp file left behind
+
+
+def test_an_interrupted_negative_write_leaves_no_entry(tmp_path: Path, monkeypatch) -> None:
+    fetcher, _ = make({}, tmp_path)
+    _fail_replace(monkeypatch)
+    with pytest.raises(OSError):
+        fetcher.cache_negative("https://a.test/q", 404)
+    assert fetcher.cached_negative("https://a.test/q") is None
+    assert list((tmp_path / "http").iterdir()) == []
+
+
+def test_cache_files_are_written_whole(tmp_path: Path) -> None:
+    fetcher, _ = make({}, tmp_path)
+    fetcher._cache_write("https://a.test/x", FREE_PAGE)
+    fetcher.cache_negative("https://a.test/q", 410)
+    assert fetcher.cached("https://a.test/x").html == FREE_PAGE
+    assert fetcher.cached_negative("https://a.test/q") == 410
+    names = sorted(p.suffix for p in (tmp_path / "http").iterdir())
+    assert names == [".html", ".json", ".neg"]
+
+
+@pytest.mark.parametrize("content", [b'{"url": "https://a.test/q", "sta', b"\xff\xfe", b"{}"])
+def test_an_unreadable_negative_entry_is_a_miss(tmp_path: Path, content: bytes, caplog) -> None:
+    fetcher, _ = make({}, tmp_path)
+    fetcher.cache_negative("https://a.test/q", 404)
+    neg = fetcher._cache_path("https://a.test/q").with_suffix(".neg")
+    neg.write_bytes(content)  # a file cut short by a hard kill (before atomic writes)
+    assert fetcher.cached_negative("https://a.test/q") is None
+    assert "unreadable" in caplog.text
+
+
+def test_an_unreadable_cached_page_is_a_miss(tmp_path: Path, caplog) -> None:
+    fetcher, _ = make({}, tmp_path)
+    fetcher._cache_write("https://a.test/x", "Καλημέρα " * 50)
+    page = fetcher._cache_path("https://a.test/x")
+    page.write_bytes(page.read_bytes()[:-2])  # cut inside a two-byte character
+    assert fetcher.cached("https://a.test/x") is None
+    assert "unreadable" in caplog.text

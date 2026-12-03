@@ -1,4 +1,4 @@
-"""A polite HTTP fetcher: robots.txt, Crawl-delay, honest user-agent, on-disk cache.
+"""A polite HTTP fetcher: robots.txt, Crawl-delay, honest user-agent, on-disk cache (atomic).
 
 Source-agnostic. Rules (parent spec section 3, tagging spec section 5.5): obey robots.txt for
 our own user-agent, wait at least ``MIN_DELAY_FLOOR_S`` (or the host's Crawl-delay, if
@@ -12,7 +12,9 @@ challenged host is not requested again. Redirects are followed by hand (at most
 import hashlib
 import json
 import logging
+import os
 import re
+import tempfile
 import threading
 import time
 from collections.abc import Mapping
@@ -279,15 +281,25 @@ class PoliteFetcher:
         """Remember that ``url`` answered ``status`` (a definite "nothing here", such as an
         archive index's 404 "No Captures found"), so a rerun need not ask again."""
         path = self._cache_path(url).with_suffix(".neg")
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(json.dumps({"url": url, "status": status}), encoding="utf-8")
+        _write_atomic(path, json.dumps({"url": url, "status": status}))
 
     def cached_negative(self, url: str) -> int | None:
-        """The status ``cache_negative`` stored for ``url``, or None. Never a request."""
+        """The status ``cache_negative`` stored for ``url``, or None. Never a request.
+
+        An unreadable entry (cut short by a hard kill before writes were atomic) is a miss, with
+        a warning. Fetch once still holds where it matters: a URL whose outcome the URL index
+        records is never asked again whatever the cache holds (``IndexedFetcher``); only a
+        query kept in the cache alone (an archive discovery query) may be asked once more.
+        """
         path = self._cache_path(url).with_suffix(".neg")
         if not path.exists():
             return None
-        return int(json.loads(path.read_text(encoding="utf-8"))["status"])
+        try:
+            return int(json.loads(path.read_text(encoding="utf-8"))["status"])
+        except (ValueError, KeyError, TypeError) as err:  # JSONDecodeError, UnicodeDecodeError
+            log.warning("unreadable negative cache entry %s (%s); treated as absent", path.name,
+                        type(err).__name__)  # fmt: skip
+            return None
 
     def cached(self, url: str) -> FetchResult | None:
         """The cached page for ``url``, classified as ``get`` would, or None. Never a request."""
@@ -393,12 +405,34 @@ class PoliteFetcher:
         return self.cache_dir / f"{hashlib.sha256(url.encode('utf-8')).hexdigest()}.html"
 
     def _cache_read(self, url: str) -> str | None:
+        """The cached body of ``url``, or None (an unreadable file is a miss, with a warning)."""
         path = self._cache_path(url)
-        return path.read_text(encoding="utf-8") if path.exists() else None
+        if not path.exists():
+            return None
+        try:
+            return path.read_text(encoding="utf-8")
+        except UnicodeDecodeError:  # cut short by a hard kill before writes were atomic
+            log.warning("unreadable cached page %s; treated as absent", path.name)
+            return None
 
     def _cache_write(self, url: str, body: str) -> None:
+        """Write the page (then its metadata) whole or not at all: a hard kill never leaves a
+        truncated page for fetch once to serve for ever."""
         path = self._cache_path(url)
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(body, encoding="utf-8")
+        _write_atomic(path, body)
         meta = {"url": url, "fetched": time.strftime("%Y-%m-%dT%H:%M:%S")}
-        path.with_suffix(".json").write_text(json.dumps(meta), encoding="utf-8")
+        _write_atomic(path.with_suffix(".json"), json.dumps(meta))
+
+
+def _write_atomic(path: Path, text: str) -> None:
+    """Write ``text`` to ``path`` through a temp file in the same directory and
+    ``os.replace``, so a reader sees the old file or the whole new one, never a part."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, tmp = tempfile.mkstemp(dir=path.parent, prefix=f".{path.name}.", suffix=".tmp")
+    try:
+        with os.fdopen(fd, "w", encoding="utf-8") as out:  # as Path.write_text
+            out.write(text)
+        os.replace(tmp, path)
+    except BaseException:
+        Path(tmp).unlink(missing_ok=True)
+        raise
