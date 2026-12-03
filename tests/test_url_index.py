@@ -494,7 +494,46 @@ def test_cli_index_reset(tmp_path: Path, capsys) -> None:
     assert main(argv) == 0
     out = capsys.readouterr().out
     assert "reset to pending: 1" in out
-    assert "left (page not cached, or archived): 1" in out
+    assert "left (page not cached, archived, or an alias): 1" in out
     with UrlIndex(db) as index:
         assert index.row("https://s.test/a").status is FetchStatus.PENDING
         assert index.row("https://s.test/b").status is FetchStatus.TOO_SHORT
+
+
+def test_reset_of_ok_rows_needs_the_opt_in(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        canonical = index.add("https://s.test/ok", "s", DiscoveryMethod.SITEMAP, date(2014, 1, 1))
+        index.record(canonical, FetchStatus.OK, doc_id="s__1", text_sha256="ab", genre="opinion")
+        with pytest.raises(ValueError, match="ok"):
+            index.reset("s", [FetchStatus.OK])
+        assert index.row(canonical).status is FetchStatus.OK
+        assert index.reset("s", [FetchStatus.OK], include_ok=True) == [canonical]
+        row = index.row(canonical)
+        assert row.status is FetchStatus.PENDING
+        assert (row.doc_id, row.text_sha256) == ("s__1", "ab")  # kept: the pool knows it held it
+
+
+def test_cli_index_reset_ok_rows(tmp_path: Path, capsys) -> None:
+    db, cache = tmp_path / "urls.sqlite", tmp_path / "http"
+    with UrlIndex(db) as index:
+        for name in ("held", "alias", "target"):
+            index.add(f"https://s.test/{name}", "s", DiscoveryMethod.SITEMAP, date(2014, 1, 1))
+        index.record("https://s.test/held", FetchStatus.OK, doc_id="s__1", text_sha256="ab")
+        index.record("https://s.test/target", FetchStatus.OK)
+        index.record("https://s.test/alias", FetchStatus.OK, alias_of="https://s.test/target")
+    fetcher = PoliteFetcher("test-agent/0", cache_dir=cache, clock=NoClock())
+    for name in ("held", "alias"):
+        fetcher._cache_write(f"https://s.test/{name}", FREE)
+    base = ["index", "reset", "--index", str(db), "--cache-dir", str(cache), "--source", "s",
+            "--status", "ok"]  # fmt: skip
+    with pytest.raises(SystemExit):
+        main(base)  # ok needs --include-ok
+    with UrlIndex(db) as index:
+        assert index.row("https://s.test/held").status is FetchStatus.OK
+    assert main([*base, "--include-ok"]) == 0
+    out = capsys.readouterr().out
+    assert "reset to pending: 1" in out  # the alias and the uncached target are left
+    assert "left (page not cached, archived, or an alias): 2" in out
+    with UrlIndex(db) as index:
+        assert index.row("https://s.test/held").status is FetchStatus.PENDING
+        assert index.row("https://s.test/alias").status is FetchStatus.OK

@@ -51,6 +51,7 @@ __all__ = [
     "is_fetchable",
     "is_held",
     "is_pool_source",
+    "is_reparse",
     "load_plan",
     "newest_depth",
     "plan_pool",
@@ -206,6 +207,18 @@ def is_held(row: UrlRecord) -> bool:
     )
 
 
+def is_reparse(row: UrlRecord) -> bool:
+    """A held page reset to PENDING (``semval index reset --include-ok``): it keeps its document
+    id and text hash until the pool parses it again from the HTTP cache, into the same
+    document. The pool treats it as held: first in its month, no try spent."""
+    return (
+        row.status is FetchStatus.PENDING
+        and row.genre in OPINION_GENRES
+        and row.doc_id is not None
+        and row.text_sha256 is not None
+    )
+
+
 def is_fetchable(row: UrlRecord) -> bool:
     """May still give a pool article: never fetched, transient under the limit, an OK page
     not judged non-opinion (read again from the cache), or a gone page with an archive
@@ -309,7 +322,9 @@ def plan_pool(
             if is_candidate(row, rules, opaque):
                 day = pool_day(row)
                 counts[src.id].setdefault(day.year, Counter())[day.month] += 1
-                held[src.id].setdefault(day.year, Counter())[day.month] += is_held(row)
+                held[src.id].setdefault(day.year, Counter())[day.month] += is_held(
+                    row
+                ) or is_reparse(row)
                 approx[src.id][day.year] += is_approx(row)
 
     years: list[CountryYearPlan] = []

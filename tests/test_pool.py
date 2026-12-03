@@ -26,6 +26,7 @@ from semval.sampling.pool import (
     write_plan,
 )
 from semval.sampling.pool_plan import _allocate, is_pool_source
+from semval.sampling.sample import doc_text_path
 from semval.sampling.urls import canonical_url
 from semval.sources import Source
 from test_url_index import ALLOW_ALL, NoClock
@@ -640,3 +641,59 @@ def test_thin_exemption_lifts_global_cap_not_own(tmp_path: Path) -> None:
     # the global 40% cap is lifted (b takes all 10), but a keeps its own 20% of what is planned
     ta, tb = cy.sources["gb-a"].target, cy.sources["gb-b"].target
     assert tb == 10 and ta == 2 and ta <= math.floor(0.2 * cy.target + 1e-9)
+
+
+def test_collect_reparses_held_documents_after_a_reset(tmp_path: Path) -> None:
+    """A held page reset to PENDING (``semval index reset --include-ok``) is parsed again from
+    the HTTP cache and replaces its document: same id and slot, the new text, no request."""
+    sources, p = two_hosts(tmp_path)
+    transport = SiteTransport()
+    first = collect(tmp_path, p, sources, transport)
+    held = {d.id: d for d in first.documents if d.source_id == "gb-a"}
+    assert len(held) == 12
+    requested = Counter(transport.article_calls())
+    # an adapter fix, seen as a fuller text in the cached pages of a's held documents
+    fetcher = PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http", clock=NoClock())
+    for doc in held.values():
+        fetcher._cache_write(doc.url, article_html(doc.url).replace("Words.", "More words."))
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        done = index.reset("gb-a", [FetchStatus.OK], include_ok=True)
+        assert len(done) == 12  # the held pages (a's other pages were never fetched)
+        # new candidates found since, some ranked above the held pages in their month
+        index.add_many([(opinion_url("a.test", m, i), "gb-a", DiscoveryMethod.SITEMAP,
+                         date(YEAR, m, 10), "url_path")
+                        for m in range(1, 13) for i in range(2, 12)])  # fmt: skip
+
+    second = collect(tmp_path, p, sources, transport)
+    assert transport.article_calls() == requested  # read from the cache: no request
+    again = {d.id: d for d in second.documents if d.source_id == "gb-a"}
+    assert again.keys() == held.keys()  # the same documents keep their slots, once each
+    assert len(second.documents) == len(first.documents) == 24
+    for doc_id, doc in again.items():
+        assert doc.text_sha256 != held[doc_id].text_sha256  # the new text replaced the old
+        text = doc_text_path(tmp_path / "raw", doc_id).read_text(encoding="utf-8")
+        assert "More words." in text
+    stats = second.stats["gb-a:2023"]
+    assert stats["reparsed"] == 12 and stats["got"] == 12
+    assert stats.get("tried", 0) == 0  # re-parses spend no tries
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        rows = [index.row(canonical_url(d.url)) for d in again.values()]
+        assert all(r.status is FetchStatus.OK and r.text_sha256 for r in rows)
+
+
+def test_collect_never_refetches_a_reset_page_gone_from_the_cache(tmp_path: Path) -> None:
+    sources, p = two_hosts(tmp_path)
+    transport = SiteTransport()
+    first = collect(tmp_path, p, sources, transport)
+    doc = next(d for d in first.documents if d.source_id == "gb-a")
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        index.reset("gb-a", [FetchStatus.OK], include_ok=True)
+    fetcher = PoliteFetcher("test-agent/0", cache_dir=tmp_path / "http", clock=NoClock())
+    fetcher._cache_path(doc.url).unlink()  # the cache lost this page
+    second = collect(tmp_path, p, sources, transport)
+    assert transport.article_calls()[doc.url] == 1  # fetched once, ever
+    kept = [d for d in second.documents if d.id == doc.id]
+    assert [d.text_sha256 for d in kept] == [doc.text_sha256]  # the old document stays
+    assert second.stats["gb-a:2023"]["reparse_not_cached"] == 1
+    with UrlIndex(tmp_path / "index" / "urls.sqlite") as index:
+        assert index.row(canonical_url(doc.url)).status is FetchStatus.OK

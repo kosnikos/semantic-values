@@ -32,7 +32,7 @@ from semval.sampling.adapters import apply_politeness
 from semval.sampling.adapters.base import SourceAdapter
 from semval.sampling.depth import UrlRules, host_groups, rank_url
 from semval.sampling.fetch import FetchOutcome, HostGate, PoliteFetcher, RequestBudgetExceeded
-from semval.sampling.index import IndexedFetcher, UrlIndex, UrlRecord
+from semval.sampling.index import FetchStatus, IndexedFetcher, UrlIndex, UrlRecord
 from semval.sampling.pool_plan import (
     DEFAULT_POOL_DIR,
     MONTHS,
@@ -42,6 +42,7 @@ from semval.sampling.pool_plan import (
     is_candidate,
     is_held,
     is_pool_source,
+    is_reparse,
     pool_day,
 )
 from semval.sampling.sample import (
@@ -180,9 +181,10 @@ class _YearRun:
         rules, opaque = UrlRules(src.crawl), src.crawl.opaque_urls
         rows = indexed.index.dated_urls(src.id, date(year, 1, 1), date(year, 12, 31))
         # articles already in this run's pool (kept when picked for another year) first,
-        # then the other held ones, then the rest in hash-rank order
+        # then the other held ones (and held ones reset for a re-parse), then the rest in
+        # hash-rank order
         rows = sorted((r for r in rows if is_candidate(r, rules, opaque)),
-                      key=lambda r: (not run.has(r.doc_id), not is_held(r),
+                      key=lambda r: (not run.has(r.doc_id), not (is_held(r) or is_reparse(r)),
                                      rank_url(r.canonical)))  # fmt: skip
         self.queues: dict[int, deque[UrlRecord]] = {m: deque() for m in MONTHS}
         for row in rows:
@@ -194,7 +196,7 @@ class _YearRun:
         queue = self.queues[month]
         if self.run.stop.is_set() or not queue:
             return False
-        return is_held(queue[0]) or self.tries < self.max_tries
+        return is_held(queue[0]) or is_reparse(queue[0]) or self.tries < self.max_tries
 
     def take(self, month: int) -> None:
         row = self.queues[month].popleft()
@@ -203,8 +205,20 @@ class _YearRun:
             self.stats["held"] += 1
             self.got[month] += 1
             return
-        self.tries += 1
-        self.stats["tried"] += 1
+        reparse = is_reparse(row)  # a held page parsed again from the cache: no try spent
+        if reparse and self.indexed.fetcher.cached(row.url) is None:
+            # its page left the cache: never requested again (fetch once); the document
+            # it held stays, as it was
+            log.warning("%s: reset for a re-parse but not cached; old text kept", row.url)
+            self.indexed.index.record(row.canonical, FetchStatus.OK)
+            self.run.keep(self.run.held_doc(self.src, row), self.src.country, self.year)
+            self.stats["held"] += 1
+            self.stats["reparse_not_cached"] += 1
+            self.got[month] += 1
+            return
+        if not reparse:
+            self.tries += 1
+            self.stats["tried"] += 1
         before = self.indexed.fetcher.requests
         scratch: Counter[str] = Counter()
         try:  # any date in the window is kept: the page's own year decides where it counts
@@ -223,7 +237,7 @@ class _YearRun:
         if doc is not None:
             self.run.keep(doc, self.src.country, self.year)
             self.got[month] += 1
-            self.stats["fetched"] += 1
+            self.stats["reparsed" if reparse else "fetched"] += 1
             return
         if scratch[str(Skip.OUT_OF_RANGE)]:
             found = self.indexed.index.row(row.canonical)

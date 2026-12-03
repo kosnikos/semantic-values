@@ -123,7 +123,8 @@ class FetchStatus(StrEnum):
 
 _RETRYABLE = frozenset({FetchStatus.PENDING, FetchStatus.TRANSIENT})
 # What parsing a fetched page gave: the statuses ``semval index reset`` may set back to PENDING
-# after an adapter fix. The fetch outcomes (gone, not free, challenge, robots) are never reset.
+# after an adapter fix. The fetch outcomes (gone, not free, challenge, robots) are never reset;
+# OK only on request (``include_ok``: re-parse held pages after an adapter fix).
 RESETTABLE = (
     FetchStatus.PARSE_ERROR,
     FetchStatus.TOO_SHORT,
@@ -399,17 +400,21 @@ class UrlIndex:
         since: date | None = None,
         until: date | None = None,
         keep: Callable[[UrlRecord], bool] | None = None,
+        include_ok: bool = False,
     ) -> list[str]:
         """Set the source's rows of ``statuses`` back to PENDING, so that the next run parses
         them again (after an adapter fix); return their canonical URLs, sorted.
 
         Only rows whose page date, else discovery date, is in ``[since, until]`` (either bound
         may be open; an undated row only when both are) and that ``keep`` allows. The other
-        fields stay: the next fetch replaces them. The caller makes sure the page is cached,
-        so that the re-parse makes no request (fetch once).
+        fields stay: the next fetch replaces them; a held page keeps its ``doc_id`` and text
+        hash meanwhile, so the pool re-parses it first, into the same document
+        (``pool_plan.is_reparse``). The caller makes sure the page is cached, so that the
+        re-parse makes no request (fetch once). OK rows only with ``include_ok``.
         """
         wanted = {FetchStatus(s) for s in statuses}
-        if bad := sorted(wanted - set(RESETTABLE)):
+        allowed = set(RESETTABLE) | ({FetchStatus.OK} if include_ok else set())
+        if bad := sorted(wanted - allowed):
             raise ValueError(f"only parse outcomes may be reset, not: {', '.join(bad)}")
         rows = self._db.execute(
             f"SELECT {_COLUMNS} FROM urls WHERE source_id = ?", (source_id,)

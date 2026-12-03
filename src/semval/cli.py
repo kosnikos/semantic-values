@@ -201,16 +201,19 @@ def _index_reset(args: argparse.Namespace) -> int:
     left: list[str] = []
 
     def cached(row: UrlRecord) -> bool:
-        if not row.archived and fetcher.cached(row.url) is not None:
+        if not row.archived and not row.alias_of and fetcher.cached(row.url) is not None:
             return True
         left.append(row.canonical)
         return False
 
     statuses = [FetchStatus(s) for s in args.status]
+    if FetchStatus.OK in statuses and not args.include_ok:
+        args.parser.error("--status ok needs --include-ok (held documents are parsed again)")
     with UrlIndex(args.index) as index:
-        done = index.reset(args.source, statuses, since=args.since, until=args.until, keep=cached)
+        done = index.reset(args.source, statuses, since=args.since, until=args.until,
+                           keep=cached, include_ok=args.include_ok)  # fmt: skip
     print(f"{args.source} ({', '.join(statuses)}): reset to pending: {len(done)}")
-    print(f"left (page not cached, or archived): {len(left)}")
+    print(f"left (page not cached, archived, or an alias): {len(left)}")
     print(f"index: {args.index}")
     return 0
 
@@ -696,7 +699,7 @@ def build_parser() -> argparse.ArgumentParser:
     smp.set_defaults(func=_sample)
 
     from semval.sampling.fetch import DEFAULT_CACHE_DIR
-    from semval.sampling.index import DEFAULT_INDEX_PATH, RESETTABLE
+    from semval.sampling.index import DEFAULT_INDEX_PATH, RESETTABLE, FetchStatus
 
     idx = sub.add_parser("index", help="the URL index (fetch once)")
     idx_sub = idx.add_subparsers(dest="index_command", required=True)
@@ -713,8 +716,10 @@ def build_parser() -> argparse.ArgumentParser:
         help="set a source's rows of the given statuses back to pending (re-parse after a fix)",
         description="Sets the rows of one source whose status is one of --status (and whose "
         "page date, else discovery date, is in --since/--until) back to pending, so that the "
-        "next pool collect parses them again. Only rows whose page is in the HTTP cache (and "
-        "not an archived capture) are reset: their re-parse makes no request.",
+        "next pool collect parses them again. Only rows whose page is in the HTTP cache (not "
+        "an archived capture, not an alias) are reset: their re-parse makes no request. "
+        "With --include-ok, OK rows too: the pool parses held documents again and replaces "
+        "their text.",
     )
     rs.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
     rs.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
@@ -723,12 +728,17 @@ def build_parser() -> argparse.ArgumentParser:
         "--status",
         action="append",
         required=True,
-        choices=[str(s) for s in RESETTABLE],
-        help="a status to reset (repeatable)",
+        choices=[str(s) for s in (*RESETTABLE, FetchStatus.OK)],
+        help="a status to reset (repeatable); ok needs --include-ok",
+    )
+    rs.add_argument(
+        "--include-ok",
+        action="store_true",
+        help="allow --status ok: held documents are parsed again from the cache and replaced",
     )
     rs.add_argument("--since", type=date.fromisoformat, default=None)
     rs.add_argument("--until", type=date.fromisoformat, default=None)
-    rs.set_defaults(func=_index_reset)
+    rs.set_defaults(func=_index_reset, parser=rs)
 
     from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_MAX_CHILD_DATES, DEFAULT_REPORT
     from semval.sampling.discovery.listing import DEFAULT_DAYS_PER_YEAR as DEFAULT_LISTING_DAYS
