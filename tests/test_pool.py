@@ -805,3 +805,31 @@ def test_a_reparse_moving_to_a_full_year_keeps_the_held_document(tmp_path: Path)
     assert second.stats[f"gb-a:{YEAR}"]["reparse_failed"] == 1
     assert max(transport.article_calls().values()) == 1
     assert len(transport.article_calls()) == 24  # no new request
+
+
+def _with_months(p: PoolPlan, sid: str, months: dict[int, int]) -> PoolPlan:
+    """``p`` with source ``sid``'s month quotas replaced (its target and pages their sum)."""
+    (cy,) = p.years
+    total = sum(months.values())
+    sy = cy.sources[sid].model_copy(update={"months": months, "target": total, "pages": total})
+    cy = cy.model_copy(update={"sources": {sid: sy}, "target": total})
+    return p.model_copy(update={"years": [cy]})
+
+
+def test_a_rerun_takes_every_held_document_before_a_fresh_try(tmp_path: Path) -> None:
+    """Held documents of an over-quota month are taken before any fresh try in another month:
+    a rerun never drops a held document nor requests a page while held ones wait."""
+    a = source("gb-a", "a.test")
+    depth = report(depth_entry(a, {YEAR: 20}))
+    base = plan(tmp_path, [a], depth, {"gb-a": {1: 10, 2: 10}}, per_year=12,
+                max_source_share=1.0)  # fmt: skip
+    transport = SiteTransport()
+    first = collect(tmp_path, _with_months(base, "gb-a", {1: 8, 2: 4}), [a], transport)
+    assert Counter(d.date.month for d in first.documents if d.date) == {1: 8, 2: 4}
+    requested = Counter(transport.article_calls())
+
+    second = collect(tmp_path, _with_months(base, "gb-a", {1: 6, 2: 6}), [a], transport)
+    assert transport.article_calls() == requested  # no fresh request while held ones wait
+    assert {d.id for d in second.documents} == {d.id for d in first.documents}
+    stats = second.stats["gb-a:2023"]
+    assert stats["held"] == 12 and stats["got"] == 12 and stats.get("tried", 0) == 0

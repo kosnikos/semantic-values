@@ -161,8 +161,8 @@ class _Collector:
 
 
 class _YearRun:
-    """Collects one source-year: months in order up to their targets, then the shortfall
-    round-robin from the months with candidates left."""
+    """Collects one source-year: every held (or re-parse) row first, then months in order
+    up to their targets, then the shortfall round-robin from the months with candidates left."""
 
     def __init__(
         self,
@@ -194,12 +194,17 @@ class _YearRun:
             self.queues[pool_day(row).month].append(row)
         self.got = dict.fromkeys(MONTHS, 0)
 
+    @staticmethod
+    def _free(row: UrlRecord) -> bool:
+        """Is ``row`` taken without a request (held, or held and reset for a re-parse)?"""
+        return is_held(row) or is_reparse(row)
+
     def ready(self, month: int) -> bool:
         """May month ``month`` take another candidate?"""
         queue = self.queues[month]
         if self.run.stop.is_set() or not queue:
             return False
-        return is_held(queue[0]) or is_reparse(queue[0]) or self.tries < self.max_tries
+        return self._free(queue[0]) or self.tries < self.max_tries
 
     def take(self, month: int) -> None:
         row = self.queues[month].popleft()
@@ -341,6 +346,14 @@ class _YearRun:
         for month in MONTHS:  # kept already, picked for another year: they count first
             while (self.queues[month] and self.run.has(self.queues[month][0].doc_id)
                    and sum(self.got.values()) < self.plan.target):  # fmt: skip
+                self.take(month)
+        # every held (or re-parse) row next, whatever its month's quota: a held document is
+        # free, the month spread is a soft goal, and a rerun with the same plan must neither
+        # drop one nor spend a fresh try while one waits (held rows sort first in each month)
+        for month in MONTHS:
+            while (self.queues[month] and self._free(self.queues[month][0])
+                   and sum(self.got.values()) < self.plan.target
+                   and not self.run.stop.is_set()):  # fmt: skip
                 self.take(month)
         for month in MONTHS:
             while (self.got[month] < self.plan.months.get(month, 0)
