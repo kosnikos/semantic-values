@@ -6,6 +6,7 @@ from collections import Counter
 from datetime import date
 from pathlib import Path
 
+import pytest
 import yaml
 
 from semval.cli import main
@@ -409,3 +410,91 @@ def test_set_dates_follows_the_add_rule(tmp_path: Path) -> None:
                 assert (a.date, a.date_kind) == (b.date, b.date_kind), url
         by_set.set_dates([("https://x.test/unknown", new_day)], "sampled_child")
         assert by_set.row("https://x.test/unknown") is None
+
+
+def _failed_rows(index: UrlIndex) -> None:
+    """Rows of source ``s`` (and one of ``t``) with permanent parse outcomes, 2014-2020."""
+    for name, day, status in [
+        ("a", date(2014, 5, 1), FetchStatus.PARSE_ERROR),
+        ("b", date(2016, 5, 1), FetchStatus.TOO_SHORT),
+        ("c", date(2020, 5, 1), FetchStatus.PARSE_ERROR),
+        ("d", date(2014, 6, 1), FetchStatus.GONE),
+    ]:
+        canonical = index.add(f"https://s.test/{name}", "s", DiscoveryMethod.SITEMAP, day)
+        index.record(canonical, status, page_date=day if name == "b" else None)
+    index.add("https://t.test/e", "t", DiscoveryMethod.SITEMAP, date(2014, 5, 1))
+    index.record("https://t.test/e", FetchStatus.PARSE_ERROR)
+
+
+def test_reset_sets_chosen_rows_back_to_pending(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        _failed_rows(index)
+        done = index.reset(
+            "s",
+            [FetchStatus.PARSE_ERROR, FetchStatus.TOO_SHORT],
+            since=date(2011, 1, 1),
+            until=date(2018, 12, 31),
+        )
+        assert done == ["https://s.test/a", "https://s.test/b"]
+        status = {c: index.row(c).status for c in
+                  ["https://s.test/a", "https://s.test/b", "https://s.test/c",
+                   "https://s.test/d", "https://t.test/e"]}  # fmt: skip
+        assert status == {
+            "https://s.test/a": FetchStatus.PENDING,
+            "https://s.test/b": FetchStatus.PENDING,
+            "https://s.test/c": FetchStatus.PARSE_ERROR,  # outside the dates
+            "https://s.test/d": FetchStatus.GONE,  # another status
+            "https://t.test/e": FetchStatus.PARSE_ERROR,  # another source
+        }
+        assert index.should_fetch("https://s.test/a")
+
+
+def test_reset_never_touches_fetch_outcomes(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        _failed_rows(index)
+        with pytest.raises(ValueError, match="gone"):
+            index.reset("s", [FetchStatus.PARSE_ERROR, FetchStatus.GONE])
+        assert index.row("https://s.test/a").status is FetchStatus.PARSE_ERROR
+
+
+def test_reset_keeps_only_rows_the_filter_allows(tmp_path: Path) -> None:
+    with UrlIndex(tmp_path / "urls.sqlite") as index:
+        _failed_rows(index)
+        done = index.reset("s", [FetchStatus.PARSE_ERROR], keep=lambda r: r.url.endswith("/c"))
+        assert done == ["https://s.test/c"]
+        assert index.row("https://s.test/a").status is FetchStatus.PARSE_ERROR
+
+
+def test_reset_rows_are_reparsed_from_the_cache_without_a_request(tmp_path: Path) -> None:
+    transport = CountingTransport({"https://s.test/a": Response(200, FREE)})
+    index, _ = run(tmp_path, transport, ["https://s.test/a"])
+    index.record("https://s.test/a", FetchStatus.PARSE_ERROR)  # as a failed parse would
+    index.close()
+    index, results = run(tmp_path, transport, ["https://s.test/a"])
+    assert results["https://s.test/a"] is None  # permanent: not served again
+    assert index.reset("s", [FetchStatus.PARSE_ERROR]) == ["https://s.test/a"]
+    index.close()
+    index, results = run(tmp_path, transport, ["https://s.test/a"])
+    assert results["https://s.test/a"].html == FREE  # from the HTTP cache
+    assert index.row("https://s.test/a").status is FetchStatus.OK
+    assert transport.article_calls() == Counter({"https://s.test/a": 1})  # one request, ever
+    index.close()
+
+
+def test_cli_index_reset(tmp_path: Path, capsys) -> None:
+    db = tmp_path / "urls.sqlite"
+    with UrlIndex(db) as index:
+        _failed_rows(index)
+    cache = tmp_path / "http"
+    fetcher = PoliteFetcher("test-agent/0", cache_dir=cache, clock=NoClock())
+    fetcher._cache_write("https://s.test/a", FREE)  # only a's page is cached
+    argv = ["index", "reset", "--index", str(db), "--cache-dir", str(cache), "--source", "s",
+            "--status", "parse_error", "--status", "too_short",
+            "--since", "2011-01-01", "--until", "2018-12-31"]  # fmt: skip
+    assert main(argv) == 0
+    out = capsys.readouterr().out
+    assert "reset to pending: 1" in out
+    assert "left (page not cached, or archived): 1" in out
+    with UrlIndex(db) as index:
+        assert index.row("https://s.test/a").status is FetchStatus.PENDING
+        assert index.row("https://s.test/b").status is FetchStatus.TOO_SHORT

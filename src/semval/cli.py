@@ -191,6 +191,30 @@ def _index_backfill(args: argparse.Namespace) -> int:
     return 0
 
 
+def _index_reset(args: argparse.Namespace) -> int:
+    """Rows of a source back to PENDING for a re-parse; only those whose page is cached and
+    not an archived capture, so that the next ``pool collect`` reads them with no request."""
+    from semval.sampling.fetch import PoliteFetcher
+    from semval.sampling.index import FetchStatus, UrlIndex, UrlRecord
+
+    fetcher = PoliteFetcher(cache_dir=args.cache_dir)  # read from its cache only: no request
+    left: list[str] = []
+
+    def cached(row: UrlRecord) -> bool:
+        if not row.archived and fetcher.cached(row.url) is not None:
+            return True
+        left.append(row.canonical)
+        return False
+
+    statuses = [FetchStatus(s) for s in args.status]
+    with UrlIndex(args.index) as index:
+        done = index.reset(args.source, statuses, since=args.since, until=args.until, keep=cached)
+    print(f"{args.source} ({', '.join(statuses)}): reset to pending: {len(done)}")
+    print(f"left (page not cached, or archived): {len(left)}")
+    print(f"index: {args.index}")
+    return 0
+
+
 _DEPTH_METHODS = ("sitemap", "listing", "paged", "wayback", "commoncrawl")
 
 
@@ -672,7 +696,7 @@ def build_parser() -> argparse.ArgumentParser:
     smp.set_defaults(func=_sample)
 
     from semval.sampling.fetch import DEFAULT_CACHE_DIR
-    from semval.sampling.index import DEFAULT_INDEX_PATH
+    from semval.sampling.index import DEFAULT_INDEX_PATH, RESETTABLE
 
     idx = sub.add_parser("index", help="the URL index (fetch once)")
     idx_sub = idx.add_subparsers(dest="index_command", required=True)
@@ -684,6 +708,27 @@ def build_parser() -> argparse.ArgumentParser:
     bf.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
     bf.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
     bf.set_defaults(func=_index_backfill)
+    rs = idx_sub.add_parser(
+        "reset",
+        help="set a source's rows of the given statuses back to pending (re-parse after a fix)",
+        description="Sets the rows of one source whose status is one of --status (and whose "
+        "page date, else discovery date, is in --since/--until) back to pending, so that the "
+        "next pool collect parses them again. Only rows whose page is in the HTTP cache (and "
+        "not an archived capture) are reset: their re-parse makes no request.",
+    )
+    rs.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    rs.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    rs.add_argument("--source", required=True, help="source id, e.g. gr-tanea-website")
+    rs.add_argument(
+        "--status",
+        action="append",
+        required=True,
+        choices=[str(s) for s in RESETTABLE],
+        help="a status to reset (repeatable)",
+    )
+    rs.add_argument("--since", type=date.fromisoformat, default=None)
+    rs.add_argument("--until", type=date.fromisoformat, default=None)
+    rs.set_defaults(func=_index_reset)
 
     from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_MAX_CHILD_DATES, DEFAULT_REPORT
     from semval.sampling.discovery.listing import DEFAULT_DAYS_PER_YEAR as DEFAULT_LISTING_DAYS

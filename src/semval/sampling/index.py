@@ -122,6 +122,14 @@ class FetchStatus(StrEnum):
 
 
 _RETRYABLE = frozenset({FetchStatus.PENDING, FetchStatus.TRANSIENT})
+# What parsing a fetched page gave: the statuses ``semval index reset`` may set back to PENDING
+# after an adapter fix. The fetch outcomes (gone, not free, challenge, robots) are never reset.
+RESETTABLE = (
+    FetchStatus.PARSE_ERROR,
+    FetchStatus.TOO_SHORT,
+    FetchStatus.WRONG_GENRE,
+    FetchStatus.OUT_OF_SCOPE,
+)
 
 
 @dataclass(frozen=True)
@@ -381,6 +389,50 @@ class UrlIndex:
             target = alias_of or row.alias_of
             if target and target != canonical and status not in _RETRYABLE:
                 self._update(target, status, fields, None, None)
+
+    @_locked
+    def reset(
+        self,
+        source_id: str,
+        statuses: Iterable[FetchStatus],
+        *,
+        since: date | None = None,
+        until: date | None = None,
+        keep: Callable[[UrlRecord], bool] | None = None,
+    ) -> list[str]:
+        """Set the source's rows of ``statuses`` back to PENDING, so that the next run parses
+        them again (after an adapter fix); return their canonical URLs, sorted.
+
+        Only rows whose page date, else discovery date, is in ``[since, until]`` (either bound
+        may be open; an undated row only when both are) and that ``keep`` allows. The other
+        fields stay: the next fetch replaces them. The caller makes sure the page is cached,
+        so that the re-parse makes no request (fetch once).
+        """
+        wanted = {FetchStatus(s) for s in statuses}
+        if bad := sorted(wanted - set(RESETTABLE)):
+            raise ValueError(f"only parse outcomes may be reset, not: {', '.join(bad)}")
+        rows = self._db.execute(
+            f"SELECT {_COLUMNS} FROM urls WHERE source_id = ?", (source_id,)
+        ).fetchall()
+        chosen = []
+        for found in rows:
+            row = _record(found, [])
+            if row.status not in wanted:
+                continue
+            day = row.page_date or row.date
+            if day is None:
+                if since or until:
+                    continue
+            elif (since and day < since) or (until and day > until):
+                continue
+            if keep is None or keep(row):
+                chosen.append(row.canonical)
+        with self._db:
+            self._db.executemany(
+                "UPDATE urls SET status = ?, attempts = 0, updated = ? WHERE canonical = ?",
+                [(str(FetchStatus.PENDING), _now(), c) for c in chosen],
+            )
+        return sorted(chosen)
 
     def _update(
         self,
