@@ -27,7 +27,8 @@ is `unknown`, not forbidden. These three, plus Rizospastis, are also editorially
 diverse: centre-left (Ta Nea / To Vima), left (EfSyn) and communist (Rizospastis).
 Kathimerini (centre-right) has a letters section (`/opinion/readers/`), but it is
 metered (`isAccessibleForFree: "false"` on the opinion and letters pages we checked),
-and robots.txt blocks AI crawlers. For forums, insomnia.gr's general-chat forum "Μπλα
+and robots.txt blocks AI crawlers. Its copyright policy also bans data mining "using any technology"
+without written permission, so Task 4b excluded it (`tdm_all`). For forums, insomnia.gr's general-chat forum "Μπλα
 Μπλα" (62k topics since 2000) is the main Greek-language forum found. Its robots.txt
 signals `ai-train=no` and blocks AI crawlers, but does not address inference use.
 r/greece is mixed Greek/English and depends on the Reddit API terms.
@@ -67,6 +68,10 @@ Before any tagging, email Alter Ego Media and EfSyn to ask whether sending excer
 commercial LLM API for research tagging is allowed. Until they answer, plan on
 aggregates-only publication for these sources.
 
+Task 4b (2026-11-24) added seven generically crawled opinion sources across the spectrum:
+`gr-eleftherostypos`, `gr-dimokratia`, `gr-estia`, `gr-liberal` (right and centre-right),
+`gr-capital`, `gr-ot` (business) and `gr-huffpost-gr`. See "Source expansion" below.
+
 ### Dead ends and leads (GR)
 
 - **efimeries.nlg.gr** (the name in the brief) does not resolve. The live host is
@@ -79,6 +84,200 @@ aggregates-only publication for these sources.
   posters, not newspaper text. It is out of scope (party voice).
 - **Separate Greek national web archive:** none apart from the NLG/Internet Archive
   portal (`gr-greek-web-archive-portal`), which covers .gr snapshots from 1996.
+- **Kathimerini, eKathimerini, Parapolitika** (Task 4b): terms reserve all text and data
+  mining, so they are excluded under the EU rule. **News247** served a bot challenge;
+  **agelioforos.gr** now redirects to a marketplace.
+
+### Source expansion (2026-11-24)
+
+Task 4b re-checked two existing GR newspaper rows that had no crawler (listed first in the
+table; the rows it skipped, and why, follow the table) and assessed 27 new candidates (all
+now registry rows; excluded ones carry the reason in `notes`). For each host, robots.txt for
+our user-agent (`semval-research/0.1`), `/.well-known/tdmrep.json`, the home page (for a
+`tdm-reservation` meta tag or header) and the sitemaps were read through `PoliteFetcher`
+(5 s floor, Crawl-delay obeyed, cached). Terms pages were read with WebFetch, or through
+`PoliteFetcher` where WebFetch was refused or returned too little (Kathimerini, eKathimerini,
+Avgi, Documento, Protagon, LiFO, Eleftheros Typos, Naftemporiki, HuffPost). No host served a `tdmrep.json`
+reservation (most 404; HuffPost and Agelioforos redirect to an HTML page; Lifo, Newsbomb, CNN
+and makthes.gr gave a plain 403 without a challenge marker; ERTNews looped on redirects). No
+home page had a `tdm-reservation` meta tag or header, and no robots.txt blocks our UA. Parse
+checks ran the generic adapter on up to 5 discovered pages per source through
+`IndexedFetcher` on the default URL index, so the fetched pages count toward the pool.
+
+"Open" uses the EU rule (spec §3): terms or a reservation that forbid *any* TDM (`tdm_all`) or
+any reuse (`all_reuse`) exclude a source; AI-training-only bans and robots.txt AI-bot blocks do
+not. Most Greek sites use the same "no copying except one personal copy" boilerplate, with no
+TDM, scraping or AI clause (`copyright_boilerplate`, open). Two publishers reserve TDM
+expressly: Kathimerini (and eKathimerini) ban "data mining using any technology" without
+written permission, and Parapolitika bans robots, scrapers, data extraction and any ML/AI
+use. Both are now excluded.
+
+Columns: **decision** (crawl = crawl config written; open/no crawl = open but no config;
+excluded); **opinion sections** and how URLs mark them; **earliest year** with its basis;
+**parse check** = pages parsed as opinion-genre / pages tried.
+
+| Source | Decision | Reason | Opinion sections (URL marker) | Earliest year | Crawl config | Parse check |
+|---|---|---|---|---|---|---|
+| `gr-kathimerini-website` (existing) | excluded | copyright policy bans "data mining using any technology" without written permission: `tdm_all` (was `copyright_boilerplate`); also metered | `/opinion/`, `/opinion/readers/`, `/columns/` | 2001 (observed) | no | not run (TDM reservation) |
+| `gr-rizospastis-website` (existing) | open, no crawl | no sitemap; columns are query-string URLs (`columnStory.do?publDate=…`); no terms page (`unknown`) | `columnStory.do`, `columnsNav.do` by date | 1997 (observed) | no | not run — needs hand-written adapter: no sitemap, query-string URLs |
+| `gr-eleftherostypos` | crawl | `copyright_boilerplate`; free | `/apopseis/slug`, editorial `/h-thesi-mas/` | 2015 (observed) | yes (sitemap.xml index + news sitemap) | 3/3 ok |
+| `gr-capital` | crawl | `copyright_boilerplate` (incl. "no database building"); free | `/arthra/ID/`, `/me-apopsi/ID/`, columns `/<name>-grafei/ID/` | 2005 (observed) | yes (monthly sitemaps 2005-01 on, listed; allnews; Google News) | 3/3 ok |
+| `gr-huffpost-gr` | crawl | no copyright terms found (`unknown`); free | `/blogs/slug/` | 2026 (observed) | yes (WordPress sitemap.xml index + news sitemap) | 3/3 ok |
+| `gr-dimokratia` | crawl | `copyright_boilerplate`; free; Crawl-delay 10 | `/apopseis/…`, editorial `/i-thesi-mas/` | 2026 (observed) | yes (sitemap_index.xml; min_delay 10) | 3/3 ok |
+| `gr-estia` | crawl | `copyright_boilerplate`; free | `/apopseis/` (1966 front-page reprints excluded) | 2026 (observed) | yes (sitemap_index.xml) | 3/3 ok |
+| `gr-ot` | crawl | `copyright_boilerplate`; free | `/YYYY/MM/DD/apopseis/…` | 2021 (observed) | yes (sitemap_index.xml) | 3/3 ok |
+| `gr-liberal` | crawl | `ai_training_only` (Content-Signal `ai-train=no`); free | `/apopsi/` (older), named columnist sections (`/k-stoypas/`, `/th-mayridis/`, …) | 2015 (observed) | yes (sitemap_index.xml) | 3/3 ok (columns) |
+| `gr-protagon` | crawl + hand-written parse (Task 8d) | `copyright_boilerplate`; free; the date is in the page header only | `/apopseis/…` (blogs, ideas, editorial), letters `/anagnwstes/` | 2009 (observed) | yes (post sitemaps; dated by `sampled_child`) | 0/5 generic; 3/3 with the adapter (2009, 2019, 2026) |
+| `gr-documento` | open, no crawl | `copyright_boilerplate`; article URLs opaque, no opinion section in page metadata | `/category/apopseis/` listing; `/article/slug/` | 2016 (observed) | no (dropped) | 0/4, all wrong genre — needs hand-written adapter |
+| `gr-in-gr` | hand-written adapter, paged listings (Task 8k) | `copyright_boilerplate`; `sitemap_index.xml` 404; news sitemap on CMS host `wp.mgmt.in.gr`, 0/100 opinion | `/apopsi/` listing (`/YYYY/MM/DD/apopsi/`, editorials `/YYYY/MM/DD/editorial/`), interviews `/interviews/` (`/YYYY/MM/DD/interviews/`) | 2005 (observed) | yes (`--methods paged`) | 3/3 (2005, 2020, 2026) + 1 interview (2014) |
+| `gr-protothema` | open, no crawl | `copyright_boilerplate`; article URLs carry news sections only | blogger hubs `/blogs/<name>/` | 2026 (observed) | no | not run — needs hand-written adapter: opinion only via blogger hubs |
+| `gr-lifo` | hand-written adapter, paged listings (Task 8d) | `copyright_boilerplate`; 134 undated Drupal sitemap pages, 1 opinion URL in 5,000 | `/apopseis` listing (columns `/stiles/`, blogs, letters), interviews `/prosopa/synenteyjeis` | 2008 (observed) | yes (`--methods paged`) | 3/3 (2008, 2015, 2026) + 1 interview |
+| `gr-avgi` | open, no crawl | `copyright_boilerplate`; `sitemap.xml` lists only the home page | `/gnomes-0/ID_slug`, `/editorial/ID_slug` | 2026 (unknown) | no | not run — needs hand-written adapter: no sitemap |
+| `gr-naftemporiki` | open, no crawl | no content terms found (`unknown`); sitemap broken (children 404) | `/opinion/` | 2026 (unknown) | no | not run — needs hand-written adapter: broken sitemap |
+| `gr-iefimerida` | open, no crawl | `copyright_boilerplate`; sitemap pages hold no opinion paths | `/opinions` listing | 2019 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-athensvoice` | open, no crawl | `copyright_boilerplate`; news sitemap 0/387 opinion; article sitemaps undated | `/apopseis/` listing (pager `?pg=N` returns page 1) | 2009 (observed) | no | not discoverable (Task 8d): undated cards, pager unusable, opinion under news paths |
+| `gr-thepressproject` | open, no crawl | no terms text found (`unknown`); flat slugs, genre is a taxonomy | none in URLs | 2010 (verified) | no | not run — needs hand-written adapter (or metadata check) |
+| `gr-cnn-greece` | open, no crawl | `copyright_boilerplate`; `/<section>/story/ID/` URLs, 0/352 opinion markers | `/focus/apopseis`, `/focus/editorial` listings | 2015 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-makedonia` | open, no crawl | `copyright_boilerplate`; flat slugs; Crawl-delay 10 | `/apopseis`, `/gnomes` listings | 2011 (observed) | no | not run — needs hand-written adapter: opinion only on listing |
+| `gr-newsbomb` | open, no crawl | `copyright_boilerplate`; no sitemap (robots none, `/sitemap.xml` 404) | `/bomber/apopseis` | 2026 (unknown) | no | not run — needs hand-written adapter: no sitemap |
+| `gr-euro2day` | open, no crawl | `copyright_boilerplate`; no sitemap; no opinion section found | none found | 2026 (unknown) | no | not run |
+| `gr-ertnews` | open, no crawl | no terms page found (`unknown`); public-broadcaster news, no opinion section | none found | 2026 (unknown) | no | not run |
+| `gr-kreport` | excluded | `copyright_boilerplate`, but subscription services (MemberPress): `partial_paywall`; genre not in URL | `/arthrografia/` listing | 2021 (observed) | no | not run |
+| `gr-ekathimerini` | excluded | terms ban "data mining using any technology" without written permission: `tdm_all` | `/opinion/ID/slug/` | 2026 (unknown) | no | not run (TDM reservation) |
+| `gr-parapolitika` | excluded | terms ban robots/scrapers, data extraction, indexing and any ML/AI use: `tdm_all` | n/a | 2026 (unknown) | no | not run (TDM reservation) |
+| `gr-news247` | excluded | news sitemap gave a 403 bot challenge (access `restricted`, so not counted) | `/gnomes/`, `/sthles/` | 2026 (unknown) | no | not run (challenge) |
+| `gr-agelioforos` | excluded | domain redirects to an unrelated marketplace (vendora.gr); access `restricted` | n/a | 2026 (unknown) | no | not run (no site) |
+
+Existing GR rows not re-checked in this task, and why:
+
+| Source | Why skipped |
+|---|---|
+| `gr-tovima-website`, `gr-tanea-website`, `gr-efsyn-website` | have hand-written adapters (no `crawl:` block by rule) |
+| `gr-kathimerini-historical-archive` | subscription-only archive (`paywall`); its TDM status follows the Kathimerini policy above, but the row was not edited |
+| `gr-nlg-efimeris` | National Library archive (OCR page scans): out of scope for crawl configs |
+| `gr-insomnia-forum`, `gr-reddit-greece` | forums: out of scope for crawl configs |
+| `gr-greek-web-archive-portal`, `gr-common-crawl-news`, `gr-gdelt-url-index` | web archives and URL indexes: out of scope for crawl configs |
+
+Totals: 29 assessed (2 existing rows re-checked, 27 new). Usable (free access) and open among
+the new rows: 22. Crawl configs: 7, all on `free` rows (Eleftheros Typos, Capital, HuffPost
+Greece, Dimokratia, Estia, OT, Liberal); each passed its parse check with 3 opinion or column
+pages. Two draft configs were dropped after failing (Protagon: no date in page metadata;
+Documento: no genre in page metadata). Excluded: Kathimerini, eKathimerini and Parapolitika
+(TDM reservations), News247 (bot challenge), Kreport (partial paywall) and Agelioforos (site
+gone).
+
+Pre-2008 depth is still thin. One new source reaches 2005-2008: Capital.gr's monthly
+sitemaps run back to at least January 2005 (2,222 URLs), and January 2008 already has 21
+`/me-apopsi/` opinion URLs; 2005 URLs are all `/story/ID/`, with no section in the path. The
+next oldest are Protagon (2009, no crawl config yet), The Press Project (2010), Makedonia (2011)
+and CNN Greece (2015). Before 2009, Greece still rests on Ta Nea (from 1997) and
+Rizospastis (daily issues from 1997, needs a hand-written adapter); Kathimerini's 2001+ site is
+now excluded by its TDM reservation. Many new rows carry `year_start` 2026 (oldest page seen, or
+a placeholder with basis `unknown`) because their archive sitemaps were not walked within the
+probe budget; their real depth is for the depth runs to measure.
+
+Limits seen: fix round 1 made every crawl config start from full-history entry points (the
+sitemap index, or for Capital every monthly sitemap, since its index lists only 13 months).
+Several indexes give their children fresh or missing `lastmod` values (Eleftheros Typos,
+Dimokratia, HuffPost, Liberal's numbered files), so even a narrow window walks the whole index
+once; sitemaps are cached afterwards. Liberal's include list names its current columnists, so
+new columnists are missed until added.
+
+### More sources for 2005-2012 (Task 8c, 2026-11-25)
+
+Before this task, the free, open GR sources with opinion URLs that depth could count in
+2005-2012 were Ta Nea (every year) and Capital (2006-2012). Task 8c built a hand-written
+adapter for Rizospastis, opened To Vima's older sitemaps, followed up the unconfigured rows
+whose notes left work open, and assessed 12 new candidates (regional dailies, economic
+papers, weeklies, the Eleftherotypia archive). Method as in Task 4b: robots.txt for our
+user-agent, `tdmrep.json`, the sitemaps (through `PoliteFetcher`), terms pages (through
+`PoliteFetcher`, Greek text read), and a parse check of 3 article pages per configured source
+through `IndexedFetcher`, so those pages count toward the pool.
+
+| Source | Decision | Reason | Earliest year (basis) | 2005-2012 opinion volume (rough) | Parse check |
+|---|---|---|---|---|---|
+| `gr-rizospastis-website` (existing) | hand-written adapter (day listing) + discovery `crawl:` | KKE organ, one clearly labelled strand; the day listing is the issue's commentary page "Από μέρα σε μέρα" (`columnPage.do?columnId=161`); genre from the story page's own labels | 1997 (observed); commentary page seen 2005, 2008, 2011 | 8-12 a day, ~5 issues a week: ~2,500 a year | 3/3 (2005, 2008, 2011) |
+| `gr-tovima-website` (existing) | crawl extended (`sitemap_ranges` over the numbered post sitemaps) | the unlisted `post-sitemap{n}.xml` series is served from late 2008; the bulk import dated 2008-11-24/25 is excluded (its pages carry the import date) | 2008 (observed); real dates from about Dec 2008 | 2009-2012: ~500 a month (77-89 `/opinions/` per file, ~5 files a month) | 3/3 (2008 import, 2009, 2011) |
+| `gr-eleftheria-larissa` | crawl | `ai_training_only` (Content-Signal); "Άρθρα" section `/arthra/` | 2008 (observed, oldest sitemap) | 34 in 2008-2012 in all: too few | 3/3 (2012) |
+| `gr-haniotika-nea` | crawl (`opaque_urls`, genre from the page's section) | Συνεργασίες and Σχόλια (opinion), Επιστολές (letters); all else wrong genre | 2009 (observed, oldest sitemap) | 2009-2012: unknown share of ~10,000 posts a year | 2/3 opinion (2010); the third is local news, rejected as intended |
+| `gr-athensvoice` (existing) | open, no crawl | before ~2015 columns sit in `/stiles/archive/` with news; page section "Αρχείο" | 2009 (observed) | not countable as opinion | 1 page read (news, section Αρχείο) |
+| `gr-thepressproject` (existing) | open, no crawl | old posts are `article_type` tpp-legacy, no section | 2009 (observed) | not countable as opinion | 1 page read (tpp-legacy) |
+| `gr-imerisia` | open, no crawl | `copyright_boilerplate` (terms read); sitemap starts 2020 (site relaunch) | 2020 (observed) | none | not run |
+| `gr-voria` | excluded (fix round 1) | no terms page found, so not assessed; also no sitemap, paginated section listing only | unknown | not countable | not run |
+| `gr-topontiki` | open, no crawl | `copyright_boilerplate` (terms read); sitemaps hold the last 5 days only; no section in URLs | unknown | not countable | not run |
+| `gr-real-news` | open, no crawl | `copyright_boilerplate` (terms read); only news/page/local sitemaps; Crawl-delay 10 | unknown | not countable | not run |
+| `gr-neakriti` | open, no crawl | `copyright_boilerplate` (terms read); only "latest" sitemaps | unknown | not countable | not run |
+| `gr-kerkyrapress` | excluded (fix round 1) | robots.txt unreachable (connection error), terms not read | unknown | n/a | not run |
+| `gr-ependytis` | excluded | no site (7-byte home page, robots 404) | unknown | n/a | not run |
+| `gr-eleftherotypia` | open, archive only (Task 8f) | enet.gr is a placeholder; articles only as Wayback captures (`crawl.archive_only`); owner: included if its archive is found | 2001 (observed) | not yet measured | not run |
+| `gr-epohi` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
+| `gr-patris` | excluded | sitemap behind a 403 bot challenge | unknown | n/a | not run (challenge) |
+
+The other followed-up rows (Protagon 2009, LiFO, Avgi, in.gr, Proto Thema, Naftemporiki,
+Makedonia 2011, Documento 2016, CNN Greece 2015) have no route to 2005-2012 that depth can
+count; their notes say why. Protagon's hand-written adapter (dates from the page body) was not
+built: it starts in 2009, and 2009-2012 already have enough sources. The six excluded rows have
+access `restricted`, as `gr-agelioforos` does (Voria and Kerkyra Press because their terms
+could not be read).
+
+Free, open GR sources with about 60 or more opinion URLs a year that depth can count
+(sitemaps or a day listing), 2005-2012, after this task:
+
+| Year | Sources | Count |
+|---|---|---|
+| 2005 | Ta Nea, Rizospastis* | 2 |
+| 2006 | Ta Nea, Capital, Rizospastis? | 3 |
+| 2007 | Ta Nea, Capital, Rizospastis? | 3 |
+| 2008 | Ta Nea, Capital, Rizospastis*; To Vima? (December only) | 3 (4 if To Vima's December 2008 holds 60) |
+| 2009 | Ta Nea, Capital, Rizospastis?, To Vima* | 4 |
+| 2010 | Ta Nea, Capital, Rizospastis?, To Vima? | 4 |
+| 2011 | Ta Nea, Capital, Rizospastis*, To Vima* | 4 |
+| 2012 | Ta Nea, Capital, Rizospastis?, To Vima? | 4 |
+
+Ta Nea and Capital are measured by depth (`docs/research/archive-depth.md`); `*` = seen in
+this task (a day listing or sitemap of that year read); `?` = inferred: Rizospastis's
+commentary-page column id was the same in 2005, 2008 and 2011, and To Vima's 2010 and 2012
+lie between the sitemaps read for 2009, 2011 and 2013. Haniotika Nea (2009-2012) is not
+counted: its opinion share is unknown until depth samples it. Eleftheria is not counted (34
+opinion URLs in 2008-2012). 2005 stays short of 3: no other free source with countable 2005
+opinion was found (Eleftherotypia's archive is offline, Kathimerini is excluded, Capital's
+2005 URLs name no section).
+
+### Lifestyle and magazine sources (Task 8d, 2026-11-25)
+
+The owner asked for less political voices. Three free Greek magazine titles were followed up
+(all `copyright_boilerplate`, no TDM opt-out). The pool takes opinion (columns, essays,
+ideas, letters, editorials) and, by the owner's ruling of 2026-11-25, interviews; news,
+recipes, listings, shopping, horoscopes and single-work reviews stay out.
+
+| Source | Decision | Discovery | Earliest opinion year (basis) | Opinion volume per year (rough) | Parse check (IndexedFetcher) |
+|---|---|---|---|---|---|
+| `gr-lifo` | hand-written adapter + `crawl:` (genre rules) | `paged`: `/apopseis` (page n = `?page=n-1`, 20 dated cards) and `/prosopa/synenteyjeis` | 2008 (observed: page 431 of `/apopseis` is Feb-Apr 2008; the end is before page 436) | ~800 since 2024, ~300 in 2015-2019, ~160 in 2008-2011; interviews ~20 | 4/4 ok: columns 2008, 2015, 2026; interview 2026 |
+| `gr-protagon` | `crawl:` + its own parse (header date) | sitemap (post sitemaps 1-258, oldest first; `lastmod` only, so `sampled_child`) | 2009 (observed: first post sitemap 2009-04; a 2009 blog post parsed) | ~340 per 1,000-URL sitemap in 2009 (mostly blogs), 75 in 2019, ~30 now | 4/4 ok: opinion 2009, 2019, 2026; letters 2019 |
+| `gr-athensvoice` | open, no crawl | none | (2009 sitemap entry; not countable) | unknown | 2 pages read: both NewsArticle under news sections |
+
+LiFO's listing cards carry a `<time>`, so `semval depth --methods paged` (new in this task:
+the last page by exponential then binary search, each year's page range by binary search on
+page dates, 12 pages a year read and scaled) dates and counts it. Protagon's pages had no
+machine-readable article date for the generic parse; the header shows it, and the Yoast
+`WebPage` JSON-LD has it in UTC. Athens Voice's opinion hub `/apopseis/` has no pager; its
+sub-listings link `?pg=N`, but every such page is page 1, the cards show no date, and the
+pieces sit under news paths with a news `articleSection`, so it stays without a crawl config.
+
+### Athens Voice retried (Task 8i, 2026-11-25)
+
+Still no crawl config, but a usable listing was found. The article pages carry no genre: a
+2026 opinion piece and an Edito column page both show the news section in the JSON-LD
+`articleSection`, the breadcrumb, the category label and the ad context (`article_type`
+"simplearticle", as for news), so the undated article sitemaps cannot be used with
+`opaque_urls` in any year. robots.txt lists a `TaxonomyColumns` sitemap (about 99 columns,
+`/stiles/<column>/`), and those column listings page with `?pg=N` (the `/apopseis/` ones do
+not): dated cards, newest first; `/stiles/edito/` (the publisher's editorial) reaches
+2008-10 on its last page (`?pg=40`, about 20 a year). Contributor pages page too but mix a
+writer's columns with interviews and travel pieces, and print-issue pages list articles by
+news section only. Because only the listing knows a piece is a column, using it needs a
+listing-carried genre in the pipeline (recorded at discovery, kept to the pool parse); that
+is left for a later task. Requests: 25 to www.athensvoice.gr (cap 30).
 
 ## GB
 
@@ -184,7 +383,7 @@ in the tables (paywall, crawler block or no free part).
 | Evening Standard | copyright_boilerplate | 314,285 (2023) | **Registry** `gb-evening-standard`. Free (2/2 `isAccessibleForFree` true); archive from 1998. | `evidence_urls` of registry entry `gb-evening-standard` |
 | The Times / Sunday Times | all_reuse | 368,929 (2020) | robots.txt: "The Times does not permit the unlicensed use of our content for large language models", and `User-agent: *` `Disallow: /`, so our crawler is blocked. Subscription. The terms page served a device-verification challenge. | https://www.thetimes.com/robots.txt ("does not permit the unlicensed use of our content for large language models"); https://www.thetimes.com/static/terms-and-conditions (challenge page) |
 | Financial Times | all_reuse | 109,995 | Terms "expressly prohibit any use of our content or data ... in any manner for any machine learning and/or artificial intelligence purposes, including ... to generate any data or content". Subscription. | https://help.ft.com/legal-privacy/terms-and-conditions/ ("expressly prohibit any use of our content or data ... for any machine learning and/or artificial intelligence purposes"); https://www.ft.com/robots.txt |
-| Daily Telegraph | unknown | 360,345 (2020) | Blocked: terms pages returned HTTP 429 to curl and WebFetch. robots.txt blocks CCBot, ClaudeBot, GPTBot and others. | https://www.telegraph.co.uk/terms-and-conditions/ and https://www.telegraph.co.uk/customer-service/terms-conditions/ (both HTTP 429); https://www.telegraph.co.uk/robots.txt |
+| Daily Telegraph | unknown | 360,345 (2020) | **Registry** `gb-telegraph` (Task 8k, assessment only, no crawl). robots.txt lets our UA read articles and blocks AI crawlers by name; no tdmrep.json; terms page `/about-us/terms-and-conditions/` served with a not-free marker, so not read. 3/3 Opinion pages not free. | `evidence_urls` of registry entry `gb-telegraph` |
 | Daily Mirror | all_reuse | 205,332 | **Registry** `gb-mirror`. Open (s.29A(5)). Reach terms ban "any automated means, including bots, scrapers, crawlers, spiders, AI agents" and any other use without permission. 2 of 3 Opinion pieces free (one Premium); oldest page seen 2013. | `evidence_urls` of registry entry `gb-mirror` |
 | Manchester Evening News | all_reuse | 20,993 (2020) | **Registry** `gb-manchester-evening-news`. Open (s.29A(5)); same Reach terms. 4/4 news pages free; no opinion section found; oldest page seen 2019. | `evidence_urls` of registry entry `gb-manchester-evening-news` |
 | The Scotsman | all_reuse | n/a | robots.txt: AI training, dataset creation or bulk extraction "NOT permitted without written agreement and payment of £650 per page viewed". The linked Iconic Media contract allows free access only for "reading by individuals for their own personal use" and search, and says "You must not make any AI Use", which includes "any use of Content to generate, ground or inform the output of an AI Model". | https://www.scotsman.com/robots.txt ("payment of £650 per page viewed"); https://www.mediaconcierge.co.uk/ai-usage-contract-v1/ ("You must not make any AI Use of the Content without a written licence") |
@@ -243,6 +442,291 @@ Magazines:
 
 Letters pages were not checked title by title in this sweep. The s.29A conditions in spec
 §3 apply to everything above.
+
+### Source expansion (2026-11-24)
+
+Task 4a re-checked eight existing GB newspaper and magazine rows that had no crawler (listed
+first in the table; the rows it skipped, and why, follow the table) and assessed 22 new
+candidates (all now registry rows; excluded ones carry the reason in
+`notes`). For each host, robots.txt for our user-agent (`semval-research/0.1`),
+`/.well-known/tdmrep.json`, the home page (for a `tdm-reservation` meta tag or header) and
+the sitemaps were read through `PoliteFetcher` (5 s floor, Crawl-delay obeyed, cached);
+terms pages were read with WebFetch, or through `PoliteFetcher` where WebFetch is refused
+(Metro, Express, WalesOnline, Newsquest). No host had a `tdmrep.json` reservation or a
+`tdm-reservation` meta tag or header (Spectator's `tdmrep.json` is an empty 200). Parse checks
+ran the generic adapter on up to 6 discovered pages per source through `IndexedFetcher` on the
+default URL index, so the fetched pages count toward the pool. "Open" uses the GB rule: every
+contract scope, including `tdm_all` and `all_reuse`, is open under CDPA s.29A(5); robots.txt,
+bot challenges and paywalls still exclude.
+
+Columns: **decision** (crawl = crawl config written; open/no crawl = open but no config;
+excluded); **opinion sections** and how URLs mark them; **earliest year** with its basis;
+**parse check** = pages parsed as opinion-genre / pages tried.
+
+| Source | Decision | Reason | Opinion sections (URL marker) | Earliest year | Crawl config | Parse check |
+|---|---|---|---|---|---|---|
+| `gb-independent` (existing) | crawl | `copyright_boilerplate`; editorials free, comment pieces Premium | Voices: `/voices/editorials/`, `/voices/`, `/voices/letters` | 1995 (observed) | yes (editorials only) | 1/6: 1 editorial ok, 5 comment pieces not free |
+| `gb-inews` (existing) | crawl | `tdm_all` (open, s.29A); opinion pieces free | `/opinion/` | 2016 (observed) | yes | 3/3 ok |
+| `gb-unherd` (existing) | crawl | `copyright_boilerplate`; partly paywalled | all posts (`/YYYY/MM/slug/`) | 2018 (observed) | yes | 3/3 ok |
+| `gb-mirror` (existing) | crawl (Task 8k; owner partial-paywall exception) | `/opinion/` section missing from sitemaps; columns and "Voice of the Mirror" leaders listed under news paths, typed `OpinionNewsArticle` | columnist and `voice-mirror-` slugs (page decides), `/opinion/` | 1998 sitemaps (opinion slugs seen 2008-2026) | yes (sitemap index, `genre_from_page`; Crawl-delay 10) | 2/4 ok (2020 x2); 2008 column typed news (wrong genre); 2026 column not free |
+| `gb-daily-mail` (existing) | excluded | home page gave a 403 bot challenge to our UA (again on 2026-11-26, Task 8k re-check) | `/debate/` | 1994 (observed) | no | not run (challenge) |
+| `gb-prospect` (existing) | excluded | sitemap gave a 403 bot challenge | section paths | 1995 (observed) | no | not run (challenge) |
+| `gb-opendemocracy` (existing) | open, no crawl | posts Members-only (Ghost) | n/a | 2004 (observed) | no | not run (paywall) |
+| `gb-manchester-evening-news` (existing) | open, no crawl | no opinion or letters section | none | 2019 (observed) | no | not run |
+| `gb-huffpost-uk` | open, no crawl | no opinion section found; 6/6 sampled pages were news | none found (opaque `/entry/` URLs) | 2011 (verified) | no | 0/6 (pages parsed; all news) |
+| `gb-metro` | crawl | `tdm_all` (open, s.29A); free | `/opinion/`, `/opinion/letters/` listings; article URLs opaque (section in page metadata) | 2026 (observed) | yes (`opaque_urls`) | 1/10 (all 10 parsed; 1 Opinion-section page, rest news) |
+| `gb-express` | crawl | `all_reuse` (open, s.29A(5)); 4/6 comment pieces Premium | `/comment/…`, news URLs ending `-comment` | 2026 (observed) | yes (min_delay 10) | 2/6 ok, 4 not free |
+| `gb-capx` | crawl | no terms page found (`unknown`); free | all posts (single-segment slugs; `/blog`, spam and audio slugs excluded) | 2014 (verified) | yes (news + post sitemaps only; min_delay 10) | 3/3 ok |
+| `gb-spiked` | crawl | `copyright_boilerplate`; free | all posts (`/YYYY/MM/DD/slug/`) | 2001 (verified) | yes | 3/3 ok |
+| `gb-walesonline` | crawl | `all_reuse` (open, s.29A(5)); free | `/news/news-opinion/` | 2026 (observed) | yes (min_delay 10) | 3/3 ok |
+| `gb-irish-news` | open, no crawl | 6/6 opinion pages `isAccessibleForFree` false | `/opinion/` | 2026 (observed) | no | 0/6, all not free |
+| `gb-big-issue` | open, no crawl | 6/6 opinion and letters pages not free | `/opinion/`, `/life/letters/` | 2026 (observed) | no | 0/6, all not free |
+| `gb-new-statesman` | open, no crawl | 4/4 posts not free (metered) | `/comment/`; other sections mixed | 2026 (observed) | no | 0/4, all not free |
+| `gb-byline-times` | open, no crawl | genre not derivable: `articleSection` holds topic tags only | column hubs `/columns/…`; posts opaque | 2019 (verified) | no | 0/4 (pages parsed; no genre marker) — needs hand-written adapter |
+| `gb-labourlist` | open, no crawl | no section in URL or page metadata; sitemap URLs lack a day, so no date window | categories `comment-and-analysis`, `letters-to-the-editor` (listings only) | 2009 (verified) | no | 0/6 (2009 pages parsed; no genre marker) — needs hand-written adapter |
+| `gb-morning-star` | open, no crawl | no sitemap (robots has none; `/sitemap.xml` 404) | `/category/editorial`; article URLs opaque | 2026 (observed) | no | not run — needs hand-written adapter: no sitemap |
+| `gb-tribune` | open, no crawl | no sitemap; Content-Signal `ai-train=no` only (`ai_training_only`) | `/YYYY/MM/slug` | 2018 (verified) | no | not run — needs hand-written adapter: no sitemap |
+| `gb-conservativehome` | open, no crawl | sitemap redirect chain not resolved within the probe budget | posts | 2005 (verified) | no | not run (follow-up) |
+| `gb-the-national-scot` | open, no crawl | sitemap lists section pages only; paywall assumed from The Herald | `/comment/`, `/comment/columnists/`, `/community/letters/` | 2014 (verified) | no | not run — needs hand-written adapter: no article sitemap |
+| `gb-daily-star` | open, no crawl | no opinion section found | none | 2026 (observed) | no | not run |
+| `gb-spectator` | excluded | subscription weekly; sitemap index gave no response | n/a | 2026 (unknown) | no | not run |
+| `gb-herald-scotland` | excluded | paywall (~80-word bodies, Task 5e); section-only sitemap | `/opinion/columnists/`, `/opinion/herald_view/`, `/opinion/letters/` | 2026 (observed) | no | not run (paywall) |
+| `gb-the-critic` | excluded | truncated bodies (Task 5e) | `/category/column/` | 2019 (verified) | no | not run (paywall) |
+| `gb-scotsman` | excluded | 403 bot challenge; robots asks £650/page for AI use | n/a | 2026 (unknown) | no | not run (challenge) |
+| `gb-belfast-telegraph` | excluded | 403 bot challenge on the home page | n/a | 2026 (unknown) | no | not run (challenge) |
+| `gb-the-sun` | excluded | robots.txt `User-agent: *` disallows `/`; LLM-use reservation (`tdm_all`, access `restricted` so it is not counted) | n/a | 2026 (unknown) | no | not run (robots) |
+
+Existing GB rows not re-checked in this task, and why:
+
+| Source | Why skipped |
+|---|---|
+| `gb-guardian-website`, `gb-evening-standard`, `gb-conversation-uk` | have hand-written adapters (no `crawl:` block by rule) |
+| `gb-guardian-open-platform` | contract-bound API: closed in GB (no s.29A override for `api`) |
+| `gb-bbc-news` | mostly straight news, no opinion section; robots.txt bans scraping and TDM |
+| `gb-hello`, `gb-ok-magazine` | celebrity weeklies with no opinion section (popular-magazine stream) |
+| `gb-good-housekeeping-uk`, `gb-woman-and-home` | home, health and beauty service journalism with no opinion section |
+| `gb-reddit-unitedkingdom`, `gb-reddit-askuk`, `gb-mumsnet` | forums: out of scope for crawl configs |
+| `gb-uk-web-archive`, `gb-common-crawl-news`, `gb-gdelt-url-index`, `gb-british-newspaper-archive` | web archives, URL indexes and a paid archive: out of scope for crawl configs |
+
+Totals: 30 assessed (8 existing rows re-checked, 22 new). Usable (free access) and open among
+the new rows: 11 (`gb-metro`, `gb-capx`, `gb-spiked`, `gb-walesonline`, `gb-huffpost-uk`,
+`gb-labourlist`, `gb-byline-times`, `gb-morning-star`, `gb-tribune`, `gb-conservativehome`,
+`gb-daily-star`; `gb-the-sun` is robots-blocked, so its access is `restricted`). Crawl configs: 8 (4 on `free`
+rows: Metro, CapX, spiked, WalesOnline; 4 on `partial_paywall` rows: Independent, i, UnHerd,
+Express, whose free pages pass the `isAccessibleForFree` check). Parse checks passing with 3
+opinion pages: i, UnHerd, CapX, spiked, WalesOnline; Express (2), Independent (1) and Metro (1)
+parsed fine but ran out of free or opinion candidates within the request budget.
+
+Two limits of the generic adapter showed up. Sitemaps whose URLs carry only year and month
+(UnHerd, LabourList) or whose dates sit in the query string (i, Metro) are not window-filtered
+by URL date, only by `lastmod`. Sites whose genre lives only on listing pages (Mirror,
+LabourList, Byline Times, Morning Star, The National) need hand-written adapters.
+
+Task 4b fix round 1 (full-history entry points): `gb-independent` now starts from the
+`/sitemap.xml` index (dated article sitemaps from 1995) plus Google News. The `/sitemap.xml`
+of Metro (yearly, 2011-2026, read with one request), Express (monthly section sitemaps from
+2017) and the i (daily from 2016) were confirmed as full-history indexes; CapX already lists
+all its post sitemaps, with excludes for `/blog`, static, spam and audio slugs.
+
+### More sources for 2005-2012 (Task 8b, 2026-11-25)
+
+Before this task, spiked was the only free, open GB source with opinion URLs that depth
+could count in 2005-2012 (the Guardian adds 2006 on through its day listing). Task 8b followed
+up the unconfigured rows whose notes left work open and assessed 13 new candidates: political
+blogs that are publications, think-tank and campaign sites, and a regional daily. Method as in
+Task 4a: robots.txt for our user-agent, `tdmrep.json`, the home page's `tdm-reservation` meta,
+the sitemaps (through `PoliteFetcher`), terms pages (WebFetch, or `PoliteFetcher`), and a
+parse check of 3 article pages from 2005-2012 per configured source through `IndexedFetcher`,
+so those pages count toward the pool. Blogs whose every post is commentary map all post URLs
+to opinion (as spiked and CapX do); LabourList only for 2009-2012, and Left Foot Forward
+by the section on the page (fix round 1).
+
+| Source | Decision | Reason | Earliest year (basis) | 2005-2012 opinion volume (rough) | Parse check |
+|---|---|---|---|---|---|
+| `gb-conservativehome` (existing) | crawl | sitemap redirect resolved: `/sitemap.xml` 301 to Yoast `/sitemap_index.xml` | 2005 (verified); oldest seen 2007 | 2007-2012: hundreds to 1,000+ a year | 3/3 (2010, 2011, 2012) |
+| `gb-labourlist` (existing) | crawl | `/YYYY/MM/slug/` dated by `url_date_regex`; no section in URL or page, so opinion only for 2009-2012 posts (the comment-blog years); daily briefings excluded; Crawl-delay 10 | 2009 (verified) | 2009-2012: ~2,000-3,000 a year | 3/3 (2010) |
+| `gb-politicalbetting` | crawl | `ai_training_only` (Content-Signal); polling commentary blog | 2004 (observed, sitemap) | 2005-2007: ~520-590 a year; 2009: 586+, 2010: 1,247 | 3/3 (2005, 2006, 2007) |
+| `gb-slugger-otoole` | crawl + hand-written adapter | `all_reuse` (open, s.29A(5)); generic parse misdated old posts | 2003 (observed, sitemap) | ~4,000 posts in 2007 (1,000 in Jan-Mar); other years inferred | 2/4 (2 too short) |
+| `gb-left-foot-forward` | crawl (`opaque_urls`, genre from the page's `articleSection`) | no terms page (`unknown`); only Opinion/Comment (opinion) and Columnists (columns) sections count | 2009 (observed); opinion sections seen 2026 only | 2009-2012: little or none (old posts have topic sections only) | 3 posts of 2010-2011 wrong genre (topic sections); 2/2 posts of Oct 2026 kept |
+| `gb-bella-caledonia` | crawl | no terms page (`unknown`) | 2007 (observed) | 2010: 142, 2011: 364, 2012: 409 (2009: 57) | 3/3 (2011, 2011, 2012) |
+| `gb-guido-fawkes` | open, no crawl | posts self-labelled `News` (JSON-LD `articleSection`); body not extractable | 2004 (observed) | ~2,000 posts a year, but news | 0/3 (empty body) |
+| `gb-new-internationalist` | open, no crawl | ~20 opinion-like URLs a year in 2005-2012 (mostly features) | 1973 (observed) | ~20 a year | not run |
+| `gb-adam-smith-institute` | open, no crawl | one 18,461-URL sitemap of undated slugs: depth cannot date by year | 2011 (observed, lastmod) | unknown | not run |
+| `gb-open-rights-group` | open, no crawl | CC BY-SA; one undated 2,702-URL sitemap, small blog | 2010 (observed, lastmod) | small | not run |
+| `gb-counterfire` | open, no crawl | opaque `/article/` URLs; genre only on `/types/` listings | 2009 (observed) | unknown | not run |
+| `gb-weekly-worker` | open, no crawl | no sitemap; archive by issue number (not a day listing) | 1993 (unknown) | ~10-15 pieces a week | not run |
+| `gb-huffpost-uk` (existing) | open, no crawl | monthly sitemaps from 2013 only; `/sitemaps/062012.xml` gave a 403 challenge | 2011 (verified) | n/a | not run (challenge) |
+| `gb-tribune` (existing) | open, no crawl | `/sitemap_index.xml`, `/wp-sitemap.xml` 404; starts 2018 | 2018 (verified) | n/a | not run |
+| `gb-morning-star` (existing) | open, no crawl | no sitemap, no day listing: depth cannot count it | 2026 (observed) | n/a | not run |
+| `gb-libdemvoice` | excluded | robots.txt behind a 403 bot challenge | 2006 (verified) | n/a | not run (challenge) |
+| `gb-socialist-worker` | excluded | robots.txt answers 403 (disallow all) | unknown | n/a | not run (robots) |
+| `gb-yorkshire-post` | excluded | robots.txt contract bars bulk extraction (£650/page); 403 bot challenge | unknown | n/a | not run (challenge) |
+
+`gb-byline-times` (2019) and `gb-opendemocracy` (Members-only) were left as they were. The
+three excluded rows have access `restricted`, as `gb-the-sun` does, so coverage does not count
+them as usable.
+
+Free, open GB sources with about 60 or more opinion URLs a year that depth can count
+(sitemaps or a day listing), 2005-2012, after this task and its fix round 1:
+
+| Year | Sources | Count |
+|---|---|---|
+| 2005 | spiked, PoliticalBetting*, Slugger? | 3 |
+| 2006 | spiked, Guardian (listing), PoliticalBetting*, Slugger? | 4 |
+| 2007 | spiked, Guardian, PoliticalBetting*, Slugger*, ConservativeHome* | 5 |
+| 2008 | spiked, Guardian, PoliticalBetting?, Slugger?, ConservativeHome* | 5 |
+| 2009 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList* | 6 |
+| 2010 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
+| 2011 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
+| 2012 | spiked, Guardian, PoliticalBetting*, Slugger?, ConservativeHome*, LabourList*, Bella Caledonia* | 7 |
+
+`*` = seen in the sitemaps read (not yet measured by depth); `?` = inferred, not seen. The
+Guardian counts from 2006 through its day listing (Task 8a). ConservativeHome is not counted
+for 2005-2006: no post from before 2007 was seen. Left Foot Forward is not counted: its
+2009-2012 posts carry topic sections only, so its section-based opinion rule finds little or
+no opinion there. The 2005 count rests on Slugger, whose 2005 posts were not seen (its
+numbered sitemaps are not in date order); the next depth run settles it.
+
+### Lifestyle, culture and magazine sources (Task 8e, 2026-11-25)
+
+The owner wants fewer political voices in the pool. Every UK year already had four or more
+free sources (the Guardian, spiked, CapX, The Conversation and political group blogs), so this
+task looked for diversity of voice: music, film, culture, ideas, humanist and religious titles.
+Method as in Task 4a: robots.txt for our user-agent, `tdmrep.json`, the home page's
+`tdm-reservation` meta and the sitemaps through `PoliteFetcher`; terms via WebFetch; and a
+parse check through `IndexedFetcher` (so those pages count toward the pool). No host had a
+`tdmrep.json` reservation or a `tdm-reservation` meta. The pool takes opinion (columns, essays,
+ideas pieces, letters, editorials) and interviews; reviews of a single film, book or record,
+news, listings and podcasts stay out. Already settled and not re-assessed: Prospect, the New
+Statesman, the Spectator, The Critic, UnHerd, Good Housekeeping UK, OK!.
+
+Two site-wide changes came with it. Pages behind the Steady membership paywall (used by The
+Quietus and Little White Lies) carry no `isAccessibleForFree` flag, only the plugin's cut
+marker, an empty `<div id="steady_paywall">`; the fetcher now treats that marker as not free.
+`GenericAdapter` has a `page_date` hook, so a source's adapter can add a date fallback.
+
+| Source | Decision | Discovery | Genre marker | Earliest opinion/interview year (basis) | Volume per year (rough) | Parse check (IndexedFetcher) |
+|---|---|---|---|---|---|---|
+| `gb-the-quietus` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-35, oldest first | path: `/opinion-and-essays/` (Anniversary series out), `/interviews/` | 2008 (observed: first post sitemap 2008-03; a 2008-04 essay parsed) | ~190 in 2008, ~550 in 2024 (187 per 1,000-URL sitemap, ~3 sitemaps a year) | 5/5 ok: opinion 2008, 2013, 2024; interview 2013, 2024 |
+| `gb-line-of-best-fit` | `crawl:` (generic) | sitemap: 176 article sitemaps, newest first, undated | path: `/features/interviews/`, `/features/opinion/` | 2007 (observed: 2007-11 pages parsed) | ~350 interviews now (47 in 7 weeks); 35 in the oldest 411-URL sitemap | 4/4 ok: opinion 2007; interview 2007, 2017, 2026 |
+| `gb-new-humanist` | `crawl:` + adapter (genre from the page) | sitemap: WordPress `wp-sitemap` (articles, posts) | page: `article_type-` class (opinion, qanda; reviews out); untyped essays and blog posts are opinion | 2007 (observed: sitemap entries of 2007-06..12; the 606 back-catalogue pieces carrying the 2007-05-31 load date are treated as undated and do not parse) | ~80-160 magazine pieces incl. reviews; ~70 blog posts (2013-) | 3/4 ok: opinion 2007 (a back-catalogue piece, read before the load-date rule), 2013; interview 2026; 1 book review wrong genre |
+| `gb-ekklesia` | `crawl:` + adapter (WebPage date) | sitemap: Yoast blog and post sitemaps | path `/blog/` (commentaries, 2006-2021); section Commentary (2021-2025, not seen) | 2006 (observed: a 2006-06-15 commentary parsed) | ~150-200 commentaries a year to 2021 | 3/5 ok: opinion 2006, 2012, 2012; 2 posts (2021, 2023) wrong genre |
+| `gb-premier-christianity` | `crawl:` + adapter (meta pubdate, own body) | sitemap: yearly `googlesitemap.aspx?year=YYYY` | path: `/opinion/`, `/columnists/`, `/interviews/`, `/magazine-editorial/` | 2016 (observed, a few); 2021 in volume (older stories moved to `/home/` with no section) | 2025: ~450; 2021: ~250; 2020: 19 | 3/4 ok: columns 2021, opinion 2025, interview 2025; 1 `/home/` story (2012) wrong genre |
+| `gb-little-white-lies` | `crawl:` + adapter (WebSite date) | sitemap: 19 article sitemaps, newest first, undated | path: `/interviews/`, `/in-conversation/` (interview), `/first-person/`, `/long-read/` (opinion) | 2013 (observed: a 2013-10 first-person piece parsed) | ~25-30 | 4/4 ok: interview 2014, 2026; first-person 2013 (read as interview before fix round 1, now opinion); opinion 2026 |
+| `gb-pinknews` | open, no crawl | none | none: `/YYYY/MM/DD/slug`, topic `articleSection` | 2005 (observed) | n/a | 2 pages read, both news |
+| `gb-clash` | open, no crawl | none | none: interviews and lists share `/features/` ("Features") | 2008 (observed) | n/a | 2 pages read |
+| `gb-huck` | open, no crawl | none | none: every piece is `/article/<slug>` | 2023 (observed lastmod) | n/a | not run |
+| `gb-dazed` | open, no crawl | none | none: `/<section>/article/<id>/`; fashion-led | 2004 (observed) | n/a | not run |
+| `gb-stylist` | open, no crawl (`tdm_all`, robots notice) | none | topic sections only | 2010 (observed) | n/a | not run |
+| `gb-cosmopolitan-uk` | open, no crawl | none | topic sections only | 2026 (observed) | n/a | not run |
+| `gb-gq-uk` | open, no crawl | none | not checked; sitemaps from 2021-12 only | 2021 (observed) | n/a | not run |
+| `gb-grazia` | open, no crawl | none | none: opinion under `/life/` | 2014 (observed) | n/a | not run |
+| `gb-the-white-review` | open, no crawl | none | none: essays and interviews share `/feature/` | 2011 (observed) | ~40 | 1 page read |
+| `gb-the-skinny` | open, no crawl | none | `/<section>/interviews/`, but no sitemap | 2005 (unknown) | n/a | not run |
+| `gb-lrb` | open, no crawl (`partial_paywall`) | none | no sitemap; only the LRB Blog is free | 1979 (unknown) | n/a | not run |
+| `gb-the-arts-desk` | open, no crawl | none | no sitemap; mostly single-work reviews | 2009 (unknown) | n/a | not run |
+| `gb-londonist` | open, no crawl | none | listings and guides, no opinion section | 2004 (unknown) | n/a | not run |
+| `gb-the-ecologist` | open, no crawl | none | no sitemap | 2009 (unknown) | n/a | not run |
+| `gb-the-oldie` | excluded | none | robots.txt answers 403 (disallow all) | n/a | n/a | not run |
+| `gb-wales-arts-review` | excluded | none | the domain redirects to an unrelated page | n/a | n/a | not run |
+
+Terms: The Line of Best Fit, Dazed, The Skinny, the LRB and the Ecologist have
+`copyright_boilerplate` terms. PinkNews and Clash ban data-mining tools, and Stylist's
+robots.txt notice reserves data mining (`tdm_all`, open in GB under s.29A(5)). The Quietus
+sets Content-Signal `ai-train=no` (`ai_training_only`). New Humanist's robots.txt welcomes AI
+training and AI input (scope `none`). Ekklesia, Premier Christianity, Little White Lies, Huck,
+The White Review and others link no terms page (`unknown`, open until checked). Cosmopolitan
+UK falls under Task 4a's Hearst UK terms; the Condé Nast UK and Bauer terms pages could not be
+read.
+
+Dating: the sitemaps of The Line of Best Fit and Little White Lies carry no publication date
+and their URLs none, so depth dates each child sitemap by one of its pieces. The Quietus and
+Ekklesia post sitemaps are chronological (dated by `lastmod` and a sampled piece). New
+Humanist's `/articles/` URLs are undated, and its WordPress sitemaps hold 2,000 mixed-year
+entries each, so depth counts them as undated until their pages are fetched. Premier's
+sitemaps are dated by year.
+
+UK lifestyle, culture and magazine sources with a crawl config, by year (opinion or interview
+URLs that depth can find; `~` = few, `?` = expected but not seen):
+
+| Years | Sources | Count |
+|---|---|---|
+| 2005 | none (Ekklesia's 2005 items are news) | 0 |
+| 2006 | Ekklesia | 1 |
+| 2007 | Ekklesia, The Line of Best Fit, New Humanist (June-December; not its back catalogue) | 3 |
+| 2008-2012 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus | 4 |
+| 2013-2015 | Ekklesia, The Line of Best Fit, New Humanist, The Quietus, Little White Lies | 5 |
+| 2016-2020 | the same five, Premier Christianity~ | 5 (+1~) |
+| 2021 | the same five, Premier Christianity | 6 |
+| 2022-2024 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, Ekklesia? | 5 (+1?) |
+| 2025-2026 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity | 5 |
+
+### More UK magazines (Task 8i, 2026-11-25)
+
+The 14 open but unconfigured rows of Task 8e were revisited, and 12 new candidates were
+assessed (culture and arts, music, science, ideas, a Black British weekly, a student paper and
+a Christian news site). Method as in Task 8e (robots.txt for our user-agent, `tdmrep.json`,
+`tdm-reservation` meta, sitemaps through `PoliteFetcher`, terms via WebFetch, a page check
+through `IndexedFetcher`). No host had a `tdmrep.json` reservation or `tdm-reservation` meta.
+None of the new hosts belongs to a group whose terms were read before.
+
+`crawl:` gained `date_fallbacks` (opt-in per source): when a page has no article date, take
+the Yoast JSON-LD `WebPage` `datePublished` (`webpage`) or a `<time datetime>` (`time`): the
+one inside the element `time_selector` names, else the first outside page furniture (header,
+nav, aside, footer, related or card blocks). The White Review has a hand-written adapter for
+its interview text.
+
+| Source | Decision | Discovery (`sampled_child`?) | Genre marker | Earliest pool-genre year (basis) | Volume per year (rough) | 3-page check (IndexedFetcher) |
+|---|---|---|---|---|---|---|
+| `gb-the-white-review` | `crawl:` + adapter (WebPage date, article-content text) | sitemap: one feature sitemap, undated, not a series (one sampled date for all) | slug: `interview-`, `an-interview-`, `in-conversation-`, roundtable (interview), `editorial` (editorial), prize announcements and shortlists and books-of-the-year out, the rest essays (opinion) | 2011 (observed: a 2011-06 page date) | ~40 | 3/3 ok: essay 2013, interview 2015, editorial 2022 |
+| `gb-the-voice` | `crawl:` (generic) | sitemap: Yoast post sitemaps 1-18; URL dates | path: `/opinion/`, `/opinion/comment/`, Black British Voices opinion and interviews, `/lifestyle/interview/`, entertainment `interview-` slugs | 2019 (observed: the post sitemaps start in 2019; 34 older URLs) | ~100 | 3/3 ok: opinion 2019, 2026; interview 2019 |
+| `gb-loud-and-quiet` | `crawl:` (generic, WebPage date) | sitemap: one interview sitemap (706), undated, not a series (one sampled date for all) | post type `/interview/` | 2016 (observed: a 2016-06 interview) | ~70 | 3/3 ok: interview 2016, 2019, 2024 |
+| `gb-studio-international` | `crawl:` (generic, `<time>` of the published-date block) | sitemap: 3 WordPress post sitemaps, undated (`sampled_child`, series by number) | slug `-interview` only (older interviews without it are missed) | 2014 (observed); site from 2001 or before | ~30-40 interviews | 4/4 ok: interview 2014, 2014, 2025, 2026 |
+| `gb-chemistry-world` | open, no crawl (`tdm_all` to be safe) | yearly sitemaps 2003-2026 | path `/opinion/` | 2004 (observed) | 35-180 | 3/3 not free (`isAccessibleForFree: false`, 2004, 2010, 2025) |
+| `gb-red-pepper` | open, no crawl | one post sitemap (763, 2023 relaunch) | none: topic `articleSection`; type taxonomy not on the page | 2014 (observed page date) | n/a | 2 pages read, no genre marker |
+| `gb-3am-magazine` | open, no crawl | 4 WordPress post sitemaps | none on the page; date as plain text only | 2005 (observed page date) | n/a | 2 pages read; generic parse finds no date |
+| `gb-physics-world` | open, no crawl | none (no Sitemap line) | n/a | unknown | n/a | not run: `Crawl-delay: 600` |
+| `gb-varsity` | open, no crawl (`ai_training_only`) | none (no sitemap) | `/comment` section | 1947 (unknown) | n/a | not run |
+| `gb-christian-today` | open, no crawl | sitemap of the newest 50 URLs only | n/a | unknown | n/a | not run |
+| `gb-louder-than-war` | open, no crawl | sitemap answered 403 | n/a | 2010 (unknown) | n/a | not run |
+| `gb-gigwise` | excluded | n/a | the domain now serves unrelated posts (sitemaps from 2023) | n/a | n/a | not run |
+| `gb-musicomh` | excluded | n/a | home page and sitemap answer 403 to our UA | n/a | n/a | not run |
+
+Of the Task 8e rows only The White Review became configurable (its slugs name the genre);
+the other 13 stay as they were (notes say why: no sitemap, topic-only sections, a mixed
+`/features/`, paywall, or not followed up).
+
+Terms: Varsity and Gigwise have personal, non-commercial-use terms with no TDM or AI clause;
+Varsity's robots.txt sets Content-Signal `ai-train=no` (`ai_training_only`). Chemistry
+World's terms allow one personal copy; the RSC reserves TDM rights for its publications
+(recorded `tdm_all`, open in GB under s.29A(5)). The Voice, Loud and Quiet, Studio
+International, Red Pepper, 3:AM and Christian Today link no terms page (`unknown`).
+
+Dating: The Voice's URLs carry the date. Studio International's three numbered post
+sitemaps are dated by sampled pieces (`sampled_child`, midpoints of the series). The White
+Review and Loud and Quiet each have a single undated sitemap, which depth dates by one
+sampled piece, so all their URLs fall in that one year until their pages are fetched; the
+pool plan will find few candidates for their other years (the page's own date still decides
+each piece's year).
+
+UK lifestyle, culture and magazine sources with a crawl config after Task 8i, by year (`~` =
+few, `?` = expected but not seen):
+
+| Years | Sources | Count |
+|---|---|---|
+| 2005 | none | 0 |
+| 2006 | Ekklesia | 1 |
+| 2007 | Ekklesia, The Line of Best Fit, New Humanist | 3 |
+| 2008-2010 | + The Quietus | 4 |
+| 2011-2012 | + The White Review | 5 |
+| 2013 | + Little White Lies | 6 |
+| 2014-2015 | + Studio International | 7 |
+| 2016-2018 | + Loud and Quiet, Premier Christianity~ | 8 (+1~) |
+| 2019-2020 | + The Voice | 9 (+1~) |
+| 2021 | the same nine, Premier Christianity | 10 |
+| 2022-2024 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, The White Review, Studio International, Loud and Quiet, The Voice, Ekklesia? | 9 (+1?) |
+| 2025 | The Line of Best Fit, New Humanist, The Quietus, Little White Lies, Premier Christianity, Studio International, Loud and Quiet, The Voice | 8 |
+| 2026 | the same, without Loud and Quiet? (its interview sitemap ends 2025-12) | 7 (+1?) |
 
 ## FR
 

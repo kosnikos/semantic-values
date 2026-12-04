@@ -2,7 +2,15 @@
 
 from pathlib import Path
 
+import pytest
 import yaml
+
+
+@pytest.fixture(autouse=True)
+def _no_archive_keys(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Tests never see the owner's Internet Archive keys: a test that wants keys sets fakes."""
+    monkeypatch.delenv("IA_S3_ACCESS", raising=False)
+    monkeypatch.delenv("IA_S3_SECRET", raising=False)
 
 
 def make_source(**overrides) -> dict:
@@ -65,3 +73,10 @@ def write_framework(
         doc["levels"] = levels
     path.write_text(yaml.safe_dump(doc), encoding="utf-8")
     return path
+
+
+def bare(counts):
+    """A depth Bucket (or a dict of them) without its method split, to compare counts alone."""
+    if isinstance(counts, dict):
+        return {k: bare(v) for k, v in counts.items()}
+    return counts.model_copy(update={"by_methods": None})

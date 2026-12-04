@@ -1,0 +1,5883 @@
+{
+  "generated": "2026-11-25",
+  "methods": [
+    "sitemap",
+    "wayback",
+    "commoncrawl"
+  ],
+  "countries": [
+    "GR",
+    "GB"
+  ],
+  "since": "2005-01-01",
+  "until": "2026-11-25",
+  "sample_per_year": 5,
+  "max_sitemaps_per_year": 24,
+  "cc_crawls_per_year": 2,
+  "sources": [
+    {
+      "id": "gb-guardian-website",
+      "name": "The Guardian website (theguardian.com)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 2,
+      "years": {
+        "2026": {
+          "urls": 479,
+          "urls_estimate": false,
+          "opinion": 31,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 31,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "error",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.46153846153846156,
+        "basis": "own",
+        "fetched": 26,
+        "ok": 14
+      }
+    },
+    {
+      "id": "gb-independent",
+      "name": "The Independent website (independent.co.uk)",
+      "country": "GB",
+      "access": "partial_paywall",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 606,
+      "years": {
+        "2005": {
+          "urls": 53062,
+          "urls_estimate": true,
+          "opinion": 1110,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 53062,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1110,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2006": {
+          "urls": 42872,
+          "urls_estimate": true,
+          "opinion": 806,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 42872,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 806,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2007": {
+          "urls": 22341,
+          "urls_estimate": true,
+          "opinion": 395,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 22341,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 395,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2008": {
+          "urls": 48083,
+          "urls_estimate": true,
+          "opinion": 778,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 48083,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 778,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2009": {
+          "urls": 62674,
+          "urls_estimate": true,
+          "opinion": 897,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 62674,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 897,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2010": {
+          "urls": 83555,
+          "urls_estimate": true,
+          "opinion": 1004,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 83555,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1004,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2011": {
+          "urls": 83737,
+          "urls_estimate": true,
+          "opinion": 1110,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 83737,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1110,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 81267,
+          "urls_estimate": true,
+          "opinion": 1083,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 81267,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1083,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2013": {
+          "urls": 86170,
+          "urls_estimate": true,
+          "opinion": 821,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 86170,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 821,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 74095,
+          "urls_estimate": true,
+          "opinion": 517,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 74095,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 517,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 86322,
+          "urls_estimate": true,
+          "opinion": 426,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 86322,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 426,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 72712,
+          "urls_estimate": true,
+          "opinion": 366,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 72712,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 366,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 71388,
+          "urls_estimate": true,
+          "opinion": 395,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 71388,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 395,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 62491,
+          "urls_estimate": true,
+          "opinion": 289,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 62476,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 289,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 63267,
+          "urls_estimate": true,
+          "opinion": 365,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 63267,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 365,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 82396,
+          "urls_estimate": true,
+          "opinion": 168,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 82396,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 168,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 140647,
+          "urls_estimate": true,
+          "opinion": 380,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 140647,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 380,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 176143,
+          "urls_estimate": true,
+          "opinion": 395,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 176143,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 395,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 145878,
+          "urls_estimate": true,
+          "opinion": 426,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 145878,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 426,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 136762,
+          "urls_estimate": true,
+          "opinion": 305,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 136762,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 305,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 137149,
+          "urls_estimate": true,
+          "opinion": 335,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 137149,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 335,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 139746,
+          "urls_estimate": true,
+          "opinion": 289,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 139222,
+          "child_dated": 200,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 289,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 75429,
+        "urls_estimate": false,
+        "opinion": null,
+        "opinion_estimate": true,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 1,
+        "ok": 1
+      }
+    },
+    {
+      "id": "gb-inews",
+      "name": "The i Paper (inews.co.uk)",
+      "country": "GB",
+      "access": "partial_paywall",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 265,
+      "years": {
+        "2016": {
+          "urls": 8563,
+          "urls_estimate": true,
+          "opinion": 753,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 8563,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 753,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 16121,
+          "urls_estimate": true,
+          "opinion": 1612,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 16121,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1612,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 24060,
+          "urls_estimate": true,
+          "opinion": 1855,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 24060,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1855,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 24272,
+          "urls_estimate": true,
+          "opinion": 1490,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 24272,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1490,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 25772,
+          "urls_estimate": true,
+          "opinion": 2135,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 25772,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2135,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 30690,
+          "urls_estimate": true,
+          "opinion": 2114,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 30690,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2114,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 30554,
+          "urls_estimate": true,
+          "opinion": 2738,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 30554,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2738,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 29763,
+          "urls_estimate": true,
+          "opinion": 2661,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 29763,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2661,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 22128,
+          "urls_estimate": true,
+          "opinion": 2669,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 22128,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2669,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 15908,
+          "urls_estimate": true,
+          "opinion": 2357,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 15908,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2357,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 12273,
+          "urls_estimate": true,
+          "opinion": 1859,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 12273,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1859,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gb-evening-standard",
+      "name": "Evening Standard (standard.co.uk, incl. Comment)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 239,
+      "years": {
+        "2005": {
+          "urls": 8221,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 8221,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2006": {
+          "urls": 12566,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 12566,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2007": {
+          "urls": 27084,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 27084,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2008": {
+          "urls": 30095,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 30095,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2009": {
+          "urls": 31079,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 31079,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2010": {
+          "urls": 20937,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 20937,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2011": {
+          "urls": 19677,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 19677,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2012": {
+          "urls": 112970,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 112935,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2013": {
+          "urls": 57729,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 57729,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2014": {
+          "urls": 45481,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 45481,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2015": {
+          "urls": 43220,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 43220,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2016": {
+          "urls": 52462,
+          "urls_estimate": false,
+          "opinion": 11,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 52462,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 11,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 52297,
+          "urls_estimate": false,
+          "opinion": 1,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 52297,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 51687,
+          "urls_estimate": false,
+          "opinion": 4,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 51687,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 51907,
+          "urls_estimate": false,
+          "opinion": 2,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 51907,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 51543,
+          "urls_estimate": false,
+          "opinion": 93,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 51543,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 93,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 55304,
+          "urls_estimate": false,
+          "opinion": 923,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 55304,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 923,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 70347,
+          "urls_estimate": false,
+          "opinion": 1393,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 70347,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1393,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 74752,
+          "urls_estimate": false,
+          "opinion": 1327,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 74752,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1327,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 67820,
+          "urls_estimate": false,
+          "opinion": 1193,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 67820,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1193,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 59455,
+          "urls_estimate": false,
+          "opinion": 488,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 59455,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 488,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 38644,
+          "urls_estimate": true,
+          "opinion": 132,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 38466,
+          "child_dated": 178,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 132,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.5,
+        "basis": "own",
+        "fetched": 26,
+        "ok": 13
+      }
+    },
+    {
+      "id": "gb-conversation-uk",
+      "name": "The Conversation UK (theconversation.com/uk)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 16,
+      "years": {
+        "2013": {
+          "urls": 1745,
+          "urls_estimate": false,
+          "opinion": 1745,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 1745,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1745,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 4586,
+          "urls_estimate": false,
+          "opinion": 4586,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 4586,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4586,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 4474,
+          "urls_estimate": false,
+          "opinion": 4474,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 4474,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4474,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 4086,
+          "urls_estimate": false,
+          "opinion": 4086,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 4086,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4086,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 3809,
+          "urls_estimate": false,
+          "opinion": 3809,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3809,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3809,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 3569,
+          "urls_estimate": false,
+          "opinion": 3569,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3569,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3569,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 3049,
+          "urls_estimate": false,
+          "opinion": 3049,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3049,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3049,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 3124,
+          "urls_estimate": false,
+          "opinion": 3124,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3124,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3124,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 2924,
+          "urls_estimate": false,
+          "opinion": 2924,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 2924,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2924,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 2943,
+          "urls_estimate": false,
+          "opinion": 2943,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 2943,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2943,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 3355,
+          "urls_estimate": false,
+          "opinion": 3355,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3355,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3355,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 4086,
+          "urls_estimate": false,
+          "opinion": 4086,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 4086,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4086,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 4100,
+          "urls_estimate": false,
+          "opinion": 4100,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 4100,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4100,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 3475,
+          "urls_estimate": false,
+          "opinion": 3475,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 3475,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3475,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "n/a",
+        "commoncrawl": "n/a"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "own",
+        "fetched": 25,
+        "ok": 13
+      }
+    },
+    {
+      "id": "gb-unherd",
+      "name": "UnHerd (unherd.com)",
+      "country": "GB",
+      "access": "partial_paywall",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 29,
+      "years": {
+        "2017": {
+          "urls": 395,
+          "urls_estimate": false,
+          "opinion": 395,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 395,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 896,
+          "urls_estimate": false,
+          "opinion": 896,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 896,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 842,
+          "urls_estimate": false,
+          "opinion": 842,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 842,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 3005,
+          "urls_estimate": true,
+          "opinion": 1005,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 2000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1005,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 2084,
+          "urls_estimate": true,
+          "opinion": 1084,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1084,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 2094,
+          "urls_estimate": true,
+          "opinion": 1094,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1094,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 2108,
+          "urls_estimate": true,
+          "opinion": 1110,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 998,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1110,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 2934,
+          "urls_estimate": true,
+          "opinion": 1182,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1752,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1182,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 3828,
+          "urls_estimate": true,
+          "opinion": 1863,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1965,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1863,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 4012,
+          "urls_estimate": true,
+          "opinion": 1657,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 2355,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1657,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gb-metro",
+      "name": "Metro (metro.co.uk)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 402,
+      "years": {
+        "2011": {
+          "urls": 33230,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 35121,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2013": {
+          "urls": 45427,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 40682,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 53396,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 71950,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 80863,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2018": {
+          "urls": 86125,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2019": {
+          "urls": 90550,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2020": {
+          "urls": 87337,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2021": {
+          "urls": 79860,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2022": {
+          "urls": 82338,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 228,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2023": {
+          "urls": 71601,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 304,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 55371,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 1098,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 46038,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 1414,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 33699,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 232,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "n/a",
+        "commoncrawl": "n/a"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 1,
+        "ok": 1
+      }
+    },
+    {
+      "id": "gb-express",
+      "name": "Daily Express (express.co.uk, incl. Comment)",
+      "country": "GB",
+      "access": "partial_paywall",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 835,
+      "years": {
+        "2017": {
+          "urls": 142620,
+          "urls_estimate": false,
+          "opinion": 16,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 142620,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 16,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 160329,
+          "urls_estimate": false,
+          "opinion": 26,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 160329,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 26,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 152946,
+          "urls_estimate": false,
+          "opinion": 13,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 152946,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 13,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 151440,
+          "urls_estimate": false,
+          "opinion": 13,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 151440,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 13,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 160860,
+          "urls_estimate": false,
+          "opinion": 47,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 160860,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 47,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 167647,
+          "urls_estimate": false,
+          "opinion": 101,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 167647,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 101,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 130913,
+          "urls_estimate": false,
+          "opinion": 211,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 130913,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 211,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 139343,
+          "urls_estimate": false,
+          "opinion": 132,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 139343,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 132,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 153435,
+          "urls_estimate": false,
+          "opinion": 73,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 153435,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 73,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 113702,
+          "urls_estimate": false,
+          "opinion": 134,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 113202,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 134,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.6666666666666667,
+        "basis": "own",
+        "fetched": 6,
+        "ok": 2
+      }
+    },
+    {
+      "id": "gb-capx",
+      "name": "CapX (capx.co, Centre for Policy Studies)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 13,
+      "years": {
+        "2014": {
+          "urls": 998,
+          "urls_estimate": true,
+          "opinion": 998,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 998,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 998,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 1989,
+          "urls_estimate": true,
+          "opinion": 1988,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1989,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1988,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 1000,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1000,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 1000,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1000,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 1000,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1000,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 1000,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1000,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 999,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 999,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 999,
+          "urls_estimate": true,
+          "opinion": 998,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 998,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 999,
+          "urls_estimate": true,
+          "opinion": 999,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 999,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 1000,
+          "urls_estimate": true,
+          "opinion": 1000,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1000,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 823,
+          "urls_estimate": true,
+          "opinion": 823,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 823,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 823,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 4,
+          "urls_estimate": false,
+          "opinion": 4,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "n/a",
+        "commoncrawl": "n/a"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 15,
+        "ok": 15
+      }
+    },
+    {
+      "id": "gb-spiked",
+      "name": "spiked (spiked-online.com)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 28,
+      "years": {
+        "2005": {
+          "urls": 712,
+          "urls_estimate": false,
+          "opinion": 712,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 712,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2006": {
+          "urls": 705,
+          "urls_estimate": false,
+          "opinion": 705,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 705,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2007": {
+          "urls": 933,
+          "urls_estimate": false,
+          "opinion": 933,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 933,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2008": {
+          "urls": 927,
+          "urls_estimate": false,
+          "opinion": 927,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 927,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2009": {
+          "urls": 856,
+          "urls_estimate": false,
+          "opinion": 856,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 856,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2010": {
+          "urls": 868,
+          "urls_estimate": false,
+          "opinion": 868,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 868,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2011": {
+          "urls": 858,
+          "urls_estimate": false,
+          "opinion": 858,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 858,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 890,
+          "urls_estimate": false,
+          "opinion": 890,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 890,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2013": {
+          "urls": 934,
+          "urls_estimate": false,
+          "opinion": 934,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 934,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 963,
+          "urls_estimate": false,
+          "opinion": 963,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 963,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 954,
+          "urls_estimate": false,
+          "opinion": 954,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 954,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 1009,
+          "urls_estimate": false,
+          "opinion": 1009,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1009,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 1212,
+          "urls_estimate": false,
+          "opinion": 1212,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1212,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 1003,
+          "urls_estimate": false,
+          "opinion": 1003,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1003,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 1316,
+          "urls_estimate": false,
+          "opinion": 1316,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1316,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 1726,
+          "urls_estimate": false,
+          "opinion": 1726,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1726,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 1781,
+          "urls_estimate": false,
+          "opinion": 1781,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1781,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 1398,
+          "urls_estimate": false,
+          "opinion": 1398,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1398,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 1394,
+          "urls_estimate": false,
+          "opinion": 1394,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1394,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 1400,
+          "urls_estimate": false,
+          "opinion": 1400,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1400,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 1379,
+          "urls_estimate": false,
+          "opinion": 1379,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1379,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 1217,
+          "urls_estimate": false,
+          "opinion": 1217,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1217,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 1,
+        "urls_estimate": false,
+        "opinion": null,
+        "opinion_estimate": true,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gb-walesonline",
+      "name": "WalesOnline (walesonline.co.uk, incl. News Opinion)",
+      "country": "GB",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 265,
+      "years": {
+        "2005": {
+          "urls": 49182,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 49182,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2006": {
+          "urls": 72570,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 72570,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2007": {
+          "urls": 77669,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 77669,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2008": {
+          "urls": 73896,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 73896,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2009": {
+          "urls": 68235,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 68235,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2010": {
+          "urls": 64698,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 64698,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2011": {
+          "urls": 67414,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 67414,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2012": {
+          "urls": 46134,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 46134,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2013": {
+          "urls": 29664,
+          "urls_estimate": false,
+          "opinion": 392,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 29637,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 392,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 32704,
+          "urls_estimate": false,
+          "opinion": 598,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 32704,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 598,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 35778,
+          "urls_estimate": false,
+          "opinion": 408,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 35778,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 408,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 32970,
+          "urls_estimate": false,
+          "opinion": 145,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 32970,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 145,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 28488,
+          "urls_estimate": false,
+          "opinion": 78,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 28488,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 78,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 22822,
+          "urls_estimate": false,
+          "opinion": 127,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 22822,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 127,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 29111,
+          "urls_estimate": false,
+          "opinion": 119,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 29111,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 119,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 36088,
+          "urls_estimate": false,
+          "opinion": 74,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 36088,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 74,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 45172,
+          "urls_estimate": false,
+          "opinion": 58,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 45172,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 58,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 54070,
+          "urls_estimate": false,
+          "opinion": 54,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 54070,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 54,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 45983,
+          "urls_estimate": false,
+          "opinion": 67,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 45983,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 67,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 45098,
+          "urls_estimate": false,
+          "opinion": 55,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 45098,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 55,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 44026,
+          "urls_estimate": false,
+          "opinion": 83,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 44026,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 83,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 40604,
+          "urls_estimate": false,
+          "opinion": 52,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 40390,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 52,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.48,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gr-tovima-website",
+      "name": "To Vima website (tovima.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 35,
+      "years": {
+        "2008": {
+          "urls": 4,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 4,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2009": {
+          "urls": 2,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 2,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 1,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 1,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 2,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 2,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 5,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 2,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 2,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 17,
+          "urls_estimate": false,
+          "opinion": 1,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 35,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 46,
+          "urls_estimate": false,
+          "opinion": 3,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 5313,
+          "urls_estimate": true,
+          "opinion": 548,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 548,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 26957,
+          "urls_estimate": true,
+          "opinion": 2388,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 3803,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2388,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 171,
+        "urls_estimate": false,
+        "opinion": null,
+        "opinion_estimate": true,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.11111111111111116,
+        "basis": "own",
+        "fetched": 18,
+        "ok": 16
+      }
+    },
+    {
+      "id": "gr-tanea-website",
+      "name": "Ta Nea website (tanea.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 1637,
+      "years": {
+        "2005": {
+          "urls": 36443,
+          "urls_estimate": false,
+          "opinion": 3094,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3094,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2006": {
+          "urls": 36900,
+          "urls_estimate": false,
+          "opinion": 3018,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3018,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2007": {
+          "urls": 44542,
+          "urls_estimate": false,
+          "opinion": 2661,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2661,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2008": {
+          "urls": 51551,
+          "urls_estimate": false,
+          "opinion": 2533,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2533,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2009": {
+          "urls": 58328,
+          "urls_estimate": false,
+          "opinion": 2126,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2126,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2010": {
+          "urls": 57421,
+          "urls_estimate": false,
+          "opinion": 2247,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2247,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2011": {
+          "urls": 52787,
+          "urls_estimate": false,
+          "opinion": 2287,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2287,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 53357,
+          "urls_estimate": false,
+          "opinion": 2379,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2379,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2013": {
+          "urls": 62751,
+          "urls_estimate": false,
+          "opinion": 3597,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3597,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 64161,
+          "urls_estimate": false,
+          "opinion": 3813,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3813,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 56242,
+          "urls_estimate": false,
+          "opinion": 3668,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3668,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 45455,
+          "urls_estimate": false,
+          "opinion": 3449,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3449,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 45219,
+          "urls_estimate": false,
+          "opinion": 4274,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4274,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 78963,
+          "urls_estimate": false,
+          "opinion": 6003,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 6003,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2019": {
+          "urls": 87215,
+          "urls_estimate": false,
+          "opinion": 6742,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 6742,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2020": {
+          "urls": 79299,
+          "urls_estimate": false,
+          "opinion": 7320,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 7320,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2021": {
+          "urls": 73961,
+          "urls_estimate": false,
+          "opinion": 6886,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 6886,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2022": {
+          "urls": 66582,
+          "urls_estimate": false,
+          "opinion": 5189,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 5189,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2023": {
+          "urls": 72874,
+          "urls_estimate": false,
+          "opinion": 4662,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4662,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 71122,
+          "urls_estimate": false,
+          "opinion": 5610,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 5610,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2025": {
+          "urls": 71420,
+          "urls_estimate": false,
+          "opinion": 4740,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4740,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 83174,
+          "urls_estimate": false,
+          "opinion": 6402,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 6402,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "n/a",
+        "commoncrawl": "n/a"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.1875,
+        "basis": "own",
+        "fetched": 16,
+        "ok": 13
+      }
+    },
+    {
+      "id": "gr-efsyn-website",
+      "name": "Efimerida ton Syntakton website (efsyn.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "hand-written",
+      "status": "ok",
+      "sitemaps_read": 500,
+      "years": {
+        "2014": {
+          "urls": 5854,
+          "urls_estimate": true,
+          "opinion": 631,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 5854,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 631,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 41164,
+          "urls_estimate": true,
+          "opinion": 4161,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 41164,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4161,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 31703,
+          "urls_estimate": true,
+          "opinion": 3363,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 31703,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3363,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 35564,
+          "urls_estimate": true,
+          "opinion": 3265,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 35564,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3265,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 38674,
+          "urls_estimate": true,
+          "opinion": 3471,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 38674,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3471,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 45598,
+          "urls_estimate": true,
+          "opinion": 3693,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 45598,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3693,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 44268,
+          "urls_estimate": true,
+          "opinion": 4371,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 44268,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4371,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 46652,
+          "urls_estimate": true,
+          "opinion": 4671,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 46652,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4671,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 43652,
+          "urls_estimate": true,
+          "opinion": 4128,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 43652,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4128,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 40790,
+          "urls_estimate": true,
+          "opinion": 3657,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 40790,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3657,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 39782,
+          "urls_estimate": true,
+          "opinion": 4521,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 39782,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4521,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 34829,
+          "urls_estimate": true,
+          "opinion": 3589,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 34829,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3589,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 45745,
+          "urls_estimate": true,
+          "opinion": 3939,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 45745,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3939,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.17567567567567566,
+        "basis": "own",
+        "fetched": 74,
+        "ok": 61
+      }
+    },
+    {
+      "id": "gr-eleftherostypos",
+      "name": "Eleftheros Typos (eleftherostypos.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 517,
+      "years": {
+        "2016": {
+          "urls": 25919,
+          "urls_estimate": true,
+          "opinion": 989,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 25919,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 989,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 36000,
+          "urls_estimate": true,
+          "opinion": 1779,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 36000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1779,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 39000,
+          "urls_estimate": true,
+          "opinion": 2222,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 39000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2222,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 38000,
+          "urls_estimate": true,
+          "opinion": 1957,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 38000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1957,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 39795,
+          "urls_estimate": true,
+          "opinion": 1947,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 39795,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1947,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 44210,
+          "urls_estimate": true,
+          "opinion": 1991,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 44210,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1991,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 47234,
+          "urls_estimate": true,
+          "opinion": 2177,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 47234,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2177,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 56027,
+          "urls_estimate": true,
+          "opinion": 2013,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 56027,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2013,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 54984,
+          "urls_estimate": true,
+          "opinion": 1827,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 54984,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1827,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 60961,
+          "urls_estimate": true,
+          "opinion": 1842,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 60961,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1842,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 60942,
+          "urls_estimate": true,
+          "opinion": 1290,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 60939,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1290,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 4366,
+        "urls_estimate": false,
+        "opinion": null,
+        "opinion_estimate": true,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 22,
+        "ok": 22
+      }
+    },
+    {
+      "id": "gr-capital",
+      "name": "Capital.gr",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 265,
+      "years": {
+        "2005": {
+          "urls": 16706,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 16198,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2006": {
+          "urls": 28230,
+          "urls_estimate": false,
+          "opinion": 160,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 28229,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 160,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2007": {
+          "urls": 36143,
+          "urls_estimate": false,
+          "opinion": 241,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 36143,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 241,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2008": {
+          "urls": 42443,
+          "urls_estimate": false,
+          "opinion": 537,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 42442,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 537,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2009": {
+          "urls": 43084,
+          "urls_estimate": false,
+          "opinion": 1007,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 43084,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1007,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2010": {
+          "urls": 47590,
+          "urls_estimate": false,
+          "opinion": 751,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 47590,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 751,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2011": {
+          "urls": 45832,
+          "urls_estimate": false,
+          "opinion": 729,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 45832,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 729,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 51286,
+          "urls_estimate": false,
+          "opinion": 999,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 51286,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 999,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2013": {
+          "urls": 57430,
+          "urls_estimate": false,
+          "opinion": 1319,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 57430,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1319,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 63690,
+          "urls_estimate": false,
+          "opinion": 1354,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 63690,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1354,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 63711,
+          "urls_estimate": false,
+          "opinion": 1901,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 63711,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1901,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 62917,
+          "urls_estimate": false,
+          "opinion": 1606,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 62917,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1606,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 62553,
+          "urls_estimate": false,
+          "opinion": 1604,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 62553,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1604,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 53826,
+          "urls_estimate": false,
+          "opinion": 1669,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 53826,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1669,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 48359,
+          "urls_estimate": false,
+          "opinion": 1602,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 48359,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1602,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 70523,
+          "urls_estimate": false,
+          "opinion": 1568,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 70523,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1568,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 66982,
+          "urls_estimate": false,
+          "opinion": 1281,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 66982,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1281,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 62406,
+          "urls_estimate": false,
+          "opinion": 1186,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 62406,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1186,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 55194,
+          "urls_estimate": false,
+          "opinion": 1286,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 55194,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1286,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 54203,
+          "urls_estimate": false,
+          "opinion": 1332,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 54203,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1332,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 52534,
+          "urls_estimate": false,
+          "opinion": 1398,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 52534,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1398,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 49109,
+          "urls_estimate": false,
+          "opinion": 1305,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 48930,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1305,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gr-huffpost-gr",
+      "name": "HuffPost Greece (huffingtonpost.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 152,
+      "years": {
+        "2011": {
+          "urls": 2,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 2,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 2840,
+          "urls_estimate": false,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 27024,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 126,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2016": {
+          "urls": 30801,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 2689,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2017": {
+          "urls": 27551,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 588,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2018": {
+          "urls": 24445,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 887,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2019": {
+          "urls": 20290,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1295,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2020": {
+          "urls": 20759,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 2279,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2021": {
+          "urls": 18162,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1816,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2022": {
+          "urls": 22061,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1332,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2023": {
+          "urls": 20510,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 269,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2024": {
+          "urls": 20103,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 903,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2025": {
+          "urls": 25452,
+          "urls_estimate": true,
+          "opinion": 626,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 20969,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 626,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 38967,
+          "urls_estimate": true,
+          "opinion": 1303,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 38873,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1303,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 5,
+        "ok": 5
+      }
+    },
+    {
+      "id": "gr-dimokratia",
+      "name": "Dimokratia (dimokratia.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 347,
+      "years": {
+        "2011": {
+          "urls": 3997,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 3997,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2012": {
+          "urls": 6501,
+          "urls_estimate": true,
+          "opinion": 0,
+          "opinion_estimate": true,
+          "sampled": 5,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 6500,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 0,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": true
+        },
+        "2013": {
+          "urls": 8999,
+          "urls_estimate": true,
+          "opinion": 632,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 8999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 632,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2014": {
+          "urls": 8999,
+          "urls_estimate": true,
+          "opinion": 430,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 8999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 430,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2015": {
+          "urls": 24146,
+          "urls_estimate": true,
+          "opinion": 629,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 24000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 629,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 12132,
+          "urls_estimate": true,
+          "opinion": 1507,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 11499,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1507,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 11634,
+          "urls_estimate": true,
+          "opinion": 868,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 11000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 868,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 12146,
+          "urls_estimate": true,
+          "opinion": 3566,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 11500,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3566,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 10125,
+          "urls_estimate": true,
+          "opinion": 2025,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 9500,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2025,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 3440,
+          "urls_estimate": true,
+          "opinion": 266,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 3356,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 266,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 4499,
+          "urls_estimate": true,
+          "opinion": 403,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 4499,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 403,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 4000,
+          "urls_estimate": true,
+          "opinion": 350,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 4000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 350,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 4499,
+          "urls_estimate": true,
+          "opinion": 272,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 4499,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 272,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 4500,
+          "urls_estimate": true,
+          "opinion": 285,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 4500,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 285,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 13999,
+          "urls_estimate": true,
+          "opinion": 824,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 13999,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 824,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 38987,
+          "urls_estimate": true,
+          "opinion": 2331,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 38987,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2331,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 26,
+        "ok": 26
+      }
+    },
+    {
+      "id": "gr-estia",
+      "name": "Estia (estianews.gr)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 86,
+      "years": {
+        "2018": {
+          "urls": 1478,
+          "urls_estimate": true,
+          "opinion": 688,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1478,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 688,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 1795,
+          "urls_estimate": true,
+          "opinion": 935,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1795,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 935,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 1819,
+          "urls_estimate": true,
+          "opinion": 772,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1819,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 772,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 1342,
+          "urls_estimate": true,
+          "opinion": 494,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1342,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 494,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 1522,
+          "urls_estimate": true,
+          "opinion": 488,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1522,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 488,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 1709,
+          "urls_estimate": true,
+          "opinion": 610,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1709,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 610,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 1884,
+          "urls_estimate": true,
+          "opinion": 675,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1884,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 675,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 1720,
+          "urls_estimate": true,
+          "opinion": 603,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1720,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 603,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 1774,
+          "urls_estimate": true,
+          "opinion": 438,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 1774,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 438,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 44,
+        "ok": 44
+      }
+    },
+    {
+      "id": "gr-ot",
+      "name": "OT.gr (Oikonomikos Taxydromos)",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 232,
+      "years": {
+        "2021": {
+          "urls": 38236,
+          "urls_estimate": false,
+          "opinion": 1141,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1141,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 45453,
+          "urls_estimate": false,
+          "opinion": 1828,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1828,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 44665,
+          "urls_estimate": false,
+          "opinion": 1246,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1246,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 35854,
+          "urls_estimate": false,
+          "opinion": 949,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 949,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 34058,
+          "urls_estimate": false,
+          "opinion": 1035,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1035,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 31836,
+          "urls_estimate": false,
+          "opinion": 925,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 925,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 1,
+        "urls_estimate": false,
+        "opinion": null,
+        "opinion_estimate": true,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "n/a",
+        "commoncrawl": "n/a"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "country median",
+        "fetched": 3,
+        "ok": 3
+      }
+    },
+    {
+      "id": "gr-liberal",
+      "name": "Liberal.gr",
+      "country": "GR",
+      "access": "free",
+      "adapter": "generic",
+      "status": "ok",
+      "sitemaps_read": 132,
+      "years": {
+        "2015": {
+          "urls": 5000,
+          "urls_estimate": true,
+          "opinion": 214,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 5000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 214,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2016": {
+          "urls": 55000,
+          "urls_estimate": true,
+          "opinion": 2715,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 55000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2715,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2017": {
+          "urls": 60000,
+          "urls_estimate": true,
+          "opinion": 3442,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 60000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3442,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2018": {
+          "urls": 50000,
+          "urls_estimate": true,
+          "opinion": 4113,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 50000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 4113,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2019": {
+          "urls": 40000,
+          "urls_estimate": true,
+          "opinion": 3994,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 40000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3994,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2020": {
+          "urls": 55000,
+          "urls_estimate": true,
+          "opinion": 3726,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 55000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 3726,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2021": {
+          "urls": 70000,
+          "urls_estimate": true,
+          "opinion": 2606,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 70000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 2606,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2022": {
+          "urls": 85000,
+          "urls_estimate": true,
+          "opinion": 1322,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 0,
+          "child_dated": 85000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1322,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2023": {
+          "urls": 57944,
+          "urls_estimate": true,
+          "opinion": 431,
+          "opinion_estimate": true,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 27944,
+          "child_dated": 30000,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 431,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2024": {
+          "urls": 40755,
+          "urls_estimate": false,
+          "opinion": 493,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 40755,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 493,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2025": {
+          "urls": 52778,
+          "urls_estimate": false,
+          "opinion": 906,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 52778,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 906,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        },
+        "2026": {
+          "urls": 49218,
+          "urls_estimate": false,
+          "opinion": 1125,
+          "opinion_estimate": false,
+          "sampled": 0,
+          "sampled_opinion": 0,
+          "sitemap_dated": 49218,
+          "child_dated": 0,
+          "capture_dated": 0,
+          "by_methods": {
+            "sitemap": 1125,
+            "archive": 0,
+            "both": 0
+          },
+          "by_methods_estimate": false
+        }
+      },
+      "undated": {
+        "urls": 0,
+        "urls_estimate": false,
+        "opinion": 0,
+        "opinion_estimate": false,
+        "sampled": 0,
+        "sampled_opinion": 0,
+        "sitemap_dated": 0,
+        "child_dated": 0,
+        "capture_dated": 0,
+        "by_methods": null,
+        "by_methods_estimate": false
+      },
+      "archives": {
+        "wayback": "transient",
+        "commoncrawl": "robots"
+      },
+      "archive_urls": {
+        "wayback": 0,
+        "commoncrawl": 0
+      },
+      "loss": {
+        "rate": 0.0,
+        "basis": "own",
+        "fetched": 8,
+        "ok": 8
+      }
+    }
+  ]
+}

@@ -11,6 +11,8 @@ from typing import Literal
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, HttpUrl, field_validator, model_validator
 
+from semval.sampling.crawl_config import CrawlConfig
+
 AccessLevel = Literal["free", "free_registration", "partial_paywall", "paywall", "restricted"]
 
 # "restricted" (reading-room or on-site only) is deliberately not usable.
@@ -101,7 +103,9 @@ class Source(BaseModel):
     year_end: int | None
     year_end_basis: YearBasis
     languages: list[str]
-    genres: list[Literal["opinion", "letters", "columns", "news", "forum", "books", "other"]]
+    genres: list[
+        Literal["opinion", "letters", "columns", "interview", "news", "forum", "books", "other"]
+    ]
     access_method: AccessMethod
     licence: str
     tdm_opt_out: Tri
@@ -113,6 +117,11 @@ class Source(BaseModel):
     verified_on: date
     evidence_urls: list[HttpUrl] = Field(min_length=1)
     notes: str = ""
+    crawl: CrawlConfig | None = None  # generic-crawler settings; None = no generic adapter
+    # The owner's exception to the v0 partial-paywall rule, for this source only: its free
+    # pages may go into the pool without --include-partial-paywall (pages served as not free
+    # are skipped as always). Only for partial_paywall sources.
+    pool_partial_paywall: bool = False
 
     @field_validator("id")
     @classmethod
@@ -143,6 +152,8 @@ class Source(BaseModel):
     def _years(self) -> "Source":
         if self.year_end is not None and self.year_end < self.year_start:
             raise ValueError("year_end must be >= year_start")
+        if self.pool_partial_paywall and self.access != "partial_paywall":
+            raise ValueError("pool_partial_paywall is only for partial_paywall sources")
         return self
 
 
@@ -155,10 +166,37 @@ def load_sources(path: Path) -> list[Source]:
     sources = [Source(**entry) for entry in raw]
     seen: set[str] = set()
     for s in sources:
+        if s.crawl is not None:
+            _check_regexes(s.id, s.crawl)
         if s.id in seen:
             raise ValueError(f"duplicate source id: {s.id}")
         seen.add(s.id)
     return sources
+
+
+def _check_regexes(source_id: str, crawl: CrawlConfig) -> None:
+    """ValueError naming the source if any crawl regex does not compile."""
+    patterns = [("include", p) for p in crawl.include] + [("exclude", p) for p in crawl.exclude]
+    patterns += [("sitemap_exclude", p) for p in crawl.sitemap_exclude]
+    if crawl.url_date_regex is not None:
+        patterns.append(("url_date_regex", crawl.url_date_regex))
+    patterns += [("genre_rules", rule.pattern) for rule in crawl.genre_rules]
+    patterns += [("genre_from_page", p) for p in crawl.genre_from_page]
+    for field, pattern in patterns:
+        try:
+            re.compile(pattern)
+        except re.error as err:
+            raise ValueError(
+                f"source {source_id}: bad regex in crawl.{field}: {pattern!r} ({err})"
+            ) from err
+    excludes = [re.compile(p) for p in crawl.sitemap_exclude]
+    for spec in crawl.sitemap_ranges:
+        sample = spec.template.replace("{n}", str(spec.start))
+        if spec.end is None and spec.numbered and any(p.search(sample) for p in excludes):
+            raise ValueError(
+                f"source {source_id}: open sitemap range {spec.template!r} matches its own "
+                "crawl.sitemap_exclude, so it would never be read"
+            )
 
 
 def is_open(source: Source) -> bool:

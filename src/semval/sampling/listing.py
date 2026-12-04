@@ -18,15 +18,73 @@ import hashlib
 from collections.abc import Callable, Iterable, Iterator
 from datetime import date, timedelta
 from itertools import pairwise
+from typing import Protocol, runtime_checkable
 
 from bs4 import BeautifulSoup
 
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher
 from semval.sampling.parsing import soup
 
+__all__ = [
+    "DatedListing",
+    "PagedListing",
+    "PagedSections",
+    "dated_spread",
+    "fetch_soup",
+    "paged_spread",
+    "spaced_dates",
+]
+
 Item = tuple[str, date | None]
 PageItems = Callable[[BeautifulSoup], list[Item]]
 MAX_PAGE = 4096
+
+
+@runtime_checkable
+class DatedListing(Protocol):
+    """A source with one listing page per day (a hand-written adapter's day listing).
+
+    ``semval depth --methods listing`` reads such pages for any source whose adapter has these
+    two methods; nothing else is asked of it.
+    """
+
+    def day_url(self, day: date) -> str:
+        """The listing page for ``day``."""
+        ...
+
+    def day_items(self, page: BeautifulSoup) -> list[str]:
+        """The article URLs (absolute) on a listing page."""
+        ...
+
+
+@runtime_checkable
+class PagedListing(Protocol):
+    """A source with a newest-first paginated listing (page 1 newest, the last page oldest).
+
+    ``semval depth --methods paged`` reads such pages for any source whose adapter has these
+    two methods; nothing else is asked of it. ``paged_spread`` takes the same two.
+    """
+
+    def page_url(self, n: int) -> str:
+        """Listing page ``n`` (1 = newest)."""
+        ...
+
+    def page_items(self, page: BeautifulSoup) -> list[Item]:
+        """The article URLs (absolute) on a listing page, newest first, each with the date the
+        listing shows for it (or the date in its URL path), else None."""
+        ...
+
+
+@runtime_checkable
+class PagedSections(Protocol):
+    """A source with several paginated listings (sections), each read as a ``PagedListing``.
+
+    ``semval depth --methods paged`` reads every section; a URL listed by two counts once.
+    """
+
+    def paged_listings(self) -> list[PagedListing]:
+        """The source's section listings."""
+        ...
 
 
 def fetch_soup(fetcher: PoliteFetcher, url: str) -> BeautifulSoup | None:

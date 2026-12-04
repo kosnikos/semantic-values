@@ -7,17 +7,24 @@ from typing import Final, Literal
 
 
 class Genre(StrEnum):
-    """Genres kept in an opinion sample."""
+    """Genres kept in the sample and the pool: the one list of accepted genres.
+
+    Every filter (sampling, depth, the pool plan and collection) accepts a page exactly when
+    its genre is a member of this enum; anything else is ``NOT_SAMPLED``.
+    """
 
     OPINION = "opinion"
     LETTERS = "letters"
     COLUMNS = "columns"
     EDITORIAL = "editorial"
+    INTERVIEW = "interview"  # owner ruling 2026-11-25: interviews are in the pool
 
 
 NotSampled = Literal["other"]
 # The genre an adapter gives a page outside the sampled genres (news, sport, cartoons...).
 NOT_SAMPLED: Final[NotSampled] = "other"
+
+MIN_TEXT_CHARS: Final = 600  # shorter "articles" are usually teasers or parse failures
 
 
 @dataclass(frozen=True)

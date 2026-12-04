@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+from collections import Counter
 from collections.abc import Iterable
 from datetime import date
 from pathlib import Path
@@ -14,6 +15,7 @@ from semval.datasets.touche23_samples import NO_COUNTRY
 from semval.sampling.adapters.base import Genre, ParsedArticle
 from semval.sampling.article import NOT_SAMPLED
 from semval.sampling.fetch import FetchOutcome, PoliteFetcher, Response
+from semval.sampling.index import FetchStatus, UrlIndex
 from semval.sampling.sample import collect_sample, doc_id_for, doc_meta_path, doc_text_path
 from semval.units import Document
 
@@ -40,11 +42,15 @@ class FakeAdapter:
         path = url.rsplit("/", 1)[1]
         day = date(2020, 1, 1) if path == "old" else date(2025, 3, 4)
         genre = NOT_SAMPLED if path == "news" else Genre.OPINION
-        return ParsedArticle(title=f"Title {path}", date=day, genre=genre, text=BODY + path)
+        # Distinct articles have distinct texts (the URL index drops repeated texts).
+        text = f"{BODY}{self.host}/{path}"
+        return ParsedArticle(title=f"Title {path}", date=day, genre=genre, text=text)
 
 
-def transport_for(hosts: list[str]):
+def transport_for(hosts: list[str], calls: list[str] | None = None):
     def transport(url: str, headers: dict[str, str]) -> Response:
+        if calls is not None:
+            calls.append(url)
         if url.endswith("/robots.txt"):
             return Response(200, "User-agent: *\nDisallow:\n")
         if url.endswith("/paid"):
@@ -63,15 +69,19 @@ class NoClock:
         pass
 
 
-def setup(tmp_path: Path, sources: list[dict]) -> dict:
+def setup(tmp_path: Path, sources: list[dict], calls: list[str] | None = None) -> dict:
     registry = tmp_path / "sources.yaml"
     registry.write_text(yaml.safe_dump(sources), encoding="utf-8")
     fetcher = PoliteFetcher(
-        "test-agent/0", cache_dir=tmp_path / "http", transport=transport_for([]), clock=NoClock()
+        "test-agent/0",
+        cache_dir=tmp_path / "http",
+        transport=transport_for([], calls),
+        clock=NoClock(),
     )
     return {
         "registry_path": registry,
         "fetcher": fetcher,
+        "index": UrlIndex(tmp_path / "index" / "urls.sqlite"),
         "raw_dir": tmp_path / "raw" / "docs",
         "samples_dir": tmp_path / "samples",
     }
@@ -184,7 +194,27 @@ def test_cli_sample_selects_sources_by_country(tmp_path: Path, monkeypatch) -> N
     argv = ["sample", "--countries", "GR", "--per-country", "4", "--since", "2024-01-01",
             "--until", "2024-12-31", "--name", "t", "--max-requests", "9"]  # fmt: skip
     assert main(argv) == 0
-    assert calls["source_ids"] == ["gr-tovima-website", "gr-tanea-website", "gr-efsyn-website"]
+    # The four hand-written GR adapters first, in order; then every other GR registry row
+    # with a generic crawl config that is usable and open, in registry order. (The
+    # hand-written sources' own crawl: blocks are for depth discovery; they stay hand-written.)
+    from semval.cli import DEFAULT_SOURCES
+    from semval.sampling.adapters import ADAPTERS
+    from semval.sources import USABLE_ACCESS, is_open, load_sources
+
+    hand_written = [
+        "gr-tovima-website", "gr-tanea-website", "gr-efsyn-website", "gr-rizospastis-website"
+    ]  # fmt: skip
+    generic = [
+        s.id
+        for s in load_sources(DEFAULT_SOURCES)
+        if s.country == "GR"
+        and s.crawl is not None
+        and s.id not in ADAPTERS
+        and s.access in USABLE_ACCESS
+        and is_open(s)
+    ]
+    assert calls["source_ids"][:4] == hand_written
+    assert calls["source_ids"][4:] == generic
     assert (calls["per_country"], calls["name"], calls["budget"]) == (4, "t", 9)
     assert (calls["since"], calls["until"]) == (date(2024, 1, 1), date(2024, 12, 31))
 
@@ -205,6 +235,40 @@ def test_gives_up_after_attempt_cap(tmp_path: Path) -> None:
     assert manifest.stats["gr-a"] == {"not_free": 6}
 
 
+def test_sample_collection_uses_index(tmp_path: Path) -> None:
+    """Two runs over the same site request each article once; the second still keeps its docs."""
+    sources = [make_source(id="gr-a")]
+    adapters = {"gr-a": FakeAdapter("gr-a", "a.test", 5)}
+    calls: list[str] = []
+    first = collect_sample(["gr-a"], 3, SINCE, UNTIL, name="t", adapters=adapters,
+                           **setup(tmp_path, sources, calls))  # fmt: skip
+    second = collect_sample(["gr-a"], 3, SINCE, UNTIL, name="t", adapters=adapters,
+                            **setup(tmp_path, sources, calls))  # fmt: skip
+    articles = Counter(u for u in calls if not u.endswith("/robots.txt"))
+    assert articles and set(articles.values()) == {1}
+    assert [d.id for d in second.documents] == [d.id for d in first.documents]
+    assert len(first.documents) == 3
+    index = UrlIndex(tmp_path / "index" / "urls.sqlite")
+    assert index.row("https://a.test/paid").status is FetchStatus.NOT_FREE
+    assert index.row("https://a.test/news").status is FetchStatus.WRONG_GENRE
+    kept = index.row("https://a.test/a0")
+    assert (kept.status, kept.doc_id) == (FetchStatus.OK, first.documents[0].id)
+    assert kept.text_sha256 == first.documents[0].text_sha256
+
+
+def test_duplicate_text_skipped(tmp_path: Path) -> None:
+    class SameText(FakeAdapter):
+        def parse(self, url: str, html: str) -> ParsedArticle:
+            return ParsedArticle(title="T", date=date(2025, 3, 4), genre=Genre.OPINION, text=BODY)
+
+    kw = setup(tmp_path, [make_source(id="gr-a")])
+    adapters = {"gr-a": SameText("gr-a", "a.test", 3)}
+    manifest = collect_sample(["gr-a"], 3, SINCE, UNTIL, name="t", adapters=adapters, **kw)
+    assert len(manifest.documents) == 1  # /old is kept; /news and a0..a2 repeat its text
+    assert manifest.stats["gr-a"]["duplicate_text"] == 4
+    assert kw["index"].row("https://a.test/a2").status is FetchStatus.DUPLICATE_TEXT
+
+
 def test_committed_samples_have_no_titles() -> None:
     """Committed sample files hold references without titles; news documents carry a title hash."""
     samples = Path(__file__).resolve().parents[1] / "data" / "samples"
@@ -216,3 +280,19 @@ def test_committed_samples_have_no_titles() -> None:
             assert "title" not in d, (path.name, d["id"])
             if d["country"] != NO_COUNTRY:  # news documents keep a title hash
                 assert Document(**d).title_sha256, (path.name, d["id"])
+
+
+def test_collect_applies_crawl_min_delay(tmp_path: Path) -> None:
+    sleeps: list[float] = []
+
+    class RecordingClock(NoClock):
+        def sleep(self, seconds: float) -> None:
+            sleeps.append(seconds)
+
+    crawl = {"min_delay_s": 30}
+    kw = setup(tmp_path, [make_source(id="gr-a", url="https://a.test/", crawl=crawl)])
+    kw["fetcher"].clock = RecordingClock()
+    adapters = {"gr-a": FakeAdapter("gr-a", "a.test", 2)}
+    collect_sample(["gr-a"], 1, SINCE, UNTIL, name="t", adapters=adapters, **kw)
+    assert sleeps
+    assert min(sleeps) >= 30  # every wait on a.test uses the raised delay, not the 5 s default
