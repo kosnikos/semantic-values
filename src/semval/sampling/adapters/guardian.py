@@ -41,7 +41,11 @@ def day_items(page: BeautifulSoup) -> list[str]:
 
 
 class Guardian:
+    """Also a ``DatedListing``: ``semval depth --methods listing`` reads its day listings."""
+
     source_id = "gb-guardian-website"
+    day_url = staticmethod(day_url)
+    day_items = staticmethod(day_items)
 
     def list_candidates(self, fetcher: PoliteFetcher, since: date, until: date) -> Iterator[str]:
         return dated_spread(fetcher, day_url, day_items, since, until, N_DAYS)

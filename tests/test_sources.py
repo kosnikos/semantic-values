@@ -199,6 +199,14 @@ def test_restricted_access_not_usable():
     assert Source(**make_source(access="restricted")).access == "restricted"
 
 
+def test_pool_partial_paywall_only_on_partial_paywall_sources():
+    src = Source(**make_source(access="partial_paywall", pool_partial_paywall=True))
+    assert src.pool_partial_paywall
+    assert not Source(**make_source(access="partial_paywall")).pool_partial_paywall
+    with pytest.raises(ValidationError, match="pool_partial_paywall"):
+        Source(**make_source(access="free", pool_partial_paywall=True))
+
+
 def test_year_basis_required():
     for field in ("year_start_basis", "year_end_basis"):
         entry = make_source()

@@ -9,7 +9,13 @@ description = "Measuring societal values in text over time and by country"
 readme = "README.md"
 requires-python = ">=3.11"
 license = { file = "LICENSE" }
-dependencies = ["pydantic>=2", "pyyaml>=6", "beautifulsoup4>=4.12", "anthropic>=2.10.0"]
+dependencies = [
+    "pydantic>=2",
+    "pyyaml>=6",
+    "beautifulsoup4>=4.12",
+    "anthropic>=2.10.0",
+    "trafilatura>=2.0",
+]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "ruff>=0.6"]
@@ -22,6 +28,10 @@ where = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+filterwarnings = [
+    # trafilatura imports urllib3.contrib.socks; PySocks is not installed and not needed.
+    "ignore:SOCKS support in urllib3 requires the installation of optional dependencies:urllib3.exceptions.DependencyWarning",
+]
 
 [tool.ruff]
 line-length = 100

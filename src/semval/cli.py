@@ -149,13 +149,14 @@ def _coverage(args: argparse.Namespace) -> int:
 
 
 def _sample(args: argparse.Namespace) -> int:
-    from semval.sampling.adapters import ADAPTERS
+    from semval.sampling.adapters import adapters_for
     from semval.sampling.fetch import PoliteFetcher
     from semval.sampling.sample import collect_sample, sources_for_countries
 
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(levelname)s %(message)s")
+    registry = load_sources(args.sources)
     source_ids = args.source or sources_for_countries(
-        args.countries, load_sources(args.sources), ADAPTERS
+        args.countries, registry, adapters_for(registry)
     )
     manifest = collect_sample(
         source_ids,
@@ -175,6 +176,198 @@ def _sample(args: argparse.Namespace) -> int:
     if manifest.stopped_early:
         print(f"stopped early: {manifest.stopped_early}")
     return 0
+
+
+def _index_backfill(args: argparse.Namespace) -> int:
+    from semval.sampling.index import UrlIndex, backfill
+
+    with UrlIndex(args.index) as index:
+        counts = backfill(
+            index, cache_dir=args.cache_dir, raw_dir=args.raw_dir, samples_dir=args.samples_dir
+        )
+    for key, n in counts.items():
+        print(f"{key}: {n}")
+    print(f"index: {args.index}")
+    return 0
+
+
+def _index_reset(args: argparse.Namespace) -> int:
+    """Rows of a source back to PENDING for a re-parse; only those whose page is cached and
+    not an archived capture, so that the next ``pool collect`` reads them with no request."""
+    from semval.sampling.fetch import PoliteFetcher
+    from semval.sampling.index import FetchStatus, UrlIndex, UrlRecord
+
+    fetcher = PoliteFetcher(cache_dir=args.cache_dir)  # read from its cache only: no request
+    left: list[str] = []
+
+    def cached(row: UrlRecord) -> bool:
+        if not row.archived and not row.alias_of and fetcher.cached(row.url) is not None:
+            return True
+        left.append(row.canonical)
+        return False
+
+    statuses = [FetchStatus(s) for s in args.status]
+    if FetchStatus.OK in statuses and not args.include_ok:
+        args.parser.error("--status ok needs --include-ok (held documents are parsed again)")
+    with UrlIndex(args.index) as index:
+        done = index.reset(args.source, statuses, since=args.since, until=args.until,
+                           keep=cached, include_ok=args.include_ok)  # fmt: skip
+    print(f"{args.source} ({', '.join(statuses)}): reset to pending: {len(done)}")
+    print(f"left (page not cached, archived, or an alias): {len(left)}")
+    print(f"index: {args.index}")
+    return 0
+
+
+_DEPTH_METHODS = ("sitemap", "listing", "paged", "wayback", "commoncrawl")
+
+
+def _depth_methods(text: str) -> list[str]:
+    """One --methods argument: a method or a comma-separated list of them."""
+    names = [m.strip() for m in text.split(",") if m.strip()]
+    bad = [m for m in names if m not in _DEPTH_METHODS]
+    if bad or not names:
+        raise argparse.ArgumentTypeError(
+            f"unknown method(s) {bad or text!r}; choose from {', '.join(_DEPTH_METHODS)}"
+        )
+    return names
+
+
+def _positive_int(text: str) -> int:
+    value = int(text)
+    if value < 1:
+        raise argparse.ArgumentTypeError(f"must be at least 1: {text}")
+    return value
+
+
+def _archive_auth() -> Any:
+    """The Internet Archive keys from the environment (``ArchiveAuth``), or None. Says only
+    whether they were found, never what they are."""
+    from semval.config import IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV
+    from semval.sampling.archive import ArchiveAuth
+
+    auth = ArchiveAuth.from_env()
+    if auth is None:
+        logging.getLogger(__name__).info(
+            "Wayback CDX queries are anonymous (%s and %s not both set)",
+            IA_S3_ACCESS_ENV, IA_S3_SECRET_ENV,
+        )  # fmt: skip
+    else:
+        logging.getLogger(__name__).info("Wayback CDX queries are authenticated")
+    return auth
+
+
+def _depth(args: argparse.Namespace) -> int:
+    from semval.sampling.depth import load_depth, render_depth_md, run_depth, write_depth
+
+    if args.report_only is not None:
+        report, json_path = load_depth(args.report_only), args.report_only
+    else:
+        from semval.sampling.adapters import adapters_for
+        from semval.sampling.depth import depth_sources
+        from semval.sampling.fetch import PoliteFetcher
+        from semval.sampling.index import DiscoveryMethod, UrlIndex
+
+        logging.basicConfig(
+            level=logging.INFO, format="%(asctime)s %(threadName)s %(levelname)s %(message)s"
+        )
+        registry = load_sources(args.sources)
+        sources = depth_sources(registry, args.countries)
+        auth = _archive_auth()
+        with UrlIndex(args.index) as index:
+            report = run_depth(
+                sources,
+                adapters_for(registry),
+                args.since,
+                args.until,
+                index=index,
+                fetcher_factory=lambda gate: PoliteFetcher(
+                    cache_dir=args.cache_dir, host_gate=gate, auth=auth
+                ),
+                methods=[DiscoveryMethod(m) for ms in args.methods for m in ms],
+                sample_per_year=args.sample_per_year,
+                max_sitemaps_per_year=args.max_sitemaps_per_year,
+                refresh_sitemaps=args.refresh_sitemaps,
+                date_children=args.date_children,
+                max_child_dates=args.max_child_dates,
+                cc_crawls_per_year=args.cc_crawls_per_year,
+                listing_days_per_year=args.listing_days_per_year,
+                paged_pages_per_year=args.paged_pages_per_year,
+                countries=args.countries,
+            )
+        json_path = write_depth(report, args.out_dir)
+        print(f"counts: {json_path}")
+    args.report.parent.mkdir(parents=True, exist_ok=True)
+    args.report.write_text(render_depth_md(report, json_path), encoding="utf-8")
+    print(f"report: {args.report}")
+    return 0
+
+
+def _pool_plan(args: argparse.Namespace) -> int:
+    from semval.sampling.depth import load_depth
+    from semval.sampling.index import UrlIndex
+    from semval.sampling.pool import newest_depth, plan_pool, render_plan, write_plan
+
+    depth_path = args.depth or newest_depth(args.depth_dir)
+    registry = load_sources(args.sources)
+    with UrlIndex(args.index) as index:
+        plan = plan_pool(
+            load_depth(depth_path),
+            registry,
+            index,
+            countries=args.countries,
+            since=args.since,
+            until=args.until,
+            per_year=args.per_year,
+            max_source_share=args.max_source_share,
+            include_partial_paywall=args.include_partial_paywall,
+            cap_exempt_thin=args.cap_exempt_thin,
+            depth_path=Path(depth_path).as_posix(),
+        )
+    print(render_plan(plan))
+    print(f"plan: {write_plan(plan, args.out)}")
+    return 0
+
+
+def _pool_collect(args: argparse.Namespace) -> int:
+    from semval.sampling.adapters import adapters_for
+    from semval.sampling.fetch import PoliteFetcher
+    from semval.sampling.index import UrlIndex
+    from semval.sampling.pool import collect_pool, load_plan
+
+    logging.basicConfig(
+        level=logging.INFO, format="%(asctime)s %(threadName)s %(levelname)s %(message)s"
+    )
+    plan = load_plan(args.plan)
+    registry = load_sources(args.sources)
+    auth = _archive_auth()
+    with UrlIndex(args.index) as index:
+        manifest = collect_pool(
+            plan,
+            registry,
+            adapters_for(registry),
+            index=index,
+            fetcher_factory=lambda gate: PoliteFetcher(
+                cache_dir=args.cache_dir, host_gate=gate, auth=auth
+            ),
+            raw_dir=args.raw_dir,
+            out_dir=args.out_dir,
+            name=args.name,
+            max_requests=args.max_requests,
+        )
+    for key, counts in manifest.stats.items():
+        print(f"{key}: " + ", ".join(f"{k}={v}" for k, v in counts.items()))
+    print(f"documents: {len(manifest.documents)}, requests: {manifest.requests}")
+    if manifest.stopped_early:
+        print(f"stopped early: {manifest.stopped_early} (rerun to resume)")
+    print(f"pool: {args.out_dir / (args.name + '.yaml')}")
+    return 0
+
+
+def _share(text: str) -> float:
+    value = float(text)
+    if not 0 < value <= 1:
+        raise argparse.ArgumentTypeError(f"must be in (0, 1]: {text}")
+    return value
 
 
 def _resolve_setup(args: argparse.Namespace) -> tuple[Any, Any, list[Any]]:
@@ -504,6 +697,172 @@ def build_parser() -> argparse.ArgumentParser:
     smp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
     smp.add_argument("--max-requests", type=int, default=600, help="stop after this many")
     smp.set_defaults(func=_sample)
+
+    from semval.sampling.fetch import DEFAULT_CACHE_DIR
+    from semval.sampling.index import DEFAULT_INDEX_PATH, RESETTABLE, FetchStatus
+
+    idx = sub.add_parser("index", help="the URL index (fetch once)")
+    idx_sub = idx.add_subparsers(dest="index_command", required=True)
+    bf = idx_sub.add_parser(
+        "backfill", help="mark every URL already fetched (HTTP cache, raw docs, samples) as OK"
+    )
+    bf.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    bf.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    bf.add_argument("--raw-dir", type=Path, default=Path("data/raw"))
+    bf.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
+    bf.set_defaults(func=_index_backfill)
+    rs = idx_sub.add_parser(
+        "reset",
+        help="set a source's rows of the given statuses back to pending (re-parse after a fix)",
+        description="Sets the rows of one source whose status is one of --status (and whose "
+        "page date, else discovery date, is in --since/--until) back to pending, so that the "
+        "next pool collect parses them again. Only rows whose page is in the HTTP cache (not "
+        "an archived capture, not an alias) are reset: their re-parse makes no request. "
+        "With --include-ok, OK rows too: the pool parses held documents again and replaces "
+        "their text.",
+    )
+    rs.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    rs.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    rs.add_argument("--source", required=True, help="source id, e.g. gr-tanea-website")
+    rs.add_argument(
+        "--status",
+        action="append",
+        required=True,
+        choices=[str(s) for s in (*RESETTABLE, FetchStatus.OK)],
+        help="a status to reset (repeatable); ok needs --include-ok",
+    )
+    rs.add_argument(
+        "--include-ok",
+        action="store_true",
+        help="allow --status ok: held documents are parsed again from the cache and replaced",
+    )
+    rs.add_argument("--since", type=date.fromisoformat, default=None)
+    rs.add_argument("--until", type=date.fromisoformat, default=None)
+    rs.set_defaults(func=_index_reset, parser=rs)
+
+    from semval.sampling.depth import DEFAULT_DEPTH_DIR, DEFAULT_MAX_CHILD_DATES, DEFAULT_REPORT
+    from semval.sampling.discovery.listing import DEFAULT_DAYS_PER_YEAR as DEFAULT_LISTING_DAYS
+    from semval.sampling.discovery.paged import DEFAULT_PAGES_PER_YEAR as DEFAULT_PAGED_PAGES
+
+    dp = sub.add_parser(
+        "depth",
+        help="archive depth: opinion-type URLs per source and year (counts only)",
+        description="Discovers article URLs (sitemaps, day and paged listings, archive indexes), adds them "
+        "to the URL index and counts them per source and year; opaque sources get a small fetched sample "
+        "per year. Writes "
+        "data/depth/<date>-<methods>.json and the Markdown report. Resumable: a rerun reuses "
+        "the HTTP cache and the URL index.",
+    )
+    dp.add_argument("--countries", nargs="+", default=["GR", "GB"], help="ISO codes")
+    dp.add_argument("--since", type=date.fromisoformat, default=date(2005, 1, 1))
+    dp.add_argument("--until", type=date.fromisoformat, default=date.today())
+    dp.add_argument(
+        "--methods",
+        nargs="+",
+        type=_depth_methods,
+        default=[["sitemap"]],
+        metavar="METHOD",
+        help="discovery methods, any of sitemap, listing (day listings of hand-written "
+        "adapters), paged (paginated section listings of hand-written adapters), wayback, "
+        "commoncrawl (spaces or commas)",
+    )
+    dp.add_argument(
+        "--listing-days-per-year",
+        type=_positive_int,
+        default=DEFAULT_LISTING_DAYS,
+        help="day listing pages read per source and year, evenly spread; counts scaled (~)",
+    )
+    dp.add_argument(
+        "--paged-pages-per-year",
+        type=_positive_int,
+        default=DEFAULT_PAGED_PAGES,
+        help="paginated listing pages read per source and year, evenly spread over the "
+        "year's pages; counts scaled (~)",
+    )
+    dp.add_argument(
+        "--cc-crawls-per-year",
+        type=_positive_int,
+        default=2,
+        help="Common Crawl crawls asked per year, evenly spread (each is a request per prefix)",
+    )
+    dp.add_argument(
+        "--sample-per-year", type=int, default=5, help="pages judged per source-year if needed"
+    )
+    dp.add_argument(
+        "--max-sitemaps-per-year",
+        type=int,
+        default=24,
+        help="dated sitemaps read per series and year; more are sampled and counts scaled (~)",
+    )
+    dp.add_argument(
+        "--refresh-sitemaps",
+        action="store_true",
+        help="re-fetch sitemaps and archive-index answers (never articles)",
+    )
+    dp.add_argument(
+        "--date-children",
+        action=argparse.BooleanOptionalAction,
+        default=True,
+        help="date each undated child sitemap by fetching one of its articles (~)",
+    )
+    dp.add_argument(
+        "--max-child-dates",
+        type=int,
+        default=DEFAULT_MAX_CHILD_DATES,
+        help="child-dating tries (one article each, failed ones too) per source",
+    )
+    dp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    dp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    dp.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    dp.add_argument("--out-dir", type=Path, default=DEFAULT_DEPTH_DIR)
+    dp.add_argument("--report", type=Path, default=DEFAULT_REPORT)
+    dp.add_argument(
+        "--report-only", type=Path, metavar="JSON", help="only regenerate the report from JSON"
+    )
+    dp.set_defaults(func=_depth)
+
+    from semval.sampling.pool import DEFAULT_PLAN, DEFAULT_POOL_DIR, POOL_NAME
+
+    pl = sub.add_parser("pool", help="the article pool: plan (counts only), then collect")
+    pl_sub = pl.add_subparsers(dest="pool_command", required=True)
+    pp = pl_sub.add_parser(
+        "plan",
+        help="per country-year targets, sources, pages and hours; no article fetches",
+        description="Reads the depth JSON and the URL index; writes data/pool/plan.json "
+        "(counts only) and prints the targets, the pages expected and the estimated hours.",
+    )
+    pp.add_argument("--countries", nargs="+", default=["GR", "GB"], help="ISO codes")
+    pp.add_argument("--since", type=int, default=2005, help="first year")
+    pp.add_argument("--until", type=int, default=date.today().year, help="last year")
+    pp.add_argument("--per-year", type=_positive_int, default=300, help="target per country-year")
+    pp.add_argument("--max-source-share", type=_share, default=0.4)
+    pp.add_argument("--depth", type=Path, help="depth JSON (default: the newest in --depth-dir)")
+    pp.add_argument("--depth-dir", type=Path, default=DEFAULT_DEPTH_DIR)
+    pp.add_argument("--include-partial-paywall", action="store_true")
+    pp.add_argument(
+        "--cap-exempt-thin",
+        action="store_true",
+        help="no source-share cap for country-years expected under 50 (recorded in the plan)",
+    )
+    pp.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    pp.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    pp.add_argument("--out", type=Path, default=DEFAULT_PLAN)
+    pp.set_defaults(func=_pool_plan)
+    pc = pl_sub.add_parser(
+        "collect",
+        help="fetch the planned pool (owner-approved runs only); resumable",
+        description="Fetches opinion pages per the plan, hosts in parallel, one request at a "
+        "time per host; writes data/pool/<name>.yaml (references only). A rerun resumes.",
+    )
+    pc.add_argument("--plan", type=Path, default=DEFAULT_PLAN)
+    pc.add_argument("--max-requests", type=_positive_int, default=20000, help="overall budget")
+    pc.add_argument("--name", default=POOL_NAME)
+    pc.add_argument("--sources", type=Path, default=DEFAULT_SOURCES, help="registry file")
+    pc.add_argument("--index", type=Path, default=DEFAULT_INDEX_PATH)
+    pc.add_argument("--cache-dir", type=Path, default=DEFAULT_CACHE_DIR)
+    pc.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR)
+    pc.add_argument("--out-dir", type=Path, default=DEFAULT_POOL_DIR)
+    pc.set_defaults(func=_pool_collect)
 
     from semval.config import Effort
     from semval.models import registry
