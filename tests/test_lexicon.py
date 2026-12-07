@@ -78,7 +78,7 @@ def test_manifest_records_definition_wording():
         definition_wording={"official": 3, "fallback": 7},
     )
     assert m.definition_wording["fallback"] == 7
-    assert BUDGET_USD == 50.0
+    assert BUDGET_USD == 86.5
 
 
 def test_lexicon_missing_document_raises():

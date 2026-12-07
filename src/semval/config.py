@@ -16,7 +16,9 @@ __all__ = [
     "Price",
 ]
 
-BUDGET_USD = 50.0
+# Cumulative cap over data/runs/ledger.jsonl. Raised 2026-12-07 from 50 for the owner-approved
+# weighted-v0 run: 16.31 spent before it + a 70 cap for the run.
+BUDGET_USD = 86.5
 
 # Defaults only (proxy and draft models, tests); the registry in data/models.yaml is the
 # single source of ids and prices.
