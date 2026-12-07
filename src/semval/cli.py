@@ -673,6 +673,78 @@ def _sample_derive(args: argparse.Namespace) -> int:
     return 0
 
 
+def _sample_weighted(args: argparse.Namespace) -> int:
+    import yaml
+
+    from semval.sampling.sample import write_manifest
+    from semval.sampling.weighted_sample import allocate, check_texts, draw
+    from semval.sampling.weights import (
+        PoolView,
+        build_scheme,
+        load_weights_setup,
+        scheme_params,
+    )
+    from semval.sources import SourceCategory, load_sources
+    from semval.tagging.runfiles import load_sample
+
+    try:
+        manifest = load_sample(args.pool, args.pool_dir)
+        setup = load_weights_setup(args.weights, args.weights_dir)
+        registry = {s.id: s for s in load_sources(args.sources)}
+        view = PoolView.from_manifest(manifest)
+        weights = build_scheme(setup).assign_weights(view, registry)
+        params = scheme_params(setup)
+        alloc = allocate(
+            weights, view, args.per_year, params.max_source_share, params.mix_limited_threshold
+        )
+    except (ValueError, OSError) as e:
+        print(f"error: {e}")
+        return 1
+    sample = draw(alloc, view, args.seed, args.name, manifest)
+
+    codes = {c.value: "".join(w[0] for w in c.value.split("_")) for c in SourceCategory}
+    for key in sorted(alloc.counts, key=lambda k: (k.split(":")[0], int(k.split(":")[1]))):
+        counts = alloc.counts[key]
+        by_group: dict[str, int] = {}
+        for sid, k in counts.items():
+            g = weights.group_of.get(sid, sid)
+            by_group[g] = by_group.get(g, 0) + k
+        groups = "  ".join(
+            f"{codes.get(g, g)} {by_group.get(g, 0)}" for g in alloc.target_mix.get(key, by_group)
+        )
+        flag = "  [mix-limited]" if key in alloc.mix_limited else ""
+        notes = "; ".join(alloc.notes.get(key, []))
+        print(
+            f"{key.replace(':', ' ')}  {sum(counts.values()):3d}  {groups}{flag}  {notes}".rstrip()
+        )
+    print(
+        f"documents {len(sample.documents)}, country-years {len(alloc.counts)}, "
+        f"mix-limited {len(alloc.mix_limited)}, short {len(alloc.short)}"
+    )
+
+    missing = check_texts(sample, args.raw_dir)
+    if missing:
+        print(f"missing texts for {len(missing)} documents:")
+        for doc_id in missing:
+            print(f"  {doc_id}")
+        return 1
+    if args.dry_run:
+        return 0
+    out = write_manifest(sample, args.samples_dir)
+    record = {
+        "seed": args.seed,
+        "n": args.per_year,
+        "weights": weights.model_dump(mode="json"),
+        "allocation": alloc.model_dump(mode="json"),
+    }
+    weights_path = args.samples_dir / f"{args.name}.weights.yaml"
+    weights_path.write_text(
+        yaml.safe_dump(record, sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
+    print(f"{out}, {weights_path}")
+    return 0
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="semval")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -1001,6 +1073,23 @@ def build_parser() -> argparse.ArgumentParser:
     sd.add_argument("--id", action="append", default=[], help="document id (repeatable)")
     sd.add_argument("--ids-file", type=Path, help="file with one document id per line")
     sd.set_defaults(func=_sample_derive)
+
+    sw = sub.add_parser(
+        "sample-weighted",
+        help="draw a tagging sample from the pool with a weighting scheme (no network)",
+    )
+    sw.add_argument("--pool", default="pool-v0", help="pool name in --pool-dir")
+    sw.add_argument("--weights", default="category-mix-v1", help="setup in --weights-dir")
+    sw.add_argument("--per-year", type=int, default=50, help="articles per country-year")
+    sw.add_argument("--seed", type=int, default=20261207)
+    sw.add_argument("--name", required=True, help="writes <samples-dir>/<name>.yaml")
+    sw.add_argument("--dry-run", action="store_true", help="print the table only")
+    sw.add_argument("--pool-dir", type=Path, default=Path("data/pool"))
+    sw.add_argument("--samples-dir", type=Path, default=DEFAULT_SAMPLES_DIR)
+    sw.add_argument("--raw-dir", type=Path, default=DEFAULT_RAW_DIR)
+    sw.add_argument("--weights-dir", type=Path, default=Path("data/weights"))
+    sw.add_argument("--sources", type=Path, default=DEFAULT_SOURCES)
+    sw.set_defaults(func=_sample_weighted)
 
     from semval.evaluation.report import (
         DEFAULT_EL_SAMPLE,
