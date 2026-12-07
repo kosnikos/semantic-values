@@ -104,7 +104,7 @@ Weights:
   notes: {(country, year): list[str]}             # e.g. "culture_magazine empty: 15% spilled"
 ```
 
-It is saved as YAML next to the sample (`data/samples/<name>.weights.yaml`) and loaded back for
+It is saved as YAML next to the sample (`data/samples/weights/<name>.yaml`) and loaded back for
 audit or for post-stratification later.
 
 ### Schemes (`WeightingScheme` protocol)
@@ -200,7 +200,7 @@ semval sample-weighted --pool pool-v0 --weights category-mix-v1 --per-year 50 \
 - The texts of all pooled documents are already in the local raw store (`data/raw/docs/`), so
   tagging can read them. The command checks that every drawn document's text is present, and
   fails listing any that are missing.
-- It writes `data/samples/weighted-v0.weights.yaml`. This file holds the shares, the realised
+- It writes `data/samples/weights/weighted-v0.yaml`. This file holds the shares, the realised
   mix per country-year, the `mix_limited` flags and the notes.
 - It prints a per-country-year table: allocated count per category and per source, spills and
   notes.

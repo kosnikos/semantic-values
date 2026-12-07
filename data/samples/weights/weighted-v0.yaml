@@ -637,6 +637,13 @@ weights:
     - 'commentary empty: 0.20 spilled'
     GR:2009:
     - 'regional_other empty: 0.10 spilled'
+  target_mix:
+    national_daily: 0.55
+    commentary: 0.2
+    culture_magazine: 0.15
+    regional_other: 0.1
+  max_source_share: 0.4
+  mix_limited_threshold: 0.15
 allocation:
   n: 50
   counts:

@@ -682,7 +682,6 @@ def _sample_weighted(args: argparse.Namespace) -> int:
         PoolView,
         build_scheme,
         load_weights_setup,
-        scheme_params,
     )
     from semval.sources import SourceCategory, load_sources
     from semval.tagging.runfiles import load_sample
@@ -693,10 +692,7 @@ def _sample_weighted(args: argparse.Namespace) -> int:
         registry = {s.id: s for s in load_sources(args.sources)}
         view = PoolView.from_manifest(manifest)
         weights = build_scheme(setup).assign_weights(view, registry)
-        params = scheme_params(setup)
-        alloc = allocate(
-            weights, view, args.per_year, params.max_source_share, params.mix_limited_threshold
-        )
+        alloc = allocate(weights, view, args.per_year)
     except (ValueError, OSError) as e:
         print(f"error: {e}")
         return 1
@@ -737,7 +733,9 @@ def _sample_weighted(args: argparse.Namespace) -> int:
         "weights": weights.model_dump(mode="json"),
         "allocation": alloc.model_dump(mode="json"),
     }
-    weights_path = args.samples_dir / f"{args.name}.weights.yaml"
+    # Kept out of the samples folder's top level, where every *.yaml is read as a sample.
+    weights_path = args.samples_dir / "weights" / f"{args.name}.yaml"
+    weights_path.parent.mkdir(parents=True, exist_ok=True)
     weights_path.write_text(
         yaml.safe_dump(record, sort_keys=False, allow_unicode=True), encoding="utf-8"
     )

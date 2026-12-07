@@ -96,8 +96,47 @@ def test_proportional_and_equal():
 
 
 def test_unknown_scheme_rejected():
-    with pytest.raises(ValidationError):
-        WeightsSetup(name="x", scheme="lottery")
+    with pytest.raises(ValueError, match="unknown weighting scheme"):
+        build_scheme(WeightsSetup(name="x", scheme="lottery"))
+
+
+def test_weights_carry_target_mix_and_limits():
+    w = assign(group_mix(max_source_share=0.3), {"nd-a": 30, "co-a": 20})
+    assert w.target_mix == MIX
+    assert w.max_source_share == 0.3
+    assert w.mix_limited_threshold == 0.15
+    p = assign(WeightsSetup(name="p", scheme=SchemeName.PROPORTIONAL), {"nd-a": 30})
+    assert p.target_mix == {}
+    assert p.max_source_share == 0.4
+
+
+def test_new_scheme_plugs_in_without_other_changes():
+    from semval.sampling.weighted_sample import allocate
+
+    class Flat:
+        def __init__(self, setup):
+            self.setup = setup
+
+        def assign_weights(self, pool, registry):
+            shares = {f"{c}:{y}": {"nd-a": 0.5, "co-a": 0.5} for c, y in pool.country_years()}
+            return Weights(
+                scheme=self.setup.scheme,
+                setup=self.setup.name,
+                params=self.setup.params,
+                pool=pool.name,
+                shares=shares,
+                group_of={"nd-a": "x", "co-a": "y"},
+                target_mix={"x": 0.5, "y": 0.5},
+                max_source_share=1.0,
+            )
+
+    register_scheme("flat-test", Flat)
+    setup = WeightsSetup(name="flat", scheme="flat-test", params={"nested": {"scheme": "equal"}})
+    view = PoolView.from_manifest(pool({"nd-a": 30, "co-a": 30}))
+    w = build_scheme(setup).assign_weights(view, registry(CATS))
+    a = allocate(w, view, 50)
+    assert a.counts["GB:2010"] == {"co-a": 25, "nd-a": 25}
+    assert a.target_mix["GB:2010"] == {"x": 0.5, "y": 0.5}
 
 
 @pytest.mark.parametrize(
@@ -135,7 +174,7 @@ def test_register_twice_raises():
 
 def test_category_mix_v1_setup_loads():
     setup = load_weights_setup("category-mix-v1")
-    assert setup.scheme is SchemeName.GROUP_MIX
+    assert setup.scheme == SchemeName.GROUP_MIX
     assert setup.params["attribute"] == "category"
     assert setup.params["shares"] == MIX
     assert setup.params.get("within", "equal") == "equal"

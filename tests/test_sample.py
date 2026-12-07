@@ -270,7 +270,9 @@ def test_duplicate_text_skipped(tmp_path: Path) -> None:
 
 
 def test_committed_samples_have_no_titles() -> None:
-    """Committed sample files hold references without titles; news documents carry a title hash."""
+    """Committed sample files hold references without titles. Documents of samples collected
+    by ``semval sample`` (per_country > 0) carry a title hash; samples drawn from the pool may
+    hold pages that had no title, so only the no-title rule applies to them."""
     samples = Path(__file__).resolve().parents[1] / "data" / "samples"
     files = sorted(samples.glob("*.yaml"))
     assert files
@@ -278,7 +280,7 @@ def test_committed_samples_have_no_titles() -> None:
         data = yaml.safe_load(path.read_text(encoding="utf-8"))
         for d in data["documents"]:
             assert "title" not in d, (path.name, d["id"])
-            if d["country"] != NO_COUNTRY:  # news documents keep a title hash
+            if data.get("per_country") and d["country"] != NO_COUNTRY:  # collected news docs
                 assert Document(**d).title_sha256, (path.name, d["id"])
 
 

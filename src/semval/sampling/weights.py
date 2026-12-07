@@ -94,6 +94,10 @@ class Weights(BaseModel):
     shares: dict[str, dict[str, float]]
     group_of: dict[str, str] = Field(default_factory=dict)  # source_id -> group, if grouped
     notes: dict[str, list[str]] = Field(default_factory=dict)
+    # What allocation needs from the scheme, so allocation never reads scheme params.
+    target_mix: dict[str, float] = Field(default_factory=dict)  # group -> share; {} = no groups
+    max_source_share: float = Field(default=0.4, gt=0, le=1)
+    mix_limited_threshold: float = Field(default=0.15, gt=0, le=1)
 
     @model_validator(mode="after")
     def _shares_are_distributions(self) -> "Weights":
@@ -115,7 +119,7 @@ class WeightsSetup(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: str
-    scheme: SchemeName
+    scheme: str  # a registered scheme name (built-ins: SchemeName); checked by build_scheme
     params: dict[str, Any] = Field(default_factory=dict)
 
 
@@ -212,6 +216,8 @@ class _Proportional:
             params=self.setup.params,
             pool=pool.name,
             shares=shares,
+            max_source_share=self.params.max_source_share,
+            mix_limited_threshold=self.params.mix_limited_threshold,
         )
 
 
@@ -269,14 +275,10 @@ class _GroupMix:
             shares=shares,
             group_of=dict(sorted(group_of.items())),
             notes=notes,
+            target_mix=dict(p.shares),
+            max_source_share=p.max_source_share,
+            mix_limited_threshold=p.mix_limited_threshold,
         )
-
-
-def scheme_params(setup: WeightsSetup) -> SimpleParams:
-    """The cap and threshold of a setup, for allocation."""
-    if setup.scheme is SchemeName.GROUP_MIX:
-        return GroupMixParams(**setup.params)
-    return SimpleParams(**setup.params)
 
 
 register_scheme(SchemeName.GROUP_MIX, _GroupMix)

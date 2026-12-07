@@ -55,11 +55,12 @@ def args(d: dict[str, Path], *extra: str) -> list[str]:
 def test_cli_writes_sample_and_weights(dirs, capsys):
     assert main(args(dirs)) == 0
     assert (dirs["samples"] / "w-t.yaml").exists()
-    weights = yaml.safe_load((dirs["samples"] / "w-t.weights.yaml").read_text(encoding="utf-8"))
+    weights = yaml.safe_load((dirs["samples"] / "weights" / "w-t.yaml").read_text(encoding="utf-8"))
     assert weights["seed"] == 20261207
     assert weights["n"] == 20
     assert weights["allocation"]["counts"]["GB:2010"]["nd"] == 8  # cap 0.4 * 20
     assert "GB 2010" in capsys.readouterr().out
+    assert [p.name for p in dirs["samples"].glob("*.yaml")] == ["w-t.yaml"]
 
 
 def test_written_sample_loads_with_load_sample(dirs):

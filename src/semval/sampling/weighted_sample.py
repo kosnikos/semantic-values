@@ -96,10 +96,17 @@ def _round(x: dict[str, float], limit: dict[str, int], total: int) -> dict[str, 
 
 
 def allocate(
-    w: Weights, pool: PoolView, n: int, max_source_share: float, mix_limited_threshold: float
+    w: Weights,
+    pool: PoolView,
+    n: int,
+    max_source_share: float | None = None,
+    mix_limited_threshold: float | None = None,
 ) -> Allocation:
-    cap = math.floor(max_source_share * n + EPS)
-    target_shares = w.params.get("shares", {}) if w.group_of else {}
+    """Counts per source. The cap and threshold come from the weights unless overridden."""
+    share_cap = w.max_source_share if max_source_share is None else max_source_share
+    threshold = w.mix_limited_threshold if mix_limited_threshold is None else mix_limited_threshold
+    cap = math.floor(share_cap * n + EPS)
+    target_shares = w.target_mix
     alloc = Allocation(n=n, counts={})
     for key, share in sorted(w.shares.items()):
         country, year = key.split(":")
@@ -122,8 +129,7 @@ def allocate(
             alloc.realised_mix[key] = {g: realised.get(g, 0.0) for g in target_shares}
             alloc.target_mix[key] = dict(target_shares)
             if any(
-                abs(realised.get(g, 0.0) - t) > mix_limited_threshold + EPS
-                for g, t in target_shares.items()
+                abs(realised.get(g, 0.0) - t) > threshold + EPS for g, t in target_shares.items()
             ):
                 alloc.mix_limited.append(key)
         if notes:

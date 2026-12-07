@@ -16,10 +16,11 @@ def weights(shares: dict[str, float], group_of: dict[str, str] | None = None) ->
     return Weights(
         scheme="t",
         setup="t",
-        params={"attribute": "category", "shares": MIX} if group_of else {},
+        params={},
         pool="pool-test",
         shares={KEY: shares},
         group_of=group_of or {},
+        target_mix=MIX if group_of else {},
     )
 
 
@@ -77,6 +78,7 @@ def test_mix_limited_flag_at_threshold():
             pool="p",
             shares={KEY: {"a": nd / 100, "c": 1 - nd / 100}},
             group_of=groups,
+            target_mix=setup["shares"],
         )
         return allocate(w, PoolView.from_manifest(pool(view_counts)), 100, 1.0, 0.15)
 
