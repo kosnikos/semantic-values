@@ -1,0 +1,1682 @@
+seed: 20261207
+n: 50
+weights:
+  scheme: group_mix
+  setup: category-mix-v1
+  params:
+    attribute: category
+    shares:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    within: equal
+    max_source_share: 0.4
+    mix_limited_threshold: 0.15
+  pool: pool-v0
+  shares:
+    GB:2005:
+      gb-conservativehome: 0.06666666666666667
+      gb-mirror: 0.7333333333333334
+      gb-politicalbetting: 0.06666666666666667
+      gb-slugger-otoole: 0.06666666666666667
+      gb-spiked: 0.06666666666666667
+    GB:2006:
+      gb-conservativehome: 0.05882352941176471
+      gb-ekklesia: 0.11764705882352942
+      gb-guardian-website: 0.3235294117647059
+      gb-mirror: 0.3235294117647059
+      gb-politicalbetting: 0.05882352941176471
+      gb-slugger-otoole: 0.05882352941176471
+      gb-spiked: 0.05882352941176471
+    GB:2007:
+      gb-conservativehome: 0.05555555555555556
+      gb-guardian-website: 0.3055555555555556
+      gb-line-of-best-fit: 0.16666666666666666
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.05555555555555556
+      gb-slugger-otoole: 0.05555555555555556
+      gb-spiked: 0.05555555555555556
+    GB:2008:
+      gb-bella-caledonia: 0.044444444444444446
+      gb-conservativehome: 0.044444444444444446
+      gb-guardian-website: 0.3055555555555556
+      gb-line-of-best-fit: 0.08333333333333333
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.044444444444444446
+      gb-slugger-otoole: 0.044444444444444446
+      gb-spiked: 0.044444444444444446
+      gb-the-quietus: 0.08333333333333333
+    GB:2009:
+      gb-bella-caledonia: 0.03703703703703704
+      gb-conservativehome: 0.03703703703703704
+      gb-guardian-website: 0.3055555555555556
+      gb-labourlist: 0.03703703703703704
+      gb-loud-and-quiet: 0.08333333333333333
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.03703703703703704
+      gb-slugger-otoole: 0.03703703703703704
+      gb-spiked: 0.03703703703703704
+      gb-the-quietus: 0.08333333333333333
+    GB:2010:
+      gb-bella-caledonia: 0.03703703703703704
+      gb-conservativehome: 0.03703703703703704
+      gb-guardian-website: 0.3055555555555556
+      gb-labourlist: 0.03703703703703704
+      gb-line-of-best-fit: 0.08333333333333333
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.03703703703703704
+      gb-slugger-otoole: 0.03703703703703704
+      gb-spiked: 0.03703703703703704
+      gb-the-quietus: 0.08333333333333333
+    GB:2011:
+      gb-bella-caledonia: 0.03703703703703704
+      gb-conservativehome: 0.03703703703703704
+      gb-guardian-website: 0.3055555555555556
+      gb-labourlist: 0.03703703703703704
+      gb-line-of-best-fit: 0.08333333333333333
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.03703703703703704
+      gb-slugger-otoole: 0.03703703703703704
+      gb-spiked: 0.03703703703703704
+      gb-the-quietus: 0.08333333333333333
+    GB:2012:
+      gb-bella-caledonia: 0.03703703703703704
+      gb-conservativehome: 0.03703703703703704
+      gb-guardian-website: 0.3055555555555556
+      gb-labourlist: 0.03703703703703704
+      gb-line-of-best-fit: 0.08333333333333333
+      gb-mirror: 0.3055555555555556
+      gb-politicalbetting: 0.03703703703703704
+      gb-slugger-otoole: 0.03703703703703704
+      gb-spiked: 0.03703703703703704
+      gb-the-quietus: 0.08333333333333333
+    GB:2013:
+      gb-bella-caledonia: 0.03333333333333333
+      gb-conservativehome: 0.03333333333333333
+      gb-conversation-uk: 0.03333333333333333
+      gb-evening-standard: 0.05
+      gb-guardian-website: 0.275
+      gb-line-of-best-fit: 0.049999999999999996
+      gb-mirror: 0.275
+      gb-new-humanist: 0.049999999999999996
+      gb-politicalbetting: 0.03333333333333333
+      gb-slugger-otoole: 0.03333333333333333
+      gb-spiked: 0.03333333333333333
+      gb-the-quietus: 0.049999999999999996
+      gb-walesonline: 0.05
+    GB:2014:
+      gb-bella-caledonia: 0.03333333333333333
+      gb-conservativehome: 0.03333333333333333
+      gb-conversation-uk: 0.03333333333333333
+      gb-ekklesia: 0.05
+      gb-guardian-website: 0.275
+      gb-line-of-best-fit: 0.049999999999999996
+      gb-mirror: 0.275
+      gb-new-humanist: 0.049999999999999996
+      gb-politicalbetting: 0.03333333333333333
+      gb-slugger-otoole: 0.03333333333333333
+      gb-spiked: 0.03333333333333333
+      gb-the-quietus: 0.049999999999999996
+      gb-walesonline: 0.05
+    GB:2015:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-studio-international: 0.03
+      gb-the-quietus: 0.03
+      gb-walesonline: 0.1
+    GB:2016:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-ekklesia: 0.05
+      gb-guardian-website: 0.55
+      gb-little-white-lies: 0.049999999999999996
+      gb-new-humanist: 0.049999999999999996
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.049999999999999996
+      gb-walesonline: 0.05
+    GB:2017:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.0375
+      gb-little-white-lies: 0.0375
+      gb-new-humanist: 0.0375
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.0375
+      gb-walesonline: 0.1
+    GB:2018:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.0375
+      gb-little-white-lies: 0.0375
+      gb-new-humanist: 0.0375
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.0375
+      gb-walesonline: 0.1
+    GB:2019:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.1
+    GB:2020:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-evening-standard: 0.05
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.05
+    GB:2021:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-ekklesia: 0.03333333333333333
+      gb-evening-standard: 0.03333333333333333
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-studio-international: 0.03
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.03333333333333333
+    GB:2022:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-ekklesia: 0.03333333333333333
+      gb-evening-standard: 0.03333333333333333
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.03333333333333333
+    GB:2023:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-capx: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-ekklesia: 0.03333333333333333
+      gb-evening-standard: 0.03333333333333333
+      gb-guardian-website: 0.55
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-new-humanist: 0.03
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.03333333333333333
+    GB:2024:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-ekklesia: 0.03333333333333333
+      gb-evening-standard: 0.03333333333333333
+      gb-guardian-website: 0.55
+      gb-left-foot-forward: 0.028571428571428574
+      gb-line-of-best-fit: 0.0375
+      gb-little-white-lies: 0.0375
+      gb-new-humanist: 0.0375
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-voice: 0.0375
+      gb-walesonline: 0.03333333333333333
+    GB:2025:
+      gb-bella-caledonia: 0.028571428571428574
+      gb-conservativehome: 0.028571428571428574
+      gb-conversation-uk: 0.028571428571428574
+      gb-evening-standard: 0.05
+      gb-guardian-website: 0.275
+      gb-left-foot-forward: 0.028571428571428574
+      gb-line-of-best-fit: 0.0375
+      gb-little-white-lies: 0.0375
+      gb-mirror: 0.275
+      gb-politicalbetting: 0.028571428571428574
+      gb-slugger-otoole: 0.028571428571428574
+      gb-spiked: 0.028571428571428574
+      gb-the-quietus: 0.0375
+      gb-the-voice: 0.0375
+      gb-walesonline: 0.05
+    GB:2026:
+      gb-bella-caledonia: 0.03333333333333333
+      gb-conservativehome: 0.03333333333333333
+      gb-conversation-uk: 0.03333333333333333
+      gb-evening-standard: 0.05
+      gb-guardian-website: 0.275
+      gb-line-of-best-fit: 0.03
+      gb-little-white-lies: 0.03
+      gb-mirror: 0.275
+      gb-politicalbetting: 0.03333333333333333
+      gb-slugger-otoole: 0.03333333333333333
+      gb-spiked: 0.03333333333333333
+      gb-studio-international: 0.03
+      gb-the-quietus: 0.03
+      gb-the-voice: 0.03
+      gb-walesonline: 0.05
+    GR:2005:
+      gr-in-gr: 0.3333333333333333
+      gr-rizospastis-website: 0.3333333333333333
+      gr-tanea-website: 0.3333333333333333
+    GR:2006:
+      gr-capital: 0.25
+      gr-in-gr: 0.25
+      gr-rizospastis-website: 0.25
+      gr-tanea-website: 0.25
+    GR:2007:
+      gr-capital: 0.19642857142857142
+      gr-in-gr: 0.19642857142857142
+      gr-lifo: 0.21428571428571425
+      gr-rizospastis-website: 0.19642857142857142
+      gr-tanea-website: 0.19642857142857142
+    GR:2008:
+      gr-capital: 0.1375
+      gr-eleftheria-larissa: 0.125
+      gr-in-gr: 0.1375
+      gr-lifo: 0.18749999999999997
+      gr-rizospastis-website: 0.1375
+      gr-tanea-website: 0.1375
+      gr-tovima-website: 0.1375
+    GR:2009:
+      gr-capital: 0.12222222222222223
+      gr-in-gr: 0.12222222222222223
+      gr-lifo: 0.16666666666666666
+      gr-protagon: 0.22222222222222224
+      gr-rizospastis-website: 0.12222222222222223
+      gr-tanea-website: 0.12222222222222223
+      gr-tovima-website: 0.12222222222222223
+    GR:2010:
+      gr-capital: 0.11000000000000001
+      gr-eleftheria-larissa: 0.1
+      gr-in-gr: 0.11000000000000001
+      gr-lifo: 0.15
+      gr-protagon: 0.2
+      gr-rizospastis-website: 0.11000000000000001
+      gr-tanea-website: 0.11000000000000001
+      gr-tovima-website: 0.11000000000000001
+    GR:2011:
+      gr-capital: 0.11000000000000001
+      gr-haniotika-nea: 0.1
+      gr-in-gr: 0.11000000000000001
+      gr-lifo: 0.15
+      gr-protagon: 0.2
+      gr-rizospastis-website: 0.11000000000000001
+      gr-tanea-website: 0.11000000000000001
+      gr-tovima-website: 0.11000000000000001
+    GR:2012:
+      gr-capital: 0.11000000000000001
+      gr-eleftheria-larissa: 0.05
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.11000000000000001
+      gr-lifo: 0.15
+      gr-protagon: 0.2
+      gr-rizospastis-website: 0.11000000000000001
+      gr-tanea-website: 0.11000000000000001
+      gr-tovima-website: 0.11000000000000001
+    GR:2013:
+      gr-capital: 0.11000000000000001
+      gr-eleftheria-larissa: 0.05
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.11000000000000001
+      gr-lifo: 0.15
+      gr-protagon: 0.2
+      gr-rizospastis-website: 0.11000000000000001
+      gr-tanea-website: 0.11000000000000001
+      gr-tovima-website: 0.11000000000000001
+    GR:2014:
+      gr-capital: 0.07857142857142858
+      gr-dimokratia: 0.07857142857142858
+      gr-efsyn-website: 0.07857142857142858
+      gr-eleftheria-larissa: 0.1
+      gr-in-gr: 0.07857142857142858
+      gr-lifo: 0.15
+      gr-protagon: 0.2
+      gr-rizospastis-website: 0.07857142857142858
+      gr-tanea-website: 0.07857142857142858
+      gr-tovima-website: 0.07857142857142858
+    GR:2015:
+      gr-capital: 0.07857142857142858
+      gr-dimokratia: 0.07857142857142858
+      gr-efsyn-website: 0.07857142857142858
+      gr-eleftheria-larissa: 0.05
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.07857142857142858
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.07857142857142858
+      gr-tanea-website: 0.07857142857142858
+      gr-tovima-website: 0.07857142857142858
+    GR:2016:
+      gr-capital: 0.06875
+      gr-dimokratia: 0.06875
+      gr-efsyn-website: 0.06875
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.06875
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.06875
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.06875
+      gr-tanea-website: 0.06875
+      gr-tovima-website: 0.06875
+    GR:2017:
+      gr-capital: 0.06875
+      gr-dimokratia: 0.06875
+      gr-efsyn-website: 0.06875
+      gr-eleftheria-larissa: 0.1
+      gr-eleftherostypos: 0.06875
+      gr-in-gr: 0.06875
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.06875
+      gr-tanea-website: 0.06875
+      gr-tovima-website: 0.06875
+    GR:2018:
+      gr-capital: 0.06875
+      gr-efsyn-website: 0.06875
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.06875
+      gr-estia: 0.06875
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.06875
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.06875
+      gr-tanea-website: 0.06875
+      gr-tovima-website: 0.06875
+    GR:2019:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2020:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.1
+      gr-lifo: 0.15
+      gr-protagon: 0.1
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2021:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.15
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2022:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.1
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.15
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2023:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.1
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.15
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2024:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.15
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2025:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-huffpost-gr: 0.075
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.075
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+    GR:2026:
+      gr-capital: 0.061111111111111116
+      gr-dimokratia: 0.061111111111111116
+      gr-efsyn-website: 0.061111111111111116
+      gr-eleftheria-larissa: 0.05
+      gr-eleftherostypos: 0.061111111111111116
+      gr-estia: 0.061111111111111116
+      gr-haniotika-nea: 0.05
+      gr-huffpost-gr: 0.075
+      gr-in-gr: 0.061111111111111116
+      gr-liberal: 0.06666666666666667
+      gr-lifo: 0.075
+      gr-ot: 0.06666666666666667
+      gr-protagon: 0.06666666666666667
+      gr-rizospastis-website: 0.061111111111111116
+      gr-tanea-website: 0.061111111111111116
+      gr-tovima-website: 0.061111111111111116
+  group_of:
+    gb-bella-caledonia: commentary
+    gb-capx: commentary
+    gb-conservativehome: commentary
+    gb-conversation-uk: commentary
+    gb-ekklesia: regional_other
+    gb-evening-standard: regional_other
+    gb-guardian-website: national_daily
+    gb-labourlist: commentary
+    gb-left-foot-forward: commentary
+    gb-line-of-best-fit: culture_magazine
+    gb-little-white-lies: culture_magazine
+    gb-loud-and-quiet: culture_magazine
+    gb-mirror: national_daily
+    gb-new-humanist: culture_magazine
+    gb-politicalbetting: commentary
+    gb-slugger-otoole: commentary
+    gb-spiked: commentary
+    gb-studio-international: culture_magazine
+    gb-the-quietus: culture_magazine
+    gb-the-voice: culture_magazine
+    gb-walesonline: regional_other
+    gr-capital: national_daily
+    gr-dimokratia: national_daily
+    gr-efsyn-website: national_daily
+    gr-eleftheria-larissa: regional_other
+    gr-eleftherostypos: national_daily
+    gr-estia: national_daily
+    gr-haniotika-nea: regional_other
+    gr-huffpost-gr: culture_magazine
+    gr-in-gr: national_daily
+    gr-liberal: commentary
+    gr-lifo: culture_magazine
+    gr-ot: commentary
+    gr-protagon: commentary
+    gr-rizospastis-website: national_daily
+    gr-tanea-website: national_daily
+    gr-tovima-website: national_daily
+  notes:
+    GB:2005:
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GB:2006:
+    - 'culture_magazine empty: 0.15 spilled'
+    GB:2007:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2008:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2009:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2010:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2011:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2012:
+    - 'regional_other empty: 0.10 spilled'
+    GR:2005:
+    - 'commentary empty: 0.20 spilled'
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2006:
+    - 'commentary empty: 0.20 spilled'
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2007:
+    - 'commentary empty: 0.20 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2008:
+    - 'commentary empty: 0.20 spilled'
+    GR:2009:
+    - 'regional_other empty: 0.10 spilled'
+allocation:
+  n: 50
+  counts:
+    GB:2005:
+      gb-conservativehome: 11
+      gb-mirror: 7
+      gb-politicalbetting: 11
+      gb-slugger-otoole: 11
+      gb-spiked: 10
+    GB:2006:
+      gb-conservativehome: 7
+      gb-ekklesia: 1
+      gb-guardian-website: 20
+      gb-mirror: 3
+      gb-politicalbetting: 7
+      gb-slugger-otoole: 6
+      gb-spiked: 6
+    GB:2007:
+      gb-conservativehome: 7
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 1
+      gb-mirror: 4
+      gb-politicalbetting: 6
+      gb-slugger-otoole: 6
+      gb-spiked: 6
+    GB:2008:
+      gb-bella-caledonia: 1
+      gb-conservativehome: 4
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 1
+      gb-mirror: 9
+      gb-politicalbetting: 4
+      gb-slugger-otoole: 3
+      gb-spiked: 3
+      gb-the-quietus: 5
+    GB:2009:
+      gb-bella-caledonia: 1
+      gb-conservativehome: 2
+      gb-guardian-website: 15
+      gb-labourlist: 2
+      gb-loud-and-quiet: 4
+      gb-mirror: 15
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 5
+    GB:2010:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-guardian-website: 15
+      gb-labourlist: 2
+      gb-line-of-best-fit: 1
+      gb-mirror: 15
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 7
+    GB:2011:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-guardian-website: 16
+      gb-labourlist: 2
+      gb-line-of-best-fit: 3
+      gb-mirror: 15
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 4
+    GB:2012:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-guardian-website: 20
+      gb-labourlist: 2
+      gb-line-of-best-fit: 3
+      gb-mirror: 9
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 6
+    GB:2013:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-evening-standard: 1
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 3
+      gb-mirror: 1
+      gb-new-humanist: 4
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 4
+      gb-walesonline: 5
+    GB:2014:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 4
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 2
+      gb-mirror: 1
+      gb-new-humanist: 4
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 4
+      gb-walesonline: 3
+    GB:2015:
+      gb-bella-caledonia: 2
+      gb-capx: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 1
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-studio-international: 3
+      gb-the-quietus: 3
+      gb-walesonline: 7
+    GB:2016:
+      gb-bella-caledonia: 2
+      gb-capx: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 5
+      gb-guardian-website: 20
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 7
+      gb-walesonline: 2
+    GB:2017:
+      gb-bella-caledonia: 3
+      gb-capx: 3
+      gb-conservativehome: 3
+      gb-conversation-uk: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 1
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 3
+      gb-slugger-otoole: 3
+      gb-spiked: 2
+      gb-the-quietus: 6
+      gb-walesonline: 1
+    GB:2018:
+      gb-bella-caledonia: 3
+      gb-capx: 3
+      gb-conservativehome: 3
+      gb-conversation-uk: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 1
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 3
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 6
+      gb-walesonline: 2
+    GB:2019:
+      gb-bella-caledonia: 3
+      gb-capx: 3
+      gb-conservativehome: 3
+      gb-conversation-uk: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 5
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 2
+      gb-the-voice: 1
+      gb-walesonline: 2
+    GB:2020:
+      gb-bella-caledonia: 3
+      gb-capx: 3
+      gb-conservativehome: 3
+      gb-conversation-uk: 3
+      gb-evening-standard: 1
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 3
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 3
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 3
+      gb-the-voice: 1
+      gb-walesonline: 1
+    GB:2021:
+      gb-bella-caledonia: 2
+      gb-capx: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 3
+      gb-evening-standard: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 2
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-studio-international: 2
+      gb-the-quietus: 2
+      gb-the-voice: 2
+      gb-walesonline: 1
+    GB:2022:
+      gb-bella-caledonia: 2
+      gb-capx: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 3
+      gb-evening-standard: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 3
+      gb-little-white-lies: 1
+      gb-new-humanist: 2
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 2
+      gb-the-voice: 1
+      gb-walesonline: 1
+    GB:2023:
+      gb-bella-caledonia: 2
+      gb-capx: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 3
+      gb-evening-standard: 3
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 3
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 2
+      gb-the-voice: 2
+      gb-walesonline: 1
+    GB:2024:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-ekklesia: 3
+      gb-evening-standard: 3
+      gb-guardian-website: 20
+      gb-left-foot-forward: 2
+      gb-line-of-best-fit: 6
+      gb-little-white-lies: 1
+      gb-new-humanist: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-voice: 1
+      gb-walesonline: 1
+    GB:2025:
+      gb-bella-caledonia: 2
+      gb-conservativehome: 2
+      gb-conversation-uk: 2
+      gb-evening-standard: 4
+      gb-guardian-website: 20
+      gb-left-foot-forward: 2
+      gb-line-of-best-fit: 4
+      gb-little-white-lies: 1
+      gb-mirror: 1
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-the-quietus: 3
+      gb-the-voice: 1
+      gb-walesonline: 2
+    GB:2026:
+      gb-bella-caledonia: 3
+      gb-conservativehome: 3
+      gb-conversation-uk: 3
+      gb-evening-standard: 2
+      gb-guardian-website: 20
+      gb-line-of-best-fit: 3
+      gb-little-white-lies: 1
+      gb-mirror: 2
+      gb-politicalbetting: 2
+      gb-slugger-otoole: 2
+      gb-spiked: 2
+      gb-studio-international: 1
+      gb-the-quietus: 3
+      gb-the-voice: 2
+      gb-walesonline: 1
+    GR:2005:
+      gr-in-gr: 17
+      gr-rizospastis-website: 17
+      gr-tanea-website: 16
+    GR:2006:
+      gr-capital: 13
+      gr-in-gr: 13
+      gr-rizospastis-website: 12
+      gr-tanea-website: 12
+    GR:2007:
+      gr-capital: 11
+      gr-in-gr: 11
+      gr-lifo: 7
+      gr-rizospastis-website: 11
+      gr-tanea-website: 10
+    GR:2008:
+      gr-capital: 7
+      gr-eleftheria-larissa: 6
+      gr-in-gr: 7
+      gr-lifo: 9
+      gr-rizospastis-website: 7
+      gr-tanea-website: 7
+      gr-tovima-website: 7
+    GR:2009:
+      gr-capital: 8
+      gr-in-gr: 4
+      gr-lifo: 6
+      gr-protagon: 8
+      gr-rizospastis-website: 8
+      gr-tanea-website: 8
+      gr-tovima-website: 8
+    GR:2010:
+      gr-capital: 6
+      gr-eleftheria-larissa: 5
+      gr-in-gr: 6
+      gr-lifo: 6
+      gr-protagon: 10
+      gr-rizospastis-website: 6
+      gr-tanea-website: 6
+      gr-tovima-website: 5
+    GR:2011:
+      gr-capital: 6
+      gr-haniotika-nea: 5
+      gr-in-gr: 6
+      gr-lifo: 7
+      gr-protagon: 10
+      gr-rizospastis-website: 6
+      gr-tanea-website: 5
+      gr-tovima-website: 5
+    GR:2012:
+      gr-capital: 6
+      gr-eleftheria-larissa: 2
+      gr-haniotika-nea: 2
+      gr-in-gr: 6
+      gr-lifo: 7
+      gr-protagon: 10
+      gr-rizospastis-website: 6
+      gr-tanea-website: 6
+      gr-tovima-website: 5
+    GR:2013:
+      gr-capital: 6
+      gr-eleftheria-larissa: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 3
+      gr-lifo: 6
+      gr-protagon: 11
+      gr-rizospastis-website: 6
+      gr-tanea-website: 6
+      gr-tovima-website: 6
+    GR:2014:
+      gr-capital: 5
+      gr-dimokratia: 1
+      gr-efsyn-website: 2
+      gr-eleftheria-larissa: 6
+      gr-in-gr: 5
+      gr-lifo: 5
+      gr-protagon: 11
+      gr-rizospastis-website: 5
+      gr-tanea-website: 5
+      gr-tovima-website: 5
+    GR:2015:
+      gr-capital: 5
+      gr-dimokratia: 5
+      gr-efsyn-website: 5
+      gr-eleftheria-larissa: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 4
+      gr-liberal: 4
+      gr-lifo: 2
+      gr-protagon: 7
+      gr-rizospastis-website: 4
+      gr-tanea-website: 4
+      gr-tovima-website: 4
+    GR:2016:
+      gr-capital: 4
+      gr-dimokratia: 4
+      gr-efsyn-website: 4
+      gr-eleftheria-larissa: 2
+      gr-eleftherostypos: 4
+      gr-haniotika-nea: 2
+      gr-in-gr: 4
+      gr-liberal: 5
+      gr-lifo: 4
+      gr-protagon: 5
+      gr-rizospastis-website: 4
+      gr-tanea-website: 4
+      gr-tovima-website: 4
+    GR:2017:
+      gr-capital: 4
+      gr-dimokratia: 4
+      gr-efsyn-website: 4
+      gr-eleftheria-larissa: 6
+      gr-eleftherostypos: 4
+      gr-in-gr: 2
+      gr-liberal: 6
+      gr-lifo: 3
+      gr-protagon: 5
+      gr-rizospastis-website: 4
+      gr-tanea-website: 4
+      gr-tovima-website: 4
+    GR:2018:
+      gr-capital: 4
+      gr-efsyn-website: 4
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 4
+      gr-estia: 4
+      gr-haniotika-nea: 2
+      gr-in-gr: 4
+      gr-liberal: 5
+      gr-lifo: 3
+      gr-protagon: 5
+      gr-rizospastis-website: 4
+      gr-tanea-website: 4
+      gr-tovima-website: 4
+    GR:2019:
+      gr-capital: 4
+      gr-dimokratia: 4
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 2
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 3
+      gr-liberal: 6
+      gr-lifo: 4
+      gr-protagon: 6
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2020:
+      gr-capital: 3
+      gr-dimokratia: 2
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 3
+      gr-liberal: 5
+      gr-lifo: 8
+      gr-protagon: 5
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2021:
+      gr-capital: 3
+      gr-dimokratia: 3
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 3
+      gr-liberal: 3
+      gr-lifo: 8
+      gr-ot: 3
+      gr-protagon: 3
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2022:
+      gr-capital: 4
+      gr-dimokratia: 4
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 1
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-in-gr: 3
+      gr-liberal: 4
+      gr-lifo: 8
+      gr-ot: 4
+      gr-protagon: 4
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2023:
+      gr-capital: 3
+      gr-dimokratia: 3
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 5
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-in-gr: 3
+      gr-liberal: 4
+      gr-lifo: 8
+      gr-ot: 3
+      gr-protagon: 3
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2024:
+      gr-capital: 3
+      gr-dimokratia: 3
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-in-gr: 3
+      gr-liberal: 3
+      gr-lifo: 8
+      gr-ot: 3
+      gr-protagon: 3
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2025:
+      gr-capital: 3
+      gr-dimokratia: 3
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-huffpost-gr: 4
+      gr-in-gr: 3
+      gr-liberal: 3
+      gr-lifo: 4
+      gr-ot: 3
+      gr-protagon: 3
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+    GR:2026:
+      gr-capital: 3
+      gr-dimokratia: 3
+      gr-efsyn-website: 3
+      gr-eleftheria-larissa: 3
+      gr-eleftherostypos: 3
+      gr-estia: 3
+      gr-haniotika-nea: 3
+      gr-huffpost-gr: 4
+      gr-in-gr: 3
+      gr-liberal: 3
+      gr-lifo: 4
+      gr-ot: 3
+      gr-protagon: 3
+      gr-rizospastis-website: 3
+      gr-tanea-website: 3
+      gr-tovima-website: 3
+  realised_mix:
+    GB:2005:
+      national_daily: 0.14
+      commentary: 0.8600000000000001
+      culture_magazine: 0.0
+      regional_other: 0.0
+    GB:2006:
+      national_daily: 0.46
+      commentary: 0.52
+      culture_magazine: 0.0
+      regional_other: 0.02
+    GB:2007:
+      national_daily: 0.48000000000000004
+      commentary: 0.5
+      culture_magazine: 0.02
+      regional_other: 0.0
+    GB:2008:
+      national_daily: 0.5800000000000001
+      commentary: 0.3
+      culture_magazine: 0.12000000000000001
+      regional_other: 0.0
+    GB:2009:
+      national_daily: 0.6
+      commentary: 0.22000000000000003
+      culture_magazine: 0.18
+      regional_other: 0.0
+    GB:2010:
+      national_daily: 0.6
+      commentary: 0.24000000000000002
+      culture_magazine: 0.16
+      regional_other: 0.0
+    GB:2011:
+      national_daily: 0.62
+      commentary: 0.24000000000000002
+      culture_magazine: 0.14
+      regional_other: 0.0
+    GB:2012:
+      national_daily: 0.5800000000000001
+      commentary: 0.24000000000000002
+      culture_magazine: 0.18
+      regional_other: 0.0
+    GB:2013:
+      national_daily: 0.42000000000000004
+      commentary: 0.24000000000000002
+      culture_magazine: 0.22000000000000003
+      regional_other: 0.12000000000000001
+    GB:2014:
+      national_daily: 0.42000000000000004
+      commentary: 0.24000000000000002
+      culture_magazine: 0.2
+      regional_other: 0.14
+    GB:2015:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.18
+      regional_other: 0.14
+    GB:2016:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.18000000000000002
+      regional_other: 0.14
+    GB:2017:
+      national_daily: 0.4
+      commentary: 0.39999999999999997
+      culture_magazine: 0.18
+      regional_other: 0.02
+    GB:2018:
+      national_daily: 0.4
+      commentary: 0.37999999999999995
+      culture_magazine: 0.18
+      regional_other: 0.04
+    GB:2019:
+      national_daily: 0.4
+      commentary: 0.35999999999999993
+      culture_magazine: 0.2
+      regional_other: 0.04
+    GB:2020:
+      national_daily: 0.4
+      commentary: 0.37999999999999995
+      culture_magazine: 0.18
+      regional_other: 0.04
+    GB:2021:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.18000000000000002
+      regional_other: 0.13999999999999999
+    GB:2022:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.18
+      regional_other: 0.13999999999999999
+    GB:2023:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.18000000000000002
+      regional_other: 0.13999999999999999
+    GB:2024:
+      national_daily: 0.4
+      commentary: 0.28
+      culture_magazine: 0.17999999999999997
+      regional_other: 0.13999999999999999
+    GB:2025:
+      national_daily: 0.42000000000000004
+      commentary: 0.28
+      culture_magazine: 0.18
+      regional_other: 0.12
+    GB:2026:
+      national_daily: 0.44
+      commentary: 0.3
+      culture_magazine: 0.2
+      regional_other: 0.06
+    GR:2005:
+      national_daily: 1.0
+      commentary: 0.0
+      culture_magazine: 0.0
+      regional_other: 0.0
+    GR:2006:
+      national_daily: 1.0
+      commentary: 0.0
+      culture_magazine: 0.0
+      regional_other: 0.0
+    GR:2007:
+      national_daily: 0.8600000000000001
+      commentary: 0.0
+      culture_magazine: 0.14
+      regional_other: 0.0
+    GR:2008:
+      national_daily: 0.7000000000000001
+      commentary: 0.0
+      culture_magazine: 0.18
+      regional_other: 0.12
+    GR:2009:
+      national_daily: 0.7200000000000001
+      commentary: 0.16
+      culture_magazine: 0.12
+      regional_other: 0.0
+    GR:2010:
+      national_daily: 0.58
+      commentary: 0.2
+      culture_magazine: 0.12
+      regional_other: 0.1
+    GR:2011:
+      national_daily: 0.5599999999999999
+      commentary: 0.2
+      culture_magazine: 0.14
+      regional_other: 0.1
+    GR:2012:
+      national_daily: 0.58
+      commentary: 0.2
+      culture_magazine: 0.14
+      regional_other: 0.08
+    GR:2013:
+      national_daily: 0.54
+      commentary: 0.22
+      culture_magazine: 0.12
+      regional_other: 0.12
+    GR:2014:
+      national_daily: 0.5599999999999999
+      commentary: 0.22
+      culture_magazine: 0.1
+      regional_other: 0.12
+    GR:2015:
+      national_daily: 0.62
+      commentary: 0.22000000000000003
+      culture_magazine: 0.04
+      regional_other: 0.12
+    GR:2016:
+      national_daily: 0.64
+      commentary: 0.2
+      culture_magazine: 0.08
+      regional_other: 0.08
+    GR:2017:
+      national_daily: 0.6
+      commentary: 0.22
+      culture_magazine: 0.06
+      regional_other: 0.12
+    GR:2018:
+      national_daily: 0.64
+      commentary: 0.2
+      culture_magazine: 0.06
+      regional_other: 0.1
+    GR:2019:
+      national_daily: 0.5800000000000001
+      commentary: 0.24
+      culture_magazine: 0.08
+      regional_other: 0.1
+    GR:2020:
+      national_daily: 0.52
+      commentary: 0.2
+      culture_magazine: 0.16
+      regional_other: 0.12
+    GR:2021:
+      national_daily: 0.54
+      commentary: 0.18
+      culture_magazine: 0.16
+      regional_other: 0.12
+    GR:2022:
+      national_daily: 0.5800000000000001
+      commentary: 0.24
+      culture_magazine: 0.16
+      regional_other: 0.02
+    GR:2023:
+      national_daily: 0.54
+      commentary: 0.2
+      culture_magazine: 0.16
+      regional_other: 0.1
+    GR:2024:
+      national_daily: 0.54
+      commentary: 0.18
+      culture_magazine: 0.16
+      regional_other: 0.12
+    GR:2025:
+      national_daily: 0.54
+      commentary: 0.18
+      culture_magazine: 0.16
+      regional_other: 0.12
+    GR:2026:
+      national_daily: 0.54
+      commentary: 0.18
+      culture_magazine: 0.16
+      regional_other: 0.12
+  target_mix:
+    GB:2005:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2006:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2007:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2008:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2009:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2010:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2011:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2012:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2013:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2014:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2015:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2016:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2017:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2018:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2019:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2020:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2021:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2022:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2023:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2024:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2025:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GB:2026:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2005:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2006:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2007:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2008:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2009:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2010:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2011:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2012:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2013:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2014:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2015:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2016:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2017:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2018:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2019:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2020:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2021:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2022:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2023:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2024:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2025:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+    GR:2026:
+      national_daily: 0.55
+      commentary: 0.2
+      culture_magazine: 0.15
+      regional_other: 0.1
+  mix_limited:
+  - GB:2005
+  - GB:2006
+  - GB:2007
+  - GB:2017
+  - GB:2018
+  - GB:2019
+  - GB:2020
+  - GR:2005
+  - GR:2006
+  - GR:2007
+  - GR:2008
+  - GR:2009
+  short: {}
+  notes:
+    GB:2005:
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GB:2006:
+    - 'culture_magazine empty: 0.15 spilled'
+    GB:2007:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2008:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2009:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2010:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2011:
+    - 'regional_other empty: 0.10 spilled'
+    GB:2012:
+    - 'regional_other empty: 0.10 spilled'
+    GR:2005:
+    - 'commentary empty: 0.20 spilled'
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2006:
+    - 'commentary empty: 0.20 spilled'
+    - 'culture_magazine empty: 0.15 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2007:
+    - 'commentary empty: 0.20 spilled'
+    - 'regional_other empty: 0.10 spilled'
+    GR:2008:
+    - 'commentary empty: 0.20 spilled'
+    GR:2009:
+    - 'regional_other empty: 0.10 spilled'
