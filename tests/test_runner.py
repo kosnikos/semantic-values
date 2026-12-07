@@ -547,3 +547,32 @@ def test_sync_retries_of_refused_batch_items_have_no_call_key(tmp_path):
                 paths=paths)  # fmt: skip
     rows = _ledger_rows(ledger)
     assert all(("call_key" in r) == r["batch"] for r in rows)
+
+
+def test_batch_run_is_split_into_chunks_checked_against_the_cap(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "BATCH_CHUNK", 2)
+    paths = setup(tmp_path)
+    client = FakeClient(batch_result_for=lambda req: answer(req["params"]))
+    s = spec(batch=True)
+    tagger = ClaudeTagger(s, client)
+    tagger.sleep = lambda x: None
+    ledger = CostLedger(tmp_path / "ledger.jsonl", cap=10.0)
+    m = run_tagging(s, "toy-sample", run_id="c1", tagger=tagger, ledger=ledger, paths=paths)
+    assert m.status == RunStatus.DONE and len(m.segments_done) == 3
+    assert [len(b) for b in client.batch_requests] == [2, 1]
+    assert m.pending_batch_id is None
+
+
+def test_batch_chunks_stop_at_the_cap_after_real_spend(tmp_path, monkeypatch):
+    monkeypatch.setattr(runner, "BATCH_CHUNK", 2)
+    paths = setup(tmp_path)
+    client = FakeClient(batch_result_for=lambda req: answer(req["params"]))
+    s = spec(batch=True)
+    tagger = ClaudeTagger(s, client)
+    tagger.sleep = lambda x: None
+    allowed = iter([True, False])
+    ledger = CostLedger(tmp_path / "ledger.jsonl", cap=10.0)
+    monkeypatch.setattr(ledger, "can_spend", lambda usd: next(allowed))
+    m = run_tagging(s, "toy-sample", run_id="c2", tagger=tagger, ledger=ledger, paths=paths)
+    assert m.status == RunStatus.STOPPED_BUDGET
+    assert len(client.batch_requests) == 1 and len(m.segments_done) == 2

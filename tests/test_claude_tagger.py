@@ -387,3 +387,35 @@ def test_make_client_never_logs_the_key(monkeypatch, caplog):
         claude.make_client()
     assert "sk-secret-123" not in caplog.text
     assert "ANTHROPIC_API_KEY_SEMANTIC_VALUES" in caplog.text
+
+
+def test_batch_estimate_prices_the_shared_system_prompt_as_cached():
+    """One count for the shared prefix; it is a cache write once, then cache reads."""
+    from semval.tagging.claude import EST_OUTPUT_TOKENS, MSG_CHARS_PER_TOKEN
+    from semval.tagging.ledger import Usage, cost_of
+
+    client = FakeClient(counted_tokens=10_000)
+    tagger = ClaudeTagger(spec(batch=True), client)
+    tagger.sleep = lambda s: None
+    seen = []
+    tagger.spend_guard = lambda usd: seen.append(usd) or True
+    run(tagger)
+    assert len(client.count_calls) == 1  # not one count per request
+    msgs = [r["params"]["messages"][0]["content"] for r in client.batch_requests[0]]
+    est = cost_of(Usage(cache_creation_input_tokens=10_000), SONNET_5_5, True) + sum(
+        cost_of(
+            Usage(
+                input_tokens=-(-len(m) // MSG_CHARS_PER_TOKEN),
+                output_tokens=EST_OUTPUT_TOKENS,
+                cache_read_input_tokens=10_000,
+            ),
+            SONNET_5_5,
+            True,
+        )
+        for m in msgs
+    )
+    assert seen[0] == pytest.approx(est)
+    uncached = 2 * cost_of(
+        Usage(input_tokens=10_000, output_tokens=EST_OUTPUT_TOKENS), SONNET_5_5, True
+    )
+    assert seen[0] < uncached

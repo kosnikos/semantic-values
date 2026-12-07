@@ -45,6 +45,10 @@ from semval.values import load_framework
 
 log = logging.getLogger(__name__)
 
+# Segments per submitted batch: ~45 KB per request with the few-shot prompt keeps a chunk far
+# under the 256 MB batch limit, and the budget is checked against real spend between chunks.
+BATCH_CHUNK = 1000
+
 
 @runtime_checkable
 class BudgetAware(Protocol):
@@ -319,8 +323,9 @@ def run_tagging(
 
         tagger.on_batch_submitted = submitted
 
-    if spec.batch:
-        chunks = [c for c in (pending_segs, rest) if c]
+    if spec.batch:  # one batch per chunk: under the API's size limit, cap checked between
+        parts = [rest[i : i + BATCH_CHUNK] for i in range(0, len(rest), BATCH_CHUNK)]
+        chunks = [c for c in (pending_segs, *parts) if c]
     elif spec.model is not None:  # paid calls: store each one as soon as it returns
         chunks = [[s] for s in rest]
     else:

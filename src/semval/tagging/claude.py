@@ -61,6 +61,8 @@ log = logging.getLogger(__name__)
 FALLBACK_BETA = "server-side-fallback-2026-07-01"
 EST_OUTPUT_TOKENS = 600  # per segment, for the pre-call budget check
 CHARS_PER_TOKEN = 3.5  # estimate when count_tokens is unavailable
+# Batch estimate of the per-document part; low on purpose (Greek takes more tokens per char).
+MSG_CHARS_PER_TOKEN = 2
 POLL_SECONDS = 30.0
 _CUSTOM_ID_OK = re.compile(r"[A-Za-z0-9_-]{1,64}")
 UNKNOWN_SEGMENT = "unknown-custom-id:"  # segment_id prefix for a result we cannot place
@@ -243,6 +245,24 @@ class ClaudeTagger:
         usage = Usage(input_tokens=self._input_tokens(params), output_tokens=EST_OUTPUT_TOKENS)
         return cost_of(usage, self.model, batch)
 
+    def _estimate_batch_usd(self, requests: list[dict[str, Any]]) -> float:
+        """A batch shares one cached system prompt: counted once, written once, then read.
+
+        The per-document message is estimated from its length, so a batch costs one
+        ``count_tokens`` call rather than one per request."""
+        first = requests[0]
+        shared = self._input_tokens({**first, "messages": [{"role": "user", "content": "."}]})
+        usd = cost_of(Usage(cache_creation_input_tokens=shared), self.model, True)
+        for p in requests:
+            chars = len(p["messages"][0]["content"])
+            usage = Usage(
+                input_tokens=math.ceil(chars / MSG_CHARS_PER_TOKEN),
+                output_tokens=EST_OUTPUT_TOKENS,
+                cache_read_input_tokens=shared,
+            )
+            usd += cost_of(usage, self.model, True)
+        return usd
+
     def _allowed(self, usd: float, out: _Collector) -> bool:
         return self.spend_guard is None or self.spend_guard(out.spent_usd() + usd)
 
@@ -344,7 +364,7 @@ class ClaudeTagger:
         cids = custom_ids(list(requests))
         batch_id = self.resume_batch_id
         if batch_id is None:
-            est = sum(self._estimate_usd(p, batch=True) for p in requests.values())
+            est = self._estimate_batch_usd(list(requests.values()))
             if not self._allowed(est, out):
                 out.skipped.extend(requests)
                 return
