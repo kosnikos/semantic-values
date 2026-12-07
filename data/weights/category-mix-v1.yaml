@@ -1,0 +1,13 @@
+# Owner's category mix (2026-12-07): the same shares every country-year.
+name: category-mix-v1
+scheme: group_mix
+params:
+  attribute: category
+  shares:
+    national_daily: 0.55
+    commentary: 0.20
+    culture_magazine: 0.15
+    regional_other: 0.10
+  within: equal
+  max_source_share: 0.4
+  mix_limited_threshold: 0.15

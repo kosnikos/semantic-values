@@ -1,0 +1,3 @@
+# Comparison scheme: shares in proportion to each source's pooled documents.
+name: proportional
+scheme: proportional

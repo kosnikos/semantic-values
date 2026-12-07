@@ -5,6 +5,7 @@ Source-agnostic: every archive is described by data (YAML), not code.
 
 import re
 from datetime import date
+from enum import StrEnum
 from pathlib import Path
 from typing import Literal
 
@@ -89,6 +90,27 @@ SourceType = Literal[
 EXCLUDED_SOURCE_TYPES: frozenset[SourceType] = frozenset({"forum"})
 
 
+class SourceCategory(StrEnum):
+    """The kind of voice a source is, for weighting the tagging sample (spec 2026-12-07)."""
+
+    NATIONAL_DAILY = "national_daily"
+    COMMENTARY = "commentary"  # commentary and political sites
+    CULTURE_MAGAZINE = "culture_magazine"  # culture, ideas, lifestyle
+    REGIONAL_OTHER = "regional_other"
+
+
+class PoliticalLean(StrEnum):
+    """A source's political lean; NONE = no clear lean. Unset (None) = not yet assessed."""
+
+    LEFT = "left"
+    CENTRE_LEFT = "centre_left"
+    CENTRE = "centre"
+    CENTRE_RIGHT = "centre_right"
+    RIGHT = "right"
+    MIXED = "mixed"
+    NONE = "none"
+
+
 class Source(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
@@ -122,6 +144,9 @@ class Source(BaseModel):
     # pages may go into the pool without --include-partial-paywall (pages served as not free
     # are skipped as always). Only for partial_paywall sources.
     pool_partial_paywall: bool = False
+    # Weighting attributes for the tagging sample (None = not assessed).
+    category: SourceCategory | None = None
+    lean: PoliticalLean | None = None
 
     @field_validator("id")
     @classmethod
