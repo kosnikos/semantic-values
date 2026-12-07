@@ -129,7 +129,7 @@ def allocate(
             alloc.realised_mix[key] = {g: realised.get(g, 0.0) for g in target_shares}
             alloc.target_mix[key] = dict(target_shares)
             if any(
-                abs(realised.get(g, 0.0) - t) > threshold + EPS for g, t in target_shares.items()
+                abs(realised.get(g, 0.0) - t) >= threshold - EPS for g, t in target_shares.items()
             ):
                 alloc.mix_limited.append(key)
         if notes:

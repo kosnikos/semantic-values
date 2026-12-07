@@ -143,7 +143,7 @@ country-year.
 - When a group has no source in a country-year, or too few documents for its share, the missing
   part goes to the other groups in proportion to their shares.
 - The sample records each country-year's **realised mix** (share per group).
-- A country-year whose realised share in any group differs from the target by more than
+- A country-year whose realised share in any group differs from the target by at least
   `mix_limited_threshold` (default 0.15, that is 15 percentage points) is marked
   **`mix_limited`**, so charts and posts can show or caveat it.
 - In pool v0 this is expected for UK 2005 (7 national-daily documents, all Mirror; the

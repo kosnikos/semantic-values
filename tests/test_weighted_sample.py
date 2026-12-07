@@ -82,8 +82,8 @@ def test_mix_limited_flag_at_threshold():
         )
         return allocate(w, PoolView.from_manifest(pool(view_counts)), 100, 1.0, 0.15)
 
-    assert KEY not in realised(65).mix_limited  # 0.65 - 0.50 = 0.15
-    assert KEY in realised(66).mix_limited
+    assert KEY not in realised(64).mix_limited
+    assert KEY in realised(65).mix_limited  # 0.65 - 0.50 = 0.15: at the threshold is flagged
 
 
 def test_largest_remainder_ties_by_source_id():
