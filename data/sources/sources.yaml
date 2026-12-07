@@ -62,6 +62,7 @@
   name: The Guardian website (theguardian.com)
   country: GB
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.theguardian.com/
   access: free
   year_start: 1999
@@ -612,6 +613,7 @@
   name: Evening Standard (standard.co.uk, incl. Comment)
   country: GB
   source_type: newspaper_archive
+  category: regional_other
   url: https://www.standard.co.uk/comment
   access: free
   year_start: 1998
@@ -669,6 +671,7 @@
   name: The Conversation UK (theconversation.com/uk)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://theconversation.com/uk
   access: free
   year_start: 2013
@@ -996,6 +999,7 @@
   name: Daily Mirror (mirror.co.uk, incl. Opinion and leaders)
   country: GB
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.mirror.co.uk/opinion/
   access: partial_paywall
   year_start: 2013
@@ -1408,6 +1412,7 @@
   name: CapX (capx.co, Centre for Policy Studies)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://capx.co/
   access: free
   year_start: 2014
@@ -1475,6 +1480,7 @@
   name: spiked (spiked-online.com)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://www.spiked-online.com/
   access: free
   year_start: 2001
@@ -1563,6 +1569,7 @@
   name: LabourList (labourlist.org)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://labourlist.org/category/comment-and-analysis/
   access: free
   year_start: 2009
@@ -1632,6 +1639,7 @@
   name: WalesOnline (walesonline.co.uk, incl. News Opinion)
   country: GB
   source_type: newspaper_archive
+  category: regional_other
   url: https://www.walesonline.co.uk/news/news-opinion/
   access: free
   year_start: 2026
@@ -2047,6 +2055,7 @@
   name: ConservativeHome (conservativehome.com)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://conservativehome.com/
   access: free
   year_start: 2005
@@ -2179,6 +2188,7 @@
   name: PoliticalBetting.com (politicalbetting.com)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://www.politicalbetting.com/
   access: free
   year_start: 2004
@@ -2230,6 +2240,7 @@
   name: Slugger O'Toole (sluggerotoole.com)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://sluggerotoole.com/
   access: free
   year_start: 2003
@@ -2287,6 +2298,7 @@
   name: Left Foot Forward (leftfootforward.org)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://leftfootforward.org/
   access: free
   year_start: 2009
@@ -2353,6 +2365,7 @@
   name: Bella Caledonia (bellacaledonia.org.uk)
   country: GB
   source_type: magazine
+  category: commentary
   url: https://bellacaledonia.org.uk/
   access: free
   year_start: 2007
@@ -2666,6 +2679,7 @@
   name: The Quietus (thequietus.com)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://thequietus.com/
   access: free
   year_start: 2008
@@ -2726,6 +2740,7 @@
   name: The Line of Best Fit (thelineofbestfit.com)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://www.thelineofbestfit.com/
   access: free
   year_start: 2007
@@ -2779,6 +2794,7 @@
   name: New Humanist (newhumanist.org.uk)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://newhumanist.org.uk/
   access: free
   year_start: 2007
@@ -2848,6 +2864,7 @@
   name: Ekklesia (ekklesia.co.uk)
   country: GB
   source_type: other
+  category: regional_other
   url: https://www.ekklesia.co.uk/
   access: free
   year_start: 2006
@@ -2962,6 +2979,7 @@
   name: Little White Lies (lwlies.com)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://www.lwlies.com/
   access: free
   year_start: 2013
@@ -3662,6 +3680,7 @@
   name: The Voice (voice-online.co.uk)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://www.voice-online.co.uk/section/opinion/
   access: free
   year_start: 2019
@@ -3715,6 +3734,7 @@
   name: Loud and Quiet (loudandquiet.com)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://www.loudandquiet.com/interviews/
   access: free
   year_start: 2016
@@ -3764,6 +3784,7 @@
   name: Studio International (studiointernational.com)
   country: GB
   source_type: magazine
+  category: culture_magazine
   url: https://www.studiointernational.com/
   access: free
   year_start: 2014
@@ -4211,6 +4232,7 @@
   name: To Vima website (tovima.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.tovima.gr/category/opinions/
   access: free
   year_start: 2008
@@ -4303,6 +4325,7 @@
   name: Ta Nea website (tanea.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.tanea.gr/category/opinions/
   access: free
   year_start: 1997
@@ -4379,6 +4402,7 @@
   name: Efimerida ton Syntakton website (efsyn.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.efsyn.gr/stiles/
   access: free
   year_start: 2015
@@ -4437,6 +4461,7 @@
   name: Rizospastis website archive (rizospastis.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.rizospastis.gr/
   access: free
   year_start: 1997
@@ -4673,6 +4698,7 @@
   name: Protagon (protagon.gr)
   country: GR
   source_type: magazine
+  category: commentary
   url: https://www.protagon.gr/apopseis
   access: free
   year_start: 2009
@@ -4746,6 +4772,7 @@
   name: Eleftheros Typos (eleftherostypos.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.eleftherostypos.gr/apopseis
   access: free
   year_start: 2015
@@ -4802,6 +4829,7 @@
   name: Capital.gr
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.capital.gr/arthra
   access: free
   year_start: 2005
@@ -4863,6 +4891,7 @@
   name: HuffPost Greece (huffingtonpost.gr)
   country: GR
   source_type: magazine
+  category: culture_magazine
   url: https://www.huffingtonpost.gr/category/blogs/
   access: free
   year_start: 2026
@@ -4916,6 +4945,7 @@
   name: Dimokratia (dimokratia.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.dimokratia.gr/apopseis/
   access: free
   year_start: 2026
@@ -4969,6 +4999,7 @@
   name: Estia (estianews.gr)
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.estianews.gr/apopseis/
   access: free
   year_start: 2026
@@ -5019,6 +5050,7 @@
   name: OT.gr (Oikonomikos Taxydromos)
   country: GR
   source_type: magazine
+  category: commentary
   url: https://www.ot.gr/category/apopseis/
   access: free
   year_start: 2021
@@ -5069,6 +5101,7 @@
   name: Liberal.gr
   country: GR
   source_type: magazine
+  category: commentary
   url: https://www.liberal.gr/katigories/apopsi
   access: free
   year_start: 2015
@@ -5170,6 +5203,7 @@
   name: in.gr
   country: GR
   source_type: newspaper_archive
+  category: national_daily
   url: https://www.in.gr/apopsi/
   access: free
   year_start: 2005
@@ -5274,6 +5308,7 @@
   name: LiFO (lifo.gr)
   country: GR
   source_type: magazine
+  category: culture_magazine
   url: https://www.lifo.gr/apopseis
   access: free
   year_start: 2008
@@ -5914,6 +5949,7 @@
   name: Eleftheria (eleftheria.gr, Larissa)
   country: GR
   source_type: newspaper_archive
+  category: regional_other
   url: https://www.eleftheria.gr/category/arthra/
   access: free
   year_start: 2008
@@ -5975,6 +6011,7 @@
   name: Chaniotika Nea (haniotika-nea.gr, Chania)
   country: GR
   source_type: newspaper_archive
+  category: regional_other
   url: https://www.haniotika-nea.gr/
   access: free
   year_start: 2009

@@ -234,3 +234,38 @@ def test_restricted_counts_in_neither_table():
     s = Source(**make_source(access="restricted"))
     assert coverage_matrix([s], ["GR"], 2026)["GR"]["1970-1989"] == []
     assert coverage_matrix([s], ["GR"], 2026, open_only=True)["GR"]["1970-1989"] == []
+
+
+POOL = Path(__file__).resolve().parents[1] / "data" / "pool" / "pool-v0.yaml"
+
+
+def test_pooled_sources_have_a_category():
+    by_id = {s.id: s for s in load_sources(REGISTRY)}
+    pooled = {d["source_id"] for d in yaml.safe_load(POOL.read_text(encoding="utf-8"))["documents"]}
+    missing = sorted(sid for sid in pooled if by_id[sid].category is None)
+    assert missing == []
+
+
+def test_category_assignment():
+    from semval.sources import SourceCategory
+
+    by_id = {s.id: s for s in load_sources(REGISTRY)}
+    assert by_id["gr-capital"].category is SourceCategory.NATIONAL_DAILY
+    assert by_id["gb-mirror"].category is SourceCategory.NATIONAL_DAILY
+    assert by_id["gb-conversation-uk"].category is SourceCategory.COMMENTARY
+    assert by_id["gb-the-voice"].category is SourceCategory.CULTURE_MAGAZINE
+    assert by_id["gb-evening-standard"].category is SourceCategory.REGIONAL_OTHER
+
+
+def test_bad_category_rejected():
+    with pytest.raises(ValidationError):
+        Source(**make_source(category="tabloid"))
+
+
+def test_lean_optional_and_validated():
+    from semval.sources import PoliticalLean
+
+    assert Source(**make_source()).lean is None
+    assert Source(**make_source(lean="centre_right")).lean is PoliticalLean.CENTRE_RIGHT
+    with pytest.raises(ValidationError):
+        Source(**make_source(lean="far_out"))
