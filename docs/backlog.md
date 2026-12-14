@@ -3,6 +3,24 @@
 Deferred work, by area. One line per item: what, why deferred, link. Every later deferral is added here.
 Spec: [tagging-method design](superpowers/specs/2026-11-19-tagging-method-design.md) (section 6.2).
 
+## Next priorities (owner, 2026-12-14)
+
+Checkpoint: `weighted-v0` is tagged (2,200 articles, 16,054 paragraphs, $28.08) and reviewed in an interactive page (private artifact, https://claude.ai/artifact/GqGqQf2iZ7C8f363h5F4kq). The owner named two main pain points before the results can carry a blog post:
+
+1. **Labelled examples for the values.** Put real effort into a dataset of paragraphs labelled with values and stances: ValueEval'24 once access comes, owner-corrected Greek and UK paragraphs, and more in-domain news and opinion text. Then re-run the tagging with one of two setups:
+   - few-shot examples drawn from that dataset;
+   - a local LLM: no API cost, so larger runs and repeat runs become cheap; quality needs checking against the same labels.
+
+   The current tagger scores about 0.55 F1, and its confidence scores pile up at 0.3–0.6, so differences of a few points are not findings yet. See *Calibrate tagging quality* below.
+2. **More robust data gathering.** More sources, and more varied ones:
+   - more national dailies, especially a second UK daily (from 2013 the Guardian is almost the only one), so fewer years are mix-limited (18 of 44 now);
+   - more non-political, magazine and regional writing;
+   - steadier coverage across years and months.
+
+   See *Sources* and *Sampling and fetching* below.
+
+Also open: build country-year aggregation properly into the code (`semval aggregate`, with tests). The review page's numbers were computed by a throwaway script.
+
 ## Methods
 
 - Three-way method comparison (b): deferred until the first two methods have run on the sample. [spec 6.2](superpowers/specs/2026-11-19-tagging-method-design.md)
